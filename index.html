@@ -2,10 +2,11 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1E2A33">
 <meta name="description" content="ClueDunnit: een detectivespel voor het hele gezin, op Kasteel Dunmorrach in de Schotse Hooglanden, 1887.">
 <title>ClueDunnit</title>
+<meta name="claude:search" content="ClueDunnit is een detectivespel in een Schots kasteel in 1887, met een kaart van kasteel, landgoed en dorp. Je speelt alleen tegen computerspelers of met z'n tweeën, en raadt wie, waarmee en waar. Er is ook een verhaalmodus met zes zaken waarin je aanwijzingen zoekt en verdachten verhoort. Een bordspel-achtige whodunit met sneeuw, noorderlicht en kaarslicht.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="media/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="media/icon-180.png">
@@ -189,7 +190,7 @@
 <script src="js/story.js"></script>
 <script>
   // Offline spelen: alleen via een webadres (niet bij dubbelklikken, dat werkt al zonder internet)
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && window.top === window) {
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }
 </script>
