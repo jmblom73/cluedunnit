@@ -508,3 +508,5 @@ dialog.paper-dlg { background-color: #EEF1F2; background-image: radial-gradient(
 .side > * { flex-shrink: 0; }
 .dice { min-height: 44px; }
 .dice:empty { display: none; }
+.dice { margin: 4px 0 10px; padding: 3px 0; }
+.dice .die { flex: none; }
