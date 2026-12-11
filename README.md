@@ -15,6 +15,7 @@ Open `index.html` in je browser (dubbelklikken is genoeg). Er is geen internet n
 - Alleen tegen 1 tot 5 computerspelers, of met z'n tweeën op één apparaat (tegen elkaar of samen) plus 0 tot 4 computerspelers.
 - Computerspelers op drie niveaus: Makkelijk, Normaal en Sluw.
 - Extra regels (los aan of uit te zetten): de nacht, de klokkentoren met geruchten, mist, geheime gangen en het rijtuig.
+- Nieuw? Klik op het startscherm op **Zo speel je** voor de regels in vijf korte stappen.
 - Verhaalmodus: los als inspecteur Elspeth Grant zes zaken op, van makkelijk tot moeilijk. Sommige plekken zitten op slot tot je de juiste aanwijzing hebt. Vind aanwijzingen, verhoor verdachten en verdien tot drie sterren per zaak.
 
 ## Op je telefoon of tablet, ook zonder internet
@@ -34,6 +35,7 @@ Op een klein scherm kun je de kaart met de knoppen + en − in- en uitzoomen en 
 | `js/ai.js` | De computerspelers |
 | `js/board.js`, `js/art.js` | De kaart, portretten en voorwerpen |
 | `js/ui.js`, `js/sound.js`, `js/fx.js` | Schermen, knoppen, geluid, sneeuw, vuurwerk en klokslag |
+| `js/howto.js` | De uitleg "Zo speel je" |
 | `js/cases.js`, `js/story.js` | De zaken van de verhaalmodus en hoe die werkt |
 | `sw.js`, `manifest.webmanifest` | Offline spelen en installeren als app |
 | `test/sim.js` | Speelt 400 potjes met computerspelers: `node test/sim.js` |

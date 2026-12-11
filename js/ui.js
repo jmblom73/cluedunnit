@@ -120,6 +120,7 @@
           txt += seeIt ? `${name(e.refuter)} laat ${E.cardName(e.card)} zien.` : `${name(e.refuter)} laat ${who} een kaart zien.`;
         } else txt += 'Niemand kan het weerleggen!';
         addLog(txt);
+        answerBubbles(e);
         break;
       }
       case 'accuse':
@@ -263,6 +264,7 @@
   function showDice(r) {
     const pip = (n, cls) => `<span class="die ${cls || ''}" aria-label="${n}">${'<i></i>'.repeat(n)}</span>`;
     const box = $('#dice');
+    bigDice(r, pip);
     const final = () => { box.innerHTML = `${pip(r.d1, 'land')}${pip(r.d2, 'land')}<span class="dice-total">${r.total} stappen${r.fogged ? ' (mist: −2)' : ''}</span>`; };
     if (FX.reduce()) return final();
     let k = 0;
@@ -274,26 +276,59 @@
     spin();
   }
 
+  // grote dobbelstenen die midden over het bord rollen
+  function bigDice(r, pip) {
+    if (FX.reduce()) return;
+    const wrap = document.querySelector('.board-wrap'); const old = wrap.querySelector('.big-dice'); if (old) old.remove();
+    const el = document.createElement('div'); el.className = 'big-dice'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = pip(r.d1, 'big roll a') + pip(r.d2, 'big roll b');
+    wrap.appendChild(el);
+    setTimeout(() => el.classList.add('done'), 1500 / Math.max(1, S.speed));
+    setTimeout(() => el.remove(), 2000 / Math.max(1, S.speed));
+  }
+
+  // kaartkiezer met tabbladen: Verdachten, Wapens, Kamers
+  function pickCards({ title, intro, fixedRoom, go, goCls }) {
+    const nb = notebookFor(S.viewer);
+    const tabs = [['s', 'Verdachten', 'Wie?'], ['w', 'Wapens', 'Waarmee?'], ['r', 'Kamers', 'Waar?']];
+    const sel = { s: null, w: null, r: fixedRoom ? 'r:' + fixedRoom : null };
+    const slot = k => `<button type="button" class="pk-slot ${sel[k] ? 'filled' : ''}" data-tab="${k}" ${k === 'r' && fixedRoom ? 'disabled' : ''}><span class="pk-q">${tabs.find(t => t[0] === k)[2]}</span>${sel[k] ? `<span class="pk-v">${esc(E.cardName(sel[k]))}</span>` : '<span class="pk-v empty">kies</span>'}</button>`;
+    const opt = c => `<button type="button" class="opt ${nb.rows[c].cleared ? 'cleared' : ''}" data-c="${c}" aria-pressed="false">${cardHTML(c)}</button>`;
+    const html = `<h2>${title}</h2>${intro ? `<p class="hint">${intro}</p>` : ''}
+      <div class="pk-slots">${tabs.map(([k]) => slot(k)).join('')}</div>
+      <div class="pk-tabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" class="pk-tab" data-tab="${k}" aria-selected="false" ${k === 'r' && fixedRoom ? 'disabled' : ''}>${l}</button>`).join('')}</div>
+      ${tabs.map(([k]) => `<div class="opts pk-panel ${k === 'r' ? 'small' : ''}" data-panel="${k}" role="tabpanel" hidden>${E.CATS[k].map(opt).join('')}</div>`).join('')}
+      <p class="hint">Doorgestreepte kaarten heb je al uitgesloten.</p>
+      <div class="modal-actions pk-actions"><button class="btn" data-v="cancel">Toch niet</button><button class="btn big ${goCls || 'primary'}" data-v="__submit" id="pkGo" disabled>${go}</button></div>`;
+    return modal(html, {
+      cancel: 'cancel', cls: 'picker-dlg',
+      wire: body => {
+        const show = k => {
+          body.querySelectorAll('.pk-tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === k));
+          body.querySelectorAll('.pk-panel').forEach(p => { p.hidden = p.dataset.panel !== k; });
+        };
+        const refresh = () => {
+          body.querySelector('.pk-slots').innerHTML = tabs.map(([k]) => slot(k)).join('');
+          body.querySelectorAll('.pk-slot').forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
+          body.querySelector('#pkGo').disabled = !(sel.s && sel.w && sel.r);
+        };
+        body.querySelectorAll('.pk-tab').forEach(t => t.addEventListener('click', () => show(t.dataset.tab)));
+        body.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+          const c = b.dataset.c; const t = cardType(c);
+          body.querySelectorAll(`.opt[data-c^="${t}:"]`).forEach(x => x.setAttribute('aria-pressed', 'false'));
+          b.setAttribute('aria-pressed', 'true'); sel[t] = c; refresh();
+          const next = tabs.map(x => x[0]).find(k => !sel[k]); if (next) show(next);
+        }));
+        refresh(); show('s');
+      },
+      collect: () => (sel.s && sel.w && sel.r) ? sel : null
+    });
+  }
+
   async function humanSuggest() {
     const g = S.game; const p = g.current; const room = g.posOf(p);
     const nb = notebookFor(S.viewer);
-    let sel = { s: null, w: null };
-    const opt = (c) => { const st = nb.rows[c]; return `<button type="button" class="opt ${st.cleared ? 'cleared' : ''}" data-c="${c}" aria-pressed="false">${cardHTML(c)}</button>`; };
-    const html = `<h2>Een vermoeden in ${esc(inR('r:' + room))}</h2>
-      <p class="hint">Doorgestreepte kaarten heb je al uitgesloten.</p>
-      <h3>Wie?</h3><div class="opts">${E.CATS.s.map(opt).join('')}</div>
-      <h3>Waarmee?</h3><div class="opts">${E.CATS.w.map(opt).join('')}</div>
-      <div class="modal-actions"><button class="btn" data-v="cancel">Toch niet</button><button class="btn primary" data-v="__submit" id="sugGo" disabled>Spreek het vermoeden uit</button></div>`;
-    const res = await modal(html, {
-      cancel: 'cancel',
-      wire: body => body.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
-        const c = b.dataset.c; const t = cardType(c);
-        body.querySelectorAll(`.opt[data-c^="${t}:"]`).forEach(x => x.setAttribute('aria-pressed', 'false'));
-        b.setAttribute('aria-pressed', 'true'); sel[t] = c;
-        body.querySelector('#sugGo').disabled = !(sel.s && sel.w);
-      })),
-      collect: () => (sel.s && sel.w) ? sel : null
-    });
+    const res = await pickCards({ title: `Een vermoeden in ${esc(inR('r:' + room))}`, intro: 'Kies wie het deed en waarmee. De kamer is die waar je nu staat.', fixedRoom: room, go: 'Vraag het de anderen' });
     if (res === 'cancel') return;
     const before = { ...g.pos };
     const pd = g.suggest(res.s, res.w);
@@ -331,22 +366,7 @@
 
   async function humanAccuse() {
     const g = S.game; const nb = notebookFor(S.viewer);
-    const sel = { s: null, w: null, r: null };
-    const opt = c => `<button type="button" class="opt ${nb.rows[c].cleared ? 'cleared' : ''}" data-c="${c}" aria-pressed="false">${cardHTML(c)}</button>`;
-    const res = await modal(`<h2>Beschuldigen</h2><p>Weet je het zeker? Een verkeerde beschuldiging betekent dat je niet meer kunt winnen.</p>
-      <h3>Wie?</h3><div class="opts">${E.CATS.s.map(opt).join('')}</div>
-      <h3>Waarmee?</h3><div class="opts">${E.CATS.w.map(opt).join('')}</div>
-      <h3>Waar?</h3><div class="opts small">${E.CATS.r.map(opt).join('')}</div>
-      <div class="modal-actions"><button class="btn" data-v="cancel">Toch niet</button><button class="btn danger" data-v="__submit" id="accGo" disabled>Beschuldig</button></div>`, {
-      cancel: 'cancel',
-      wire: body => body.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
-        const c = b.dataset.c; const t = cardType(c);
-        body.querySelectorAll(`.opt[data-c^="${t}:"]`).forEach(x => x.setAttribute('aria-pressed', 'false'));
-        b.setAttribute('aria-pressed', 'true'); sel[t] = c;
-        body.querySelector('#accGo').disabled = !(sel.s && sel.w && sel.r);
-      })),
-      collect: () => (sel.s && sel.w && sel.r) ? sel : null
-    });
+    const res = await pickCards({ title: 'Beschuldigen', intro: 'Weet je het zeker? Een verkeerde beschuldiging betekent dat je niet meer kunt winnen.', go: 'Beschuldig', goCls: 'danger' });
     if (res === 'cancel') return;
     const me = g.current;
     const ok = g.accuse(res.s, res.w, res.r);
@@ -492,7 +512,38 @@
   }
 
   // ---------- weergave ----------
-  function renderAll() { if (!S.game || S.mode === 'story') return; S.board.viewer = isCoop() ? humans()[0].idx : S.viewer; S.board.update(); renderTurn(); renderActions(); renderHand(); renderNotes(); renderClock(); }
+  // rij portretten boven het bord: wie speelt mee en wie is aan de beurt
+  function renderStrip() {
+    const g = S.game; const box = $('#playersStrip'); if (!box) return;
+    box.innerHTML = g.players.map(p => {
+      const s = suspectOf(p.suspect); const now = p.idx === g.current.idx;
+      const tag = p.out ? 'uit' : (p.human ? (humans().length > 1 ? 'mens' : 'jij') : '');
+      const state = now ? 'is aan de beurt' : (p.out ? 'speelt niet meer mee' : 'wacht');
+      return `<li data-idx="${p.idx}" class="ps ${now ? 'now' : ''} ${p.out ? 'out' : ''} ${p.human ? 'human' : ''}" style="--pc:${s.color}" aria-label="${esc(s.name)}, ${p.human ? 'mens' : 'computer'}, ${state}${now ? '' : ''}" ${now ? 'aria-current="true"' : ''}>
+        <span class="ps-face">${ART.portrait(s.id, s.color)}</span>
+        <span class="ps-name">${esc(s.short.replace(/^(Lady|Kapitein|Dominee|Mevrouw|Miss) /, ''))}</span>
+        ${tag ? `<span class="ps-tag">${tag}</span>` : ''}<span class="ps-cards" title="Kaarten in de hand">${p.hand.length}</span></li>`;
+    }).join('');
+  }
+
+  // tekstballonnen boven de portretten als de anderen antwoorden
+  function bubble(idx, text, cls, delay) {
+    setTimeout(() => {
+      const li = document.querySelector(`#playersStrip [data-idx="${idx}"]`); if (!li || S.mode !== 'classic') return;
+      const wrap = document.querySelector('.board-wrap'); const r = li.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+      const b = document.createElement('div'); b.className = 'say ' + (cls || ''); b.textContent = text; b.setAttribute('aria-hidden', 'true');
+      b.style.left = (r.left - w.left + r.width / 2) + 'px'; b.style.top = (r.bottom - w.top + 6) + 'px';
+      wrap.appendChild(b); setTimeout(() => b.classList.add('gone'), 1900 / Math.max(1, S.speed / 1.5)); setTimeout(() => b.remove(), 2400 / Math.max(1, S.speed / 1.5));
+    }, delay);
+  }
+  function answerBubbles(e) {
+    const step = 420 / Math.max(1, S.speed / 1.5); let t = 150;
+    e.passes.forEach(pi => { bubble(pi, 'Niets', 'no', t); t += step; });
+    if (e.refuter != null) bubble(e.refuter, 'Ik heb er één', 'yes', t);
+    else bubble(e.by, 'Niemand?', 'hot', t);
+  }
+
+  function renderAll() { if (!S.game || S.mode === 'story') return; S.board.viewer = isCoop() ? humans()[0].idx : S.viewer; S.board.update(); renderStrip(); renderTurn(); renderActions(); renderHand(); renderNotes(); renderClock(); }
 
   function renderTurn() {
     const g = S.game; const p = g.current; const s = suspectOf(p.suspect);
@@ -569,6 +620,8 @@
       if (window.CD_STORY) window.CD_STORY.renderCaseList();
     });
     $('#settingsBtn').addEventListener('click', openSettings);
+    $('#gearBtn').addEventListener('click', openSettings);
+    $('#howtoBtn').addEventListener('click', () => window.CD_HOWTO.open());
     loadSettings();
   }
 
@@ -594,7 +647,7 @@
         <label class="vol">Volume <input type="range" id="setVol" min="0" max="100" step="5" value="${Math.round(SND.volume * 100)}"><output id="setVolOut">${Math.round(SND.volume * 100)}%</output></label>
         <label class="check"><input type="checkbox" id="setWind" ${SND.wind ? 'checked' : ''}> Wind op de achtergrond</label>
       </fieldset>
-      <div class="modal-actions"><button class="btn primary" data-v="ok" autofocus>Klaar</button></div>`;
+      <div class="modal-actions"><button class="btn" data-v="howto">Zo speel je</button><button class="btn primary" data-v="ok" autofocus>Klaar</button></div>`;
     modal(html, { cancel: 'ok', cls: 'paper-dlg', wire: body => {
       body.querySelectorAll('input[name=spd]').forEach(r => r.addEventListener('change', () => { S.speed = +r.value; saveSettings(); }));
       const on = body.querySelector('#setOn'), vol = body.querySelector('#setVol'), wind = body.querySelector('#setWind');
@@ -604,7 +657,7 @@
       vol.addEventListener('change', () => SND.test());
       wind.addEventListener('change', () => { SND.wind = wind.checked; saveSettings(); });
       sync();
-    } });
+    } }).then(v => { if (v === 'howto') window.CD_HOWTO.open(); });
   }
 
   // gedeelde hulpmiddelen voor de verhaalmodus

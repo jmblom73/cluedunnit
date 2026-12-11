@@ -20,11 +20,12 @@
 
   function renderCaseList() {
     const box = $('#caseList');
-    box.innerHTML = CASES.map(c => `<button type="button" class="case-card" data-case="${c.id}">
+    box.innerHTML = CASES.map(c => `<button type="button" class="case-card ${store.get(c.id) ? 'solved' : ''}" data-case="${c.id}">
       <span class="case-num">Zaak ${c.number}</span>
       <span class="case-title">${esc(c.title)}</span>
       <span class="case-teaser">${esc(c.teaser)}</span>
       <span class="case-foot"><span class="case-level">${esc(c.level)}</span>${starRow(store.get(c.id))}</span>
+      ${store.get(c.id) ? '<span class="case-stamp" aria-label="Opgelost">Opgelost</span>' : ''}
     </button>`).join('');
     box.querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => start(b.dataset.case)));
   }

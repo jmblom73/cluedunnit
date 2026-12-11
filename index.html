@@ -77,6 +77,7 @@
       <p class="tagline">Kasteel Dunmorrach, oudejaarsnacht 1887. De sneeuw ligt tot aan de ramen, de doedelzak zwijgt, en Sir Alasdair Dunmorrach leeft niet meer. Eén van zes gasten weet waarom. Vind de dader voor de zon opkomt.</p>
     </div>
 
+    <p class="howto-row"><button type="button" class="btn howto-btn" id="howtoBtn">Zo speel je</button></p>
     <form id="setupForm" class="setup-form" autocomplete="off">
       <div class="mode-switch seg" role="radiogroup" aria-label="Soort spel">
         <label><input type="radio" name="mode" value="classic" checked><span>Klassiek spel</span></label>
@@ -139,9 +140,11 @@
     <div class="board-wrap">
       <canvas class="snow" id="boardSnow" aria-hidden="true"></canvas>
       <div id="stage" class="stage" aria-live="polite"></div>
+      <ol class="players-strip" id="playersStrip" aria-label="Spelers, in volgorde van de beurten"></ol>
       <div class="board-scroll" id="boardScroll">
         <svg id="board" viewBox="0 0 1200 820" role="img" aria-label="Kaart van Kasteel Dunmorrach, het landgoed en het dorp"></svg>
       </div>
+      <button type="button" class="gear-btn" id="gearBtn" aria-label="Instellingen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.2h-4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.7h4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" fill="currentColor"/></svg></button>
       <div class="zoom" role="group" aria-label="Kaart zoomen">
         <button type="button" class="zoom-btn" id="zoomOut" aria-label="Uitzoomen">&minus;</button>
         <button type="button" class="zoom-btn" id="zoomIn" aria-label="Inzoomen">+</button>
@@ -186,6 +189,7 @@
 <script src="js/fx.js"></script>
 <script src="js/board.js"></script>
 <script src="js/cases.js"></script>
+<script src="js/howto.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/story.js"></script>
 <script>
