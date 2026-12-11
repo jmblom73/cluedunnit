@@ -1,0 +1,46 @@
+# ClueDunnit
+
+Een detectivespel voor het hele gezin. Kasteel Dunmorrach, oudejaarsnacht 1887: wie heeft Sir Alasdair van het leven beroofd, waarmee en waar?
+
+![Het startscherm](media/intro.gif)
+
+![Een paar beurten tegen de computer](media/spel.gif)
+
+![De verhaalmodus](media/verhaal.gif)
+
+## Spelen
+
+Open `index.html` in je browser (dubbelklikken is genoeg). Er is geen internet nodig.
+
+- Alleen tegen 1 tot 5 computerspelers, of met z'n tweeën op één apparaat (tegen elkaar of samen) plus 0 tot 4 computerspelers.
+- Computerspelers op drie niveaus: Makkelijk, Normaal en Sluw.
+- Extra regels (los aan of uit te zetten): de nacht, de klokkentoren met geruchten, mist, geheime gangen en het rijtuig.
+- Verhaalmodus: los als inspecteur Elspeth Grant zes zaken op, van makkelijk tot moeilijk. Sommige plekken zitten op slot tot je de juiste aanwijzing hebt. Vind aanwijzingen, verhoor verdachten en verdien tot drie sterren per zaak.
+
+## Op je telefoon of tablet, ook zonder internet
+
+1. Open de online versie in Chrome (Android) of Safari (iPhone/iPad).
+2. Android: menu ⋮ en dan **App installeren** of **Toevoegen aan startscherm**. iPhone: deelknop en dan **Zet op beginscherm**.
+3. Open ClueDunnit één keer met internet. Daarna werkt het ook in vliegtuigstand.
+
+Op een klein scherm kun je de kaart met de knoppen + en − in- en uitzoomen en met je vinger verschuiven. De kaart schuift vanzelf mee naar wie er aan de beurt is.
+
+## Bestanden
+
+| Map | Inhoud |
+| --- | --- |
+| `js/data.js` | Verdachten, wapens, locaties en het bord |
+| `js/engine.js` | De spelregels (zonder schermcode) |
+| `js/ai.js` | De computerspelers |
+| `js/board.js`, `js/art.js` | De kaart, portretten en voorwerpen |
+| `js/ui.js`, `js/sound.js`, `js/fx.js` | Schermen, knoppen, geluid, sneeuw, vuurwerk en klokslag |
+| `js/cases.js`, `js/story.js` | De zaken van de verhaalmodus en hoe die werkt |
+| `sw.js`, `manifest.webmanifest` | Offline spelen en installeren als app |
+| `test/sim.js` | Speelt 400 potjes met computerspelers: `node test/sim.js` |
+| `test/cases.js` | Controleert of elke zaak klopt: `node test/cases.js` |
+
+Lettertypes: IM Fell English en Alegreya Sans (SIL Open Font License), meegeleverd in `fonts/`.
+
+## Een nieuwe zaak toevoegen
+
+Een zaak is gewone tekst in `js/cases.js`. Kopieer een bestaande zaak en pas de personen, plekken en aanwijzingen aan. Draai daarna `node test/cases.js` om te controleren of alles te vinden is en of geen aanwijzing de dader ten onrechte uitsluit.

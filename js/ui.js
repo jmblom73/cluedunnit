@@ -1,0 +1,604 @@
+// ClueDunnit – besturing en schermen.
+(function () {
+  'use strict';
+  const D = window.CD_DATA, E = window.CD_ENGINE, AI = window.CD_AI, ART = window.CD_ART, SND = window.CD_SOUND, FX = window.CD_FX;
+  const $ = s => document.querySelector(s);
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const S = { game: null, board: null, brains: {}, viewer: null, manual: {}, publicPasses: [], pendingRumors: {}, busy: false, lastSetup: null, speed: 1 };
+
+  // ---------- hulpfuncties voor kaarten ----------
+  const suspectOf = id => D.SUSPECTS.find(s => s.id === id);
+  const cardType = c => c.split(':')[0];
+  const cardKey = c => c.split(':')[1];
+  function cardHTML(c, extra) {
+    const t = cardType(c), k = cardKey(c);
+    let art = '', sub = '';
+    if (t === 's') { const s = suspectOf(k); art = ART.portrait(k, s.color, { label: s.name }); sub = 'Verdachte'; }
+    if (t === 'w') { art = ART.weaponIcon(k, 'card-icon'); sub = 'Wapen'; }
+    if (t === 'r') { art = ART.roomIcon(k, 'card-icon'); sub = 'Locatie'; }
+    const inner = `<div class="vcard vcard-${t}${extra && extra !== 'reveal' ? ' ' + extra : ''}">`;
+    if (extra === 'reveal') return `<div class="flip"><div class="flip-inner"><div class="card-back" aria-hidden="true"><span>CD</span></div>${inner}<div class="vcard-art">${art}</div><div class="vcard-text"><span class="vcard-name">${esc(E.cardName(c))}</span><span class="vcard-sub">${sub}</span></div></div></div></div>`;
+    return `<div class="vcard vcard-${t}${extra ? ' ' + extra : ''}"><div class="vcard-art">${art}</div><div class="vcard-text"><span class="vcard-name">${esc(E.cardName(c))}</span><span class="vcard-sub">${sub}</span></div></div>`;
+  }
+  const name = idx => S.game.players[idx].name;
+  const humans = () => S.game.players.filter(p => p.human);
+  const isCoop = () => S.game.opts.coop && humans().length > 1;
+  const isVersus = () => !S.game.opts.coop && humans().length > 1;
+
+  // ---------- startscherm ----------
+  const setupState = { picks: [] };
+  function initSetup() {
+    const picker = $('#suspectPicker');
+    picker.innerHTML = D.SUSPECTS.map(s => `<button type="button" class="pick" data-id="${s.id}" aria-pressed="false">
+      ${ART.portrait(s.id, s.color, { label: s.name })}<span class="pick-name">${esc(s.name)}</span><span class="pick-role">${esc(s.role)}</span><span class="pick-tag"></span></button>`).join('');
+    picker.addEventListener('click', e => {
+      const b = e.target.closest('.pick'); if (!b) return;
+      const id = b.dataset.id; const max = humansWanted();
+      const i = setupState.picks.indexOf(id);
+      if (i >= 0) setupState.picks.splice(i, 1);
+      else { if (setupState.picks.length >= max) setupState.picks.shift(); setupState.picks.push(id); }
+      refreshSetup();
+    });
+    document.querySelectorAll('input[name=humans]').forEach(r => r.addEventListener('change', () => {
+      while (setupState.picks.length > humansWanted()) setupState.picks.pop();
+      refreshSetup();
+    }));
+    $('#aiCount').addEventListener('input', refreshSetup);
+    $('#setupForm').addEventListener('submit', e => { e.preventDefault(); startFromSetup(); });
+    refreshSetup();
+  }
+  function humansWanted() { return +document.querySelector('input[name=humans]:checked').value; }
+  function refreshSetup() {
+    const h = humansWanted();
+    $('.coop-row').hidden = h < 2;
+    const range = $('#aiCount');
+    range.min = h === 1 ? 1 : 0; range.max = h === 1 ? 5 : 4;
+    if (+range.value > +range.max) range.value = range.max;
+    if (+range.value < +range.min) range.value = range.min;
+    $('#aiCountOut').textContent = range.value;
+    $('#pickLegend').textContent = h === 1 ? 'Kies je verdachte' : 'Kies jullie verdachten';
+    const need = h - setupState.picks.length;
+    $('#pickHint').textContent = need > 0 ? (h === 1 ? 'Wie wil je zijn vannacht?' : `Speler ${setupState.picks.length + 1} kiest nu.`) : 'Klaar. Klik nog eens om te wisselen.';
+    document.querySelectorAll('.pick').forEach(b => {
+      const i = setupState.picks.indexOf(b.dataset.id);
+      b.setAttribute('aria-pressed', i >= 0);
+      b.querySelector('.pick-tag').textContent = i >= 0 ? (h === 1 ? 'Jij' : 'Speler ' + (i + 1)) : '';
+    });
+    $('#startBtn').disabled = setupState.picks.length !== h;
+  }
+
+  function startFromSetup() {
+    const f = $('#setupForm');
+    const h = humansWanted();
+    const ai = +$('#aiCount').value;
+    const level = f.querySelector('input[name=level]:checked').value;
+    const rest = D.SUSPECTS.map(s => s.id).filter(id => !setupState.picks.includes(id));
+    E.shuffle(rest, Math.random);
+    const players = [
+      ...setupState.picks.map(id => ({ suspect: id, human: true })),
+      ...rest.slice(0, ai).map(id => ({ suspect: id, human: false, level }))
+    ];
+    const options = { coop: h > 1 && f.querySelector('input[name=coop]:checked').value === '1' };
+    ['night', 'clock', 'fog', 'passages', 'carriage'].forEach(k => { options[k] = f.querySelector(`input[name=${k}]`).checked; });
+    S.lastSetup = { players, options };
+    SND.startWind();
+    newGame(S.lastSetup);
+  }
+
+  // ---------- nieuw spel ----------
+  function newGame(setup) {
+    S.mode = 'classic'; document.body.classList.remove('story-mode');
+    if (S.heroSnow) S.heroSnow.stop();
+    if (!S.boardSnow) S.boardSnow = new FX.Snow($('#boardSnow'), { density: 0.00008 });
+    const g = new E.Game({ players: setup.players, options: setup.options });
+    S.game = g; S.brains = {}; S.manual = {}; S.publicPasses = []; S.pendingRumors = {}; S.viewer = null;
+    g.players.forEach(p => { if (!p.human) S.brains[p.idx] = new AI.Brain(g, p.idx); else S.pendingRumors[p.idx] = []; });
+    g.on(onEvent);
+    $('#setup').hidden = true; $('#game').hidden = false;
+    $('#log').innerHTML = '';
+    S.board = new window.CD_Board($('#board'), g);
+    requestAnimationFrame(() => { S.boardSnow.resize(); S.boardSnow.start(); });
+    addLog(`20:00. Het feest is voorbij: Sir Alasdair is dood gevonden. ${g.players.length} spelers zoeken de dader.`);
+    if (g.players.filter(p => p.human).length === 1) S.viewer = g.players.find(p => p.human).idx;
+    startTurn();
+  }
+
+  // ---------- gebeurtenissen ----------
+  function onEvent(e) {
+    const g = S.game;
+    Object.values(S.brains).forEach(b => b.observe(e));
+    switch (e.type) {
+      case 'suggestResult': {
+        S.publicPasses.push({ passes: e.passes, cards: e.cards, refuter: e.refuter, by: e.by });
+        const who = name(e.by);
+        let txt = `${who} vermoedt: ${E.cardName(e.cards[0])}, met ${withW(e.cards[1])}, in ${inR(e.cards[2])}. `;
+        if (e.passes.length) txt += e.passes.map(name).join(', ') + (e.passes.length > 1 ? ' passen. ' : ' past. ');
+        if (e.refuter != null) {
+          const seeIt = canSee(e.by) || canSee(e.refuter);
+          txt += seeIt ? `${name(e.refuter)} laat ${E.cardName(e.card)} zien.` : `${name(e.refuter)} laat ${who} een kaart zien.`;
+        } else txt += 'Niemand kan het weerleggen!';
+        addLog(txt);
+        break;
+      }
+      case 'accuse':
+        addLog(`${name(e.player)} beschuldigt ${E.cardName(e.s)}, met ${withW(e.w)}, in ${inR(e.r)}. ${e.ok ? 'Dat klopt!' : 'Dat klopt niet. ' + name(e.player) + ' is af.'}`, e.ok ? 'good' : 'bad');
+        break;
+      case 'clock': {
+        const h = e.hour % 12 || 12;
+        addLog(`De klok slaat ${h} uur.`, 'clock');
+        SND.bell(Math.min(3, h));
+        if (e.hour === 0) {
+          FX.clockStrike(0, 'Middernacht! Gelukkig nieuwjaar 1888');
+          FX.fireworks(4); addLog('Middernacht. Boven het loch knalt het vuurwerk van Hogmanay.', 'clock');
+        } else FX.clockStrike(e.hour, `De klokkentoren slaat ${h} uur`);
+        break;
+      }
+      case 'fog':
+        addLog(e.on ? 'Mist trekt over het landgoed. Wie op het landgoed start, loopt twee vakjes minder.' : 'De mist trekt op.', 'fog');
+        toast(e.on ? 'Mist trekt over het landgoed' : 'De mist trekt op');
+        break;
+      case 'rumor':
+        if (g.players[e.to].human) { S.pendingRumors[e.to].push(e.card); addLog(`Een gerucht uit het dorp bereikt ${name(e.to)}.`, 'rumor'); }
+        else addLog(`Een gerucht uit het dorp bereikt ${name(e.to)}.`, 'rumor');
+        break;
+      case 'discover':
+        if (g.players[e.player].human) { toast(`Achter een wandtapijt vind je een geheime gang naar ${roomName(e.to)}!`); addLog(`${name(e.player)} ontdekt een geheime gang.`); }
+        break;
+      case 'move':
+        if (e.how === 'carriage') addLog(`${name(e.player)} neemt het rijtuig naar ${roomName(e.to)}.`);
+        if (e.how === 'passage') addLog(`${name(e.player)} glipt door een geheime gang naar ${roomName(e.to)}.`);
+        break;
+    }
+  }
+  const roomName = id => D.ROOMS.find(r => r.id === id).name;
+  const HET = ['botenhuis', 'herberg'];
+  // 'met de claymore', 'in het Verdronken Hert'
+  const withW = c => 'de ' + E.cardName(c).toLowerCase();
+  const inR = c => (HET.includes(cardKey(c)) ? 'het ' : 'de ') + E.cardName(c);
+  function canSee(idx) { const p = S.game.players[idx]; if (!p.human) return false; if (isCoop()) return true; return S.viewer === idx; }
+
+  function addLog(text, cls) {
+    const li = document.createElement('li');
+    if (cls) li.className = cls;
+    li.innerHTML = `<time>${S.game.timeLabel()}</time> ${esc(text)}`;
+    const log = $('#log'); log.prepend(li);
+  }
+
+  let toastTimer;
+  function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 3200); }
+
+  // ---------- modale vensters ----------
+  function modal(html, opts) {
+    opts = opts || {};
+    return new Promise(resolve => {
+      const dlg = $('#modal'); const body = $('#modalBody');
+      body.innerHTML = html;
+      dlg.className = opts.cls || '';
+      const done = v => { dlg.close(); dlg.oncancel = null; resolve(v); };
+      dlg.oncancel = ev => { ev.preventDefault(); if (opts.cancel !== undefined) done(opts.cancel); };
+      body.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => {
+        if (b.dataset.v === '__submit') { const v = opts.collect ? opts.collect(body) : null; if (v) done(v); return; }
+        done(b.dataset.v);
+      }));
+      if (opts.wire) opts.wire(body);
+      if (!dlg.open) dlg.showModal();
+      const f = body.querySelector('[autofocus]') || body.querySelector('button'); if (f) f.focus();
+    });
+  }
+
+  async function passTo(idx) {
+    if (!isVersus() || S.viewer === idx) { S.viewer = idx; return; }
+    S.viewer = null; renderAll();
+    const s = suspectOf(S.game.players[idx].suspect);
+    await modal(`<div class="pass">${ART.portrait(s.id, s.color)}<h2>Geef het apparaat aan ${esc(s.short)}</h2><p>De andere speler kijkt even weg.</p><button class="btn primary" data-v="ok" autofocus>Ik ben ${esc(s.short)}</button></div>`, { cls: 'blackout' });
+    S.viewer = idx; renderAll();
+  }
+
+  // ---------- beurten ----------
+  async function startTurn() {
+    if (S.mode !== 'classic') return;
+    const g = S.game; if (g.over) return gameOver();
+    const p = g.current;
+    renderAll();
+    S.board.focusOn(p.suspect);
+    if (p.human) {
+      await passTo(p.idx);
+      await showRumors(p.idx);
+      renderAll();
+    } else {
+      await sleep(500 / S.speed);
+      runAI(p.idx);
+    }
+  }
+
+  async function showRumors(idx) {
+    const list = S.pendingRumors[idx] || [];
+    while (list.length) {
+      const c = list.shift();
+      await modal(`<h2>Een gerucht uit het dorp</h2><p>De klok sloeg net. Een dorpeling fluistert je toe dat dit er niets mee te maken heeft:</p><div class="cards-row">${cardHTML(c)}</div><button class="btn primary" data-v="ok" autofocus>Genoteerd</button>`);
+    }
+  }
+
+  function endTurn() {
+    if (S.mode !== 'classic') return;
+    clearTimeout(S.autoSuggest);
+    S.board.clearReach();
+    S.game.endTurn();
+    if (S.game.over) return gameOver();
+    startTurn();
+  }
+
+  // menselijke acties
+  async function act(kind) {
+    const g = S.game; if (S.busy) return;
+    const p = g.current;
+    if (!p.human) return;
+    if (kind === 'roll') {
+      const r = g.roll(); SND.dice();
+      showDice(r);
+      S.board.showReach(g.ts.reach, id => humanMove(id, 'walk'));
+      renderActions();
+    } else if (kind === 'passage') { const from = g.posOf(p); g.usePassage(); await animate(p, from, 'passage'); renderAll(); }
+    else if (kind === 'carriage') { const from = g.posOf(p); g.useCarriage(); await animate(p, from, 'carriage'); renderAll(); }
+    else if (kind === 'suggest') await humanSuggest();
+    else if (kind === 'accuse') await humanAccuse();
+    else if (kind === 'end') endTurn();
+  }
+
+  async function humanMove(id) {
+    const g = S.game; const p = g.current; const from = g.posOf(p);
+    S.busy = true; g.moveTo(id); renderActions();
+    await animate(p, from, 'walk');
+    S.busy = false; renderAll();
+    if (g.canSuggest()) {
+      const who = p.idx;
+      S.autoSuggest = setTimeout(() => { if (!g.over && g.current.idx === who && g.canSuggest() && !$('#modal').open) act('suggest'); }, 250);
+    }
+  }
+
+  function animate(p, from, how) { return new Promise(res => S.board.animateMove(p.suspect, from, S.game.posOf(p), how, res)); }
+
+  function showDice(r) {
+    const pip = (n, cls) => `<span class="die ${cls || ''}" aria-label="${n}">${'<i></i>'.repeat(n)}</span>`;
+    const box = $('#dice');
+    const final = () => { box.innerHTML = `${pip(r.d1, 'land')}${pip(r.d2, 'land')}<span class="dice-total">${r.total} stappen${r.fogged ? ' (mist: −2)' : ''}</span>`; };
+    if (FX.reduce()) return final();
+    let k = 0;
+    const spin = () => {
+      if (k++ > 6) return final();
+      box.innerHTML = `${pip(1 + Math.floor(Math.random() * 6), 'tumble')}${pip(1 + Math.floor(Math.random() * 6), 'tumble b')}`;
+      setTimeout(spin, 70);
+    };
+    spin();
+  }
+
+  async function humanSuggest() {
+    const g = S.game; const p = g.current; const room = g.posOf(p);
+    const nb = notebookFor(S.viewer);
+    let sel = { s: null, w: null };
+    const opt = (c) => { const st = nb.rows[c]; return `<button type="button" class="opt ${st.cleared ? 'cleared' : ''}" data-c="${c}" aria-pressed="false">${cardHTML(c)}</button>`; };
+    const html = `<h2>Een vermoeden in ${esc(inR('r:' + room))}</h2>
+      <p class="hint">Doorgestreepte kaarten heb je al uitgesloten.</p>
+      <h3>Wie?</h3><div class="opts">${E.CATS.s.map(opt).join('')}</div>
+      <h3>Waarmee?</h3><div class="opts">${E.CATS.w.map(opt).join('')}</div>
+      <div class="modal-actions"><button class="btn" data-v="cancel">Toch niet</button><button class="btn primary" data-v="__submit" id="sugGo" disabled>Spreek het vermoeden uit</button></div>`;
+    const res = await modal(html, {
+      cancel: 'cancel',
+      wire: body => body.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+        const c = b.dataset.c; const t = cardType(c);
+        body.querySelectorAll(`.opt[data-c^="${t}:"]`).forEach(x => x.setAttribute('aria-pressed', 'false'));
+        b.setAttribute('aria-pressed', 'true'); sel[t] = c;
+        body.querySelector('#sugGo').disabled = !(sel.s && sel.w);
+      })),
+      collect: () => (sel.s && sel.w) ? sel : null
+    });
+    if (res === 'cancel') return;
+    const before = { ...g.pos };
+    const pd = g.suggest(res.s, res.w);
+    S.board.update(); animateSummoned(before);
+    renderAll();
+    if (pd.refuter == null) {
+      SND.reveal();
+      await modal(`<h2>Niemand kan het weerleggen</h2><p>Niemand aan tafel heeft een van deze kaarten. Tenzij je er zelf een hebt, zit je dicht bij de oplossing.</p><div class="cards-row">${pd.cards.map(c => cardHTML(c)).join('')}</div><button class="btn primary" data-v="ok" autofocus>Verder</button>`);
+    } else {
+      const ref = g.players[pd.refuter];
+      let card;
+      if (ref.human) { card = await humanShow(pd.refuter, pd.by, pd.matches); await passTo(pd.by); }
+      else card = S.brains[pd.refuter].chooseShow(pd.matches, pd.by);
+      g.show(card); SND.reveal();
+      const line = ref.human ? '' : `<p class="quote">“${esc(S.brains[pd.refuter].line('show'))}”</p>`;
+      const passed = pd.passes.length ? `<p>${esc(pd.passes.map(name).join(', '))} ${pd.passes.length > 1 ? 'hadden' : 'had'} niets.</p>` : '';
+      await modal(`<h2>${esc(ref.name)} laat je een kaart zien</h2>${passed}${line}<div class="cards-row">${cardHTML(card, 'reveal')}</div><p class="hint">Je notitieboek is bijgewerkt.</p><button class="btn primary" data-v="ok" autofocus>Genoteerd</button>`);
+    }
+    renderAll();
+  }
+
+  function animateSummoned(before) {
+    const g = S.game;
+    D.SUSPECTS.forEach(s => { if (before[s.id] !== g.pos[s.id]) S.board.animateMove(s.id, before[s.id], g.pos[s.id], 'summon'); });
+  }
+
+  async function humanShow(refIdx, toIdx, matches) {
+    await passTo(refIdx);
+    const g = S.game;
+    const res = await modal(`<h2>${esc(name(toIdx))} vermoedt iets</h2><p>Jij hebt ${matches.length > 1 ? 'meerdere van deze kaarten. Kies welke je laat zien' : 'deze kaart. Laat hem zien'} aan ${esc(name(toIdx))}.</p>
+      <div class="opts">${matches.map(c => `<button type="button" class="opt" data-v="${c}">${cardHTML(c)}</button>`).join('')}</div>`);
+    renderAll();
+    return res;
+  }
+
+  async function humanAccuse() {
+    const g = S.game; const nb = notebookFor(S.viewer);
+    const sel = { s: null, w: null, r: null };
+    const opt = c => `<button type="button" class="opt ${nb.rows[c].cleared ? 'cleared' : ''}" data-c="${c}" aria-pressed="false">${cardHTML(c)}</button>`;
+    const res = await modal(`<h2>Beschuldigen</h2><p>Weet je het zeker? Een verkeerde beschuldiging betekent dat je niet meer kunt winnen.</p>
+      <h3>Wie?</h3><div class="opts">${E.CATS.s.map(opt).join('')}</div>
+      <h3>Waarmee?</h3><div class="opts">${E.CATS.w.map(opt).join('')}</div>
+      <h3>Waar?</h3><div class="opts small">${E.CATS.r.map(opt).join('')}</div>
+      <div class="modal-actions"><button class="btn" data-v="cancel">Toch niet</button><button class="btn danger" data-v="__submit" id="accGo" disabled>Beschuldig</button></div>`, {
+      cancel: 'cancel',
+      wire: body => body.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => {
+        const c = b.dataset.c; const t = cardType(c);
+        body.querySelectorAll(`.opt[data-c^="${t}:"]`).forEach(x => x.setAttribute('aria-pressed', 'false'));
+        b.setAttribute('aria-pressed', 'true'); sel[t] = c;
+        body.querySelector('#accGo').disabled = !(sel.s && sel.w && sel.r);
+      })),
+      collect: () => (sel.s && sel.w && sel.r) ? sel : null
+    });
+    if (res === 'cancel') return;
+    const me = g.current;
+    const ok = g.accuse(res.s, res.w, res.r);
+    if (ok) return gameOver();
+    SND.fail(); FX.lightning();
+    if (!g.over) {
+      await modal(`<h2>Dat klopt niet</h2><p>De echte oplossing is anders. Je kunt niet meer winnen, maar je blijft kaarten laten zien aan de anderen.</p><button class="btn primary" data-v="ok" autofocus>Verder</button>`);
+      endTurn();
+    } else gameOver(me.idx);
+  }
+
+  // ---------- computerbeurt ----------
+  function runAI(idx) { runAIinner(idx).catch(e => { if (e.message !== 'gestopt') console.error(e); }); }
+  async function runAIinner(idx) {
+    const g = S.game; const b = S.brains[idx]; const p = g.players[idx];
+    S.busy = true; renderAll();
+    const wait = async ms => { await sleep(ms / S.speed); if (S.mode !== 'classic' || S.game !== g) throw new Error('gestopt'); };
+    const plan = b.planStart();
+    if (plan.type === 'accuse') { await wait(600); g.accuse(...plan.cards); S.busy = false; if (g.over) return gameOver(); SND.fail(); FX.lightning(); toast(`${p.name} beschuldigde verkeerd en is af`); await wait(900); return endTurn(); }
+    if (plan.type === 'passage' || plan.type === 'carriage') {
+      const from = g.posOf(p); plan.type === 'passage' ? g.usePassage() : g.useCarriage();
+      await animate(p, from, plan.type);
+    } else if (plan.type === 'roll') {
+      const r = g.roll(); SND.dice(); showDice(r); await wait(700);
+      const dest = b.chooseMove(g.ts.reach, plan.target); const from = g.posOf(p);
+      g.moveTo(dest); await animate(p, from, 'walk');
+    }
+    renderAll();
+    if (g.canSuggest()) {
+      await wait(400);
+      const [s, w] = b.chooseSuggestion();
+      speak(p, b.line('suggest'));
+      const before = { ...g.pos };
+      const pd = g.suggest(s, w);
+      S.board.update(); animateSummoned(before); renderAll();
+      stage(idx, pd.cards, pd);
+      await wait(2200);
+      if (pd.refuter != null) {
+        const ref = g.players[pd.refuter]; let card;
+        if (ref.human) card = await humanShow(pd.refuter, idx, pd.matches);
+        else { card = S.brains[pd.refuter].chooseShow(pd.matches, idx); speak(ref, S.brains[pd.refuter].line('show')); }
+        g.show(card);
+      }
+      renderAll(); await wait(1100);
+    }
+    const sol = b.solved();
+    if (sol && !g.over) { await wait(500); g.accuse(...sol); if (g.over) { S.busy = false; return gameOver(); } }
+    S.busy = false;
+    endTurn();
+  }
+
+  // Het verhoortoneel boven de kaart: wie vermoedt wat, en wat er gebeurt
+  function stage(byIdx, cards, result) {
+    const box = $('#stage'); const g = S.game; const p = g.players[byIdx]; const s = suspectOf(p.suspect);
+    let res = '';
+    if (result.refuter == null) res = `<p class="stage-res none">Niemand kan het weerleggen!</p>`;
+    else res = `<p class="stage-res">${esc(name(result.refuter))} laat ${esc(p.name)} een kaart zien</p><div class="slide-card"><div class="card-back"><span>CD</span></div></div>`;
+    box.innerHTML = `<div class="stage-inner" style="--pc:${s.color}"><div class="stage-who">${ART.portrait(s.id, s.color)}<span>${esc(p.name)} vermoedt</span></div>
+      <div class="cards-row">${cards.map(c => cardHTML(c, 'reveal')).join('')}</div>${res}</div>`;
+    box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
+    clearTimeout(S.stageTimer); S.stageTimer = setTimeout(() => box.classList.remove('show'), 2600 / S.speed + 600);
+  }
+
+  function speak(p, text) {
+    const s = suspectOf(p.suspect);
+    const el = document.createElement('div'); el.className = 'speech';
+    el.innerHTML = `<b style="color:${s.color}">${esc(p.name)}</b> “${esc(text)}”`;
+    const tc = $('#turnCard'); tc.querySelectorAll('.speech').forEach(x => x.remove()); tc.appendChild(el);
+  }
+
+  // ---------- einde ----------
+  async function gameOver(lostIdx) {
+    const g = S.game; S.board.update(); renderAll();
+    const sol = g.solution; let title, text;
+    const sName = suspectOf(cardKey(sol.s)).name;
+    if (g.endReason === 'solved') {
+      const winnerTxt = g.winner === 'team' ? 'Jullie hebben' : (g.players[g.winner].human ? (humans().length > 1 ? g.players[g.winner].name + ' heeft' : 'Je hebt') : g.players[g.winner].name + ' heeft');
+      const humanWon = g.winner === 'team' || g.players[g.winner].human;
+      title = humanWon ? 'Zaak opgelost!' : 'Te laat…';
+      text = `${winnerTxt} de zaak opgelost voor de zon opkwam.`;
+      if (humanWon) { SND.win(); await FX.fireworks(5); } else SND.fail();
+    } else if (g.endReason === 'dawn') { title = 'De zon komt op'; text = 'De sneeuw smelt van de weg, en de dader verdwijnt in de ochtendmist.'; SND.fail(); }
+    else { title = 'De zaak blijft open'; text = g.endReason === 'humansOut' ? 'Elke beschuldiging was mis. Niemand aan tafel kan de zaak nu nog oplossen.' : 'Er is niemand meer over die de zaak kan oplossen.'; }
+    const res = await modal(`<div class="ending"><h2>${esc(title)}</h2><p>${esc(text)}</p>
+      <p class="solution-line">${esc(sName)} deed het, met ${esc(withW(sol.w))}, in ${esc(inR(sol.r))}.</p>
+      <div class="cards-row">${[sol.s, sol.w, sol.r].map(c => cardHTML(c, 'reveal')).join('')}</div>
+      <div class="modal-actions"><button class="btn" data-v="menu">Andere spelers kiezen</button><button class="btn primary" data-v="again" autofocus>Nog een nacht</button></div></div>`, { cls: 'ending-dlg' });
+    if (res === 'again') {
+      // dezelfde mensen, nieuwe computerspelers en nieuwe oplossing
+      const setup = S.lastSetup; const humansP = setup.players.filter(p => p.human); const ai = setup.players.filter(p => !p.human);
+      const rest = E.shuffle(D.SUSPECTS.map(s => s.id).filter(id => !humansP.some(h => h.suspect === id)), Math.random);
+      S.lastSetup = { options: setup.options, players: [...humansP, ...ai.map((a, i) => ({ suspect: rest[i], human: false, level: a.level }))] };
+      newGame(S.lastSetup);
+    } else { $('#game').hidden = true; $('#setup').hidden = false; S.boardSnow && S.boardSnow.stop(); S.heroSnow.resize(); S.heroSnow.start(); }
+  }
+
+  // ---------- notitieboek ----------
+  function notebookFor(viewerIdx) {
+    const g = S.game;
+    const team = isCoop() ? humans().map(p => p.idx) : (viewerIdx != null ? [viewerIdx] : []);
+    const rows = {};
+    E.ALL_CARDS.forEach(c => { rows[c] = { cells: {}, cleared: false, note: '' }; });
+    const yes = (c, o, note) => { rows[c].cleared = true; rows[c].owner = o; if (note) rows[c].note = note; g.players.forEach(p => { rows[c].cells[p.idx] = p.idx === o ? 'yes' : 'no'; }); };
+    team.forEach(t => {
+      const me = g.players[t];
+      me.hand.forEach(c => yes(c, t, isCoop() && t !== viewerIdx ? 'kaart van ' + me.name : 'in je hand'));
+      Object.entries(me.seen).forEach(([c, o]) => yes(c, +o, 'gezien bij ' + g.players[o].name));
+      me.rumors.forEach(c => { if (!rows[c].cleared) { rows[c].cleared = true; rows[c].note = 'gerucht'; } });
+    });
+    // openbare informatie: wie paste
+    S.publicPasses.forEach(sp => sp.passes.forEach(pi => sp.cards.forEach(c => { if (rows[c].cells[pi] == null) rows[c].cells[pi] = 'no'; })));
+    if (team.length) {
+      // eigen hand: wie niet de kaart heeft
+      E.ALL_CARDS.forEach(c => { team.forEach(t => { if (!g.players[t].hand.includes(c) && rows[c].cells[t] == null) rows[c].cells[t] = 'no'; }); });
+    }
+    E.ALL_CARDS.forEach(c => { const r = rows[c]; r.allNo = !r.cleared && g.players.every(p => r.cells[p.idx] === 'no'); });
+    return { team, rows, key: isCoop() ? 'team' : viewerIdx };
+  }
+
+  function renderNotes() {
+    const g = S.game; const box = $('#notes');
+    if (S.viewer == null && !isCoop()) { box.innerHTML = '<p class="hint">Het notitieboek is verborgen tot de volgende speler kijkt.</p>'; return; }
+    const nb = notebookFor(S.viewer); const man = S.manual[nb.key] = S.manual[nb.key] || {};
+    const head = g.players.map(p => { const s = suspectOf(p.suspect); const me = nb.team.includes(p.idx); return `<th scope="col" title="${esc(p.name)}" class="${me ? 'me' : ''}"><span class="dot" style="background:${s.color}"></span><span class="col-name">${me ? 'jij' : esc(s.short.replace(/^(Lady|Kapitein|Dominee|Mevrouw|Miss) /, '').slice(0, 3))}</span></th>`; }).join('');
+    const group = (title, list) => `<tr class="grp"><th colspan="${g.players.length + 2}" scope="colgroup">${title}</th></tr>` + list.map(c => {
+      const r = nb.rows[c]; const m = man[c] || {};
+      const cells = g.players.map(p => {
+        const auto = r.cells[p.idx]; const v = auto || m[p.idx] || '';
+        const sym = { yes: '●', no: '×', maybe: '?' }[v] || '';
+        return `<td class="cell ${v} ${auto ? 'auto' : 'manual'}" data-c="${c}" data-p="${p.idx}" ${auto ? '' : 'tabindex="0" role="button"'} aria-label="${esc(E.cardName(c))} bij ${esc(p.name)}: ${v || 'leeg'}">${sym}</td>`;
+      }).join('');
+      const status = r.cleared ? `<span class="why">${esc(r.note)}</span>` : (r.allNo ? '<span class="why hot">niemand heeft hem!</span>' : '');
+      return `<tr class="${r.cleared ? 'cleared' : ''} ${r.allNo ? 'hot' : ''}"><th scope="row"><span class="cname">${esc(E.cardName(c))}</span>${status}</th>${cells}</tr>`;
+    }).join('');
+    const known = E.ALL_CARDS.filter(c => nb.rows[c].cleared).length;
+    box.innerHTML = `<p class="nb-sum">${known} van 21 kaarten uitgesloten. Tik op een vakje voor je eigen aantekening (× of ?).</p>
+      <table class="nb"><thead><tr><th></th>${head}</tr></thead><tbody>${group('Verdachten', E.CATS.s)}${group('Wapens', E.CATS.w)}${group('Locaties', E.CATS.r)}</tbody></table>`;
+    box.querySelectorAll('td.manual').forEach(td => {
+      const cycle = () => { const c = td.dataset.c, p = td.dataset.p; man[c] = man[c] || {}; const order = ['', 'no', 'maybe']; man[c][p] = order[(order.indexOf(man[c][p] || '') + 1) % order.length]; renderNotes(); };
+      td.addEventListener('click', cycle);
+      td.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cycle(); } });
+    });
+  }
+
+  // ---------- weergave ----------
+  function renderAll() { if (!S.game || S.mode === 'story') return; S.board.viewer = isCoop() ? humans()[0].idx : S.viewer; S.board.update(); renderTurn(); renderActions(); renderHand(); renderNotes(); renderClock(); }
+
+  function renderTurn() {
+    const g = S.game; const p = g.current; const s = suspectOf(p.suspect);
+    const who = p.human ? (humans().length > 1 ? 'is aan de beurt' : 'Jij bent aan de beurt') : `computer, ${p.level}`;
+    const keep = $('#turnCard').querySelector('.speech');
+    $('#turnCard').innerHTML = `<div class="turn-portrait">${ART.portrait(s.id, s.color)}</div><div><h2 class="turn-name">${esc(s.name)}</h2><p class="turn-sub">${esc(who)}, ${esc(roomOrPath(g.posOf(p)).toLowerCase() === 'onderweg' ? 'onderweg' : 'in ' + roomOrPath(g.posOf(p)))}</p></div>`;
+    if (keep && !p.human) $('#turnCard').appendChild(keep);
+    $('#turnCard').style.setProperty('--pc', s.color);
+    if (S.lastTurnShown !== g.turn) { S.lastTurnShown = g.turn; const tc = $('#turnCard'); tc.classList.remove('swap'); void tc.offsetWidth; tc.classList.add('swap');
+      FX.banner(`${ART.portrait(s.id, s.color)}<span><b>${esc(s.name)}</b><small>${p.human ? 'is aan de beurt' : 'denkt na'}</small></span>`, s.color); }
+  }
+  function roomOrPath(id) { const n = S.game.board.nodes[id]; return n.type === 'room' ? roomName(id) : 'onderweg'; }
+
+  function renderClock() {
+    const g = S.game;
+    $('#clockLabel').textContent = g.timeLabel(); $('#dawnLabel').hidden = !g.opts.night;
+    $('#fogLabel').hidden = !g.fog;
+  }
+
+  function renderActions() {
+    const g = S.game; const box = $('#actions'); const qm = $('#quickMoves'); qm.innerHTML = '';
+    const p = g.current;
+    if (!p.human || g.over || S.viewer !== p.idx && !isCoop()) { box.innerHTML = p.human ? '' : `<p class="waiting">${esc(p.name)} denkt na…</p>`; return; }
+    if (S.busy) { box.innerHTML = ''; return; }
+    const btn = (k, label, cls) => `<button class="btn ${cls || ''}" data-act="${k}">${label}</button>`;
+    let h = '';
+    const ph = g.ts.phase;
+    if (ph === 'start') {
+      h += btn('roll', 'Gooi de dobbelstenen', 'primary');
+      const pas = g.passageFrom(p); if (pas) h += btn('passage', `Geheime gang naar ${esc(roomName(pas))}`);
+      const car = g.carriageFrom(p); if (car) h += btn('carriage', `Rijtuig naar ${esc(roomName(car))}`);
+      if (g.canSuggest()) h += btn('suggest', 'Vermoeden in deze kamer');
+      h += btn('accuse', 'Beschuldigen', 'danger ghost');
+    } else if (ph === 'move') {
+      h += `<p class="hint">Kies op de kaart waar je heen loopt. Oplichtende stenen en kamers kun je bereiken.</p>`;
+      // knoppen per kamer: erheen, of zo ver mogelijk in die richting
+      const here = g.posOf(p); const reach = Object.keys(g.ts.reach);
+      const fromHere = g.distances(here);
+      const items = D.ROOMS.filter(r => r.id !== here).map(r => {
+        if (g.ts.reach[r.id] != null) return { id: r.id, go: r.id, label: 'Naar ' + r.name, near: true, d: 0 };
+        const dist = g.distances(r.id);
+        const best = reach.filter(n => g.board.nodes[n].type !== 'room').sort((a, b) => (dist[a] ?? 99) - (dist[b] ?? 99))[0];
+        return best ? { id: r.id, go: best, label: 'Richting ' + r.name, near: false, d: fromHere[r.id] ?? 99 } : null;
+      }).filter(Boolean).sort((a, b) => (b.near - a.near) || a.d - b.d).filter((it, i, arr) => it.near || i < arr.filter(x => x.near).length + 4);
+      qm.innerHTML = '<span>Of kies:</span>' + items.map(it => `<button class="chip ${it.near ? 'near' : ''}" data-go="${it.go}">${esc(it.label)}</button>`).join('');
+      qm.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => S.board.pick(b.dataset.go)));
+    } else {
+      if (g.canSuggest()) h += btn('suggest', 'Doe een vermoeden', 'primary');
+      h += btn('end', 'Beëindig je beurt', g.canSuggest() ? '' : 'primary');
+      h += btn('accuse', 'Beschuldigen', 'danger ghost');
+    }
+    box.innerHTML = h;
+    box.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => act(b.dataset.act)));
+  }
+
+  function renderHand() {
+    const g = S.game; const box = $('#hand');
+    let cards = [];
+    if (isCoop()) humans().forEach(p => cards.push(...p.hand));
+    else if (S.viewer != null) cards = g.players[S.viewer].hand;
+    $('#handLabel').textContent = isCoop() ? 'Jullie kaarten' : (humans().length > 1 && S.viewer != null ? `Kaarten van ${name(S.viewer)}` : 'Jouw kaarten');
+    box.innerHTML = cards.length ? cards.map(c => cardHTML(c)).join('') : '<p class="hint">Verborgen</p>';
+  }
+
+  // tabbladen en geluid
+  function initChrome() {
+    const tabs = [['#tabNotes', '#notes'], ['#tabLog', '#log']];
+    tabs.forEach(([t, panel]) => $(t).addEventListener('click', () => tabs.forEach(([t2, p2]) => { const on = t2 === t; $(t2).setAttribute('aria-selected', on); $(p2).hidden = !on; })));
+    $('#menuBtn').addEventListener('click', async () => {
+      const v = await modal(`<h2>Terug naar het menu?</h2><p>Het huidige spel stopt dan.</p><div class="modal-actions"><button class="btn" data-v="no">Verder spelen</button><button class="btn primary" data-v="yes" autofocus>Naar het menu</button></div>`, { cancel: 'no' });
+      if (v !== 'yes') return;
+      S.mode = null; S.busy = false; document.body.classList.remove('story-mode'); $('#tabNotes').textContent = 'Notitieboek';
+      $('#game').hidden = true; $('#setup').hidden = false; S.boardSnow && S.boardSnow.stop(); S.heroSnow.resize(); S.heroSnow.start();
+      if (window.CD_STORY) window.CD_STORY.renderCaseList();
+    });
+    $('#soundBtn').addEventListener('click', () => { SND.on = !SND.on; $('#soundBtn').setAttribute('aria-pressed', SND.on); $('#soundBtn').textContent = SND.on ? 'Geluid aan' : 'Geluid uit'; });
+  }
+
+  // gedeelde hulpmiddelen voor de verhaalmodus
+  window.CD_UIX = { cardHTML, modal, toast, esc, sleep, S };
+  function initModes() {
+    const sync = () => {
+      const story = document.querySelector('input[name=mode]:checked').value === 'story';
+      document.querySelectorAll('.classic-only').forEach(e => { e.hidden = story; });
+      $('.story-setup').hidden = !story;
+      if (story && window.CD_STORY) window.CD_STORY.renderCaseList();
+    };
+    document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', sync));
+    sync();
+  }
+  // Inzoomen op de kaart (vooral handig op een telefoon)
+  function initZoom() {
+    const game = $('#game'); const levels = [1, 1.5, 2, 2.6];
+    let z = matchMedia('(max-width: 980px)').matches ? 2 : 0;
+    const apply = () => {
+      game.style.setProperty('--zoom', levels[z]);
+      game.classList.toggle('zoomed', z > 0);
+      $('#zoomOut').disabled = z === 0; $('#zoomIn').disabled = z === levels.length - 1;
+      if (S.board) requestAnimationFrame(() => { const p = S.game && S.mode === 'classic' && S.game.current ? S.game.current.suspect : 'inspector'; S.board.focusOn(p, false); });
+    };
+    $('#zoomIn').addEventListener('click', () => { z = Math.min(levels.length - 1, z + 1); apply(); });
+    $('#zoomOut').addEventListener('click', () => { z = Math.max(0, z - 1); apply(); });
+    apply();
+  }
+
+  initSetup(); initChrome(); initModes(); initZoom();
+  S.heroSnow = new FX.Snow($('#heroSnow'), { density: 0.00016 }); S.heroSnow.start();
+  window.CD_UI = S; // handig bij testen
+})();
