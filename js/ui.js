@@ -568,7 +568,43 @@
       $('#game').hidden = true; $('#setup').hidden = false; S.boardSnow && S.boardSnow.stop(); S.heroSnow.resize(); S.heroSnow.start();
       if (window.CD_STORY) window.CD_STORY.renderCaseList();
     });
-    $('#soundBtn').addEventListener('click', () => { SND.on = !SND.on; $('#soundBtn').setAttribute('aria-pressed', SND.on); $('#soundBtn').textContent = SND.on ? 'Geluid aan' : 'Geluid uit'; });
+    $('#settingsBtn').addEventListener('click', openSettings);
+    loadSettings();
+  }
+
+  // ---------- instellingen: snelheid en geluid (onthouden in deze browser) ----------
+  const SPEEDS = [['0.6', 'Rustig'], ['1', 'Normaal'], ['2', 'Snel'], ['4', 'Heel snel']];
+  function saveSettings() { try { localStorage.setItem('cd-settings', JSON.stringify({ speed: S.speed, on: SND.on, volume: SND.volume, wind: SND.wind })); } catch (e) {} }
+  function loadSettings() {
+    let v = null; try { v = JSON.parse(localStorage.getItem('cd-settings') || 'null'); } catch (e) {}
+    if (!v) return;
+    if (SPEEDS.some(([k]) => +k === v.speed)) S.speed = v.speed;
+    if (typeof v.volume === 'number') SND.volume = v.volume;
+    if (typeof v.wind === 'boolean') SND.wind = v.wind;
+    if (typeof v.on === 'boolean') SND.on = v.on;
+  }
+  function openSettings() {
+    const html = `<h2>Instellingen</h2>
+      <fieldset class="set-group"><legend>Snelheid van de computerspelers</legend>
+        <div class="seg" role="radiogroup">${SPEEDS.map(([k, l]) => `<label class="seg-opt"><input type="radio" name="spd" value="${k}" ${+k === S.speed ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
+        <p class="hint">Hoe lang ze nadenken en hoe lang hun zetten in beeld blijven.</p>
+      </fieldset>
+      <fieldset class="set-group"><legend>Geluid</legend>
+        <label class="check"><input type="checkbox" id="setOn" ${SND.on ? 'checked' : ''}> Geluid aan</label>
+        <label class="vol">Volume <input type="range" id="setVol" min="0" max="100" step="5" value="${Math.round(SND.volume * 100)}"><output id="setVolOut">${Math.round(SND.volume * 100)}%</output></label>
+        <label class="check"><input type="checkbox" id="setWind" ${SND.wind ? 'checked' : ''}> Wind op de achtergrond</label>
+      </fieldset>
+      <div class="modal-actions"><button class="btn primary" data-v="ok" autofocus>Klaar</button></div>`;
+    modal(html, { cancel: 'ok', cls: 'paper-dlg', wire: body => {
+      body.querySelectorAll('input[name=spd]').forEach(r => r.addEventListener('change', () => { S.speed = +r.value; saveSettings(); }));
+      const on = body.querySelector('#setOn'), vol = body.querySelector('#setVol'), wind = body.querySelector('#setWind');
+      const sync = () => { vol.disabled = wind.disabled = !on.checked; };
+      on.addEventListener('change', () => { SND.on = on.checked; sync(); if (on.checked) SND.test(); saveSettings(); });
+      vol.addEventListener('input', () => { SND.volume = vol.value / 100; body.querySelector('#setVolOut').textContent = vol.value + '%'; saveSettings(); });
+      vol.addEventListener('change', () => SND.test());
+      wind.addEventListener('change', () => { SND.wind = wind.checked; saveSettings(); });
+      sync();
+    } });
   }
 
   // gedeelde hulpmiddelen voor de verhaalmodus

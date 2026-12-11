@@ -91,7 +91,7 @@ legend { font-family: var(--display); font-size: 1.45rem; padding: 0 .3em; }
 .clock { font-family: var(--display); font-size: 1.5rem; }
 .dawn { color: var(--snow-dim); font-size: .9rem; }
 .fog-chip { background: #3B4A55; border-radius: 999px; padding: 0 .7em; font-size: .85rem; }
-#soundBtn { margin-left: auto; }
+#settingsBtn { margin-left: auto; }
 .dice { display: flex; align-items: center; gap: 8px; min-height: 0; }
 .dice:empty { display: none; }
 .die { width: 38px; height: 38px; background: var(--snow); border-radius: 8px; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); padding: 5px; }
@@ -488,3 +488,23 @@ dialog.paper-dlg { background-color: #EEF1F2; background-image: radial-gradient(
   .zoom-btn { width: 46px; height: 46px; }
   .side { padding: 12px; }
 }
+
+/* ================= instellingen ================= */
+#modalBody .set-group { border: 0; padding: 0; margin: 0 0 18px; background: none; box-shadow: none; border-radius: 0; }
+.set-group legend { font-size: 1.2rem; margin-bottom: 8px; padding: 0; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg-opt { position: relative; cursor: pointer; }
+.seg-opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg-opt span { display: block; min-height: 44px; padding: 10px 16px; border-radius: 999px; border: 1px solid #B7C2C8; background: #fff; color: var(--loch); }
+.seg-opt input:checked + span { background: var(--loch); color: var(--snow); border-color: var(--loch); }
+.seg-opt input:focus-visible + span { outline: 3px solid var(--gold); outline-offset: 2px; }
+.set-group .check { margin: 6px 0; min-height: 32px; align-items: center; }
+.vol { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.vol input { flex: 1; accent-color: var(--loch); min-height: 32px; }
+.vol input:disabled { opacity: .4; }
+.vol output { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* zijbalk: niets mag in elkaar gedrukt worden, anders vallen de dobbelstenen over de knoppen */
+.side > * { flex-shrink: 0; }
+.dice { min-height: 44px; }
+.dice:empty { display: none; }

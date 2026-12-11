@@ -1,8 +1,10 @@
 // ClueDunnit – geluid, helemaal opgewekt in de browser (geen bestanden nodig).
 (function (root) {
   'use strict';
-  let ctx = null, on = true, wind = null;
+  let ctx = null, on = true, wind = null, master = null, volume = 0.8, windOn = true;
   function ac() { if (!ctx) { const C = root.AudioContext || root.webkitAudioContext; if (!C) return null; ctx = new C(); } if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+  // alle geluid loopt via één volumeknop
+  function out(c) { if (!master) { master = c.createGain(); master.gain.value = volume; master.connect(out(c)); } return master; }
 
   function noiseBuffer(c, secs) {
     const b = c.createBuffer(1, c.sampleRate * secs, c.sampleRate); const d = b.getChannelData(0);
@@ -18,7 +20,7 @@
         o.frequency.value = 196 * m; o.type = 'sine';
         g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.18 / (i + 1), t0 + 0.01);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.2);
-        o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + 2.3);
+        o.connect(g).connect(out(c)); o.start(t0); o.stop(t0 + 2.3);
       });
     }
   }
@@ -30,7 +32,7 @@
       const s = c.createBufferSource(); s.buffer = noiseBuffer(c, 0.05);
       const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800 + Math.random() * 1500;
       const g = c.createGain(); g.gain.setValueAtTime(0.25, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.05);
-      s.connect(f).connect(g).connect(c.destination); s.start(t0);
+      s.connect(f).connect(g).connect(out(c)); s.start(t0);
     }
   }
 
@@ -40,18 +42,18 @@
       const t0 = c.currentTime + i * 0.12; const o = c.createOscillator(), g = c.createGain();
       o.type = type || 'triangle'; o.frequency.value = n;
       g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.08, t0 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.05);
+      o.connect(g).connect(out(c)); o.start(t0); o.stop(t0 + dur + 0.05);
     });
   }
 
   function startWind() {
-    const c = ac(); if (!c || wind || !on) return;
+    const c = ac(); if (!c || wind || !on || !windOn) return;
     const s = c.createBufferSource(); s.buffer = noiseBuffer(c, 4); s.loop = true;
     const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380;
     const g = c.createGain(); g.gain.value = 0.035;
     const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 0.08; lg.gain.value = 160;
     lfo.connect(lg).connect(f.frequency); lfo.start();
-    s.connect(f).connect(g).connect(c.destination); s.start();
+    s.connect(f).connect(g).connect(out(c)); s.start();
     wind = { s, lfo, g };
   }
   function stopWind() { if (wind) { try { wind.s.stop(); wind.lfo.stop(); } catch (e) {} wind = null; } }
@@ -62,6 +64,11 @@
     fail() { chord([220, 207, 196], 1.2, 'sawtooth'); },
     win() { chord([392, 494, 587, 784], 1.6); },
     get on() { return on; },
-    set on(v) { on = v; if (!v) stopWind(); else startWind(); }
+    set on(v) { on = v; if (!v) stopWind(); else startWind(); },
+    get volume() { return volume; },
+    set volume(v) { volume = Math.max(0, Math.min(1, v)); if (master) master.gain.value = volume; },
+    get wind() { return windOn; },
+    set wind(v) { windOn = v; if (!v) stopWind(); else startWind(); },
+    test() { chord([392, 494, 587], 0.6); }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
