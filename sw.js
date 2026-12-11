@@ -1,6 +1,6 @@
 // ClueDunnit offline: bewaart alle spelbestanden in de browser.
 // Verhoog VERSIE na elke wijziging, dan haalt de app de nieuwe bestanden op.
-const VERSIE = 'cluedunnit-v3';
+const VERSIE = 'cluedunnit-v4';
 const BESTANDEN = [
   './', './index.html', './manifest.webmanifest', './css/style.css', './fonts/fonts.css',
   './fonts/AlegreyaSans-400.woff2', './fonts/AlegreyaSans-500.woff2', './fonts/AlegreyaSans-700.woff2',
@@ -15,10 +15,11 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSIE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+// Eerst het internet proberen (zo zie je altijd de nieuwste versie), en zonder internet de bewaarde kopie.
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
-    if (res.ok && new URL(e.request.url).origin === location.origin) { const kopie = res.clone(); caches.open(VERSIE).then(c => c.put(e.request, kopie)); }
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(fetch(e.request).then(res => {
+    if (res.ok) { const kopie = res.clone(); caches.open(VERSIE).then(c => c.put(e.request, kopie)); }
     return res;
-  })).catch(() => caches.match('./index.html')));
+  }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(hit => hit || caches.match('./index.html'))));
 });
