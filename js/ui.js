@@ -6,7 +6,8 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  const S = { game: null, board: null, brains: {}, viewer: null, manual: {}, publicPasses: [], pendingRumors: {}, busy: false, lastSetup: null, speed: 1 };
+  const S = { game: null, board: null, brains: {}, viewer: null, manual: {}, publicPasses: [], pendingRumors: {}, busy: false, lastSetup: null, speed: 1,
+    prefs: { font: 'normaal', theme: 'donker', calm: false, help: true, confirm: true } };
 
   // ---------- hulpfuncties voor kaarten ----------
   const suspectOf = id => D.SUSPECTS.find(s => s.id === id);
@@ -370,6 +371,11 @@
     const g = S.game; const nb = notebookFor(S.viewer);
     const res = await pickCards({ title: 'Beschuldigen', intro: 'Weet je het zeker? Een verkeerde beschuldiging betekent dat je niet meer kunt winnen.', go: 'Beschuldig', goCls: 'danger' });
     if (res === 'cancel') return;
+    if (S.prefs.confirm) {
+      const sure = await modal(`<h2>Echt beschuldigen?</h2><p>${esc(E.cardName(res.s))}, met ${esc(withW(res.w))}, in ${esc(inR(res.r))}.</p><p class="hint">Is het fout, dan kun je niet meer winnen.</p>
+        <div class="modal-actions"><button class="btn" data-v="no" autofocus>Nog even niet</button><button class="btn danger" data-v="yes">Ja, beschuldig</button></div>`, { cancel: 'no' });
+      if (sure !== 'yes') return;
+    }
     const me = g.current;
     const ok = g.accuse(res.s, res.w, res.r);
     if (ok) return gameOver();
@@ -444,6 +450,7 @@
     const g = S.game; S.board.update(); renderAll();
     const sol = g.solution; let title, text;
     const sName = suspectOf(cardKey(sol.s)).name;
+    recordGame(g.endReason === 'solved' && (g.winner === 'team' || g.players[g.winner].human), cardKey(sol.s));
     if (g.endReason === 'solved') {
       const winnerTxt = g.winner === 'team' ? 'Jullie hebben' : (g.players[g.winner].human ? (humans().length > 1 ? g.players[g.winner].name + ' heeft' : 'Je hebt') : g.players[g.winner].name + ' heeft');
       const humanWon = g.winner === 'team' || g.players[g.winner].human;
@@ -496,14 +503,16 @@
     const group = (title, list) => `<tr class="grp"><th colspan="${g.players.length + 2}" scope="colgroup">${title}</th></tr>` + list.map(c => {
       const r = nb.rows[c]; const m = man[c] || {};
       const cells = g.players.map(p => {
-        const auto = r.cells[p.idx]; const v = auto || m[p.idx] || '';
+        const auto = S.prefs.help || r.cells[p.idx] === 'yes' ? r.cells[p.idx] : ''; const v = auto || m[p.idx] || '';
         const sym = { yes: '●', no: '×', maybe: '?' }[v] || '';
         return `<td class="cell ${v} ${auto ? 'auto' : 'manual'}" data-c="${c}" data-p="${p.idx}" ${auto ? '' : 'tabindex="0" role="button"'} aria-label="${esc(E.cardName(c))} bij ${esc(p.name)}: ${v || 'leeg'}">${sym}</td>`;
       }).join('');
-      const status = r.cleared ? `<span class="why">${esc(r.note)}</span>` : (r.allNo ? '<span class="why hot">niemand heeft hem!</span>' : '');
-      return `<tr class="${r.cleared ? 'cleared' : ''} ${r.allNo ? 'hot' : ''}"><th scope="row"><span class="cname">${esc(E.cardName(c))}</span>${status}</th>${cells}</tr>`;
+      const seen = Object.values(r.cells).includes('yes');
+      const cleared = S.prefs.help ? r.cleared : seen; const hot = S.prefs.help && r.allNo;
+      const status = cleared ? `<span class="why">${esc(r.note)}</span>` : (hot ? '<span class="why hot">niemand heeft hem!</span>' : '');
+      return `<tr class="${cleared ? 'cleared' : ''} ${hot ? 'hot' : ''}"><th scope="row"><span class="cname">${esc(E.cardName(c))}</span>${status}</th>${cells}</tr>`;
     }).join('');
-    const known = E.ALL_CARDS.filter(c => nb.rows[c].cleared).length;
+    const known = E.ALL_CARDS.filter(c => S.prefs.help ? nb.rows[c].cleared : Object.values(nb.rows[c].cells).includes('yes')).length;
     box.innerHTML = `<p class="nb-sum">${known} van 21 kaarten uitgesloten. Tik op een vakje voor je eigen aantekening (× of ?).</p>
       <table class="nb"><thead><tr><th></th>${head}</tr></thead><tbody>${group('Verdachten', E.CATS.s)}${group('Wapens', E.CATS.w)}${group('Locaties', E.CATS.r)}</tbody></table>`;
     box.querySelectorAll('td.manual').forEach(td => {
@@ -624,12 +633,13 @@
     $('#settingsBtn').addEventListener('click', openSettings);
     $('#gearBtn').addEventListener('click', openSettings);
     $('#howtoBtn').addEventListener('click', () => window.CD_HOWTO.open());
+    const hs = $('#homeSettingsBtn'); if (hs) hs.addEventListener('click', openSettings);
     loadSettings();
   }
 
   // ---------- instellingen: snelheid en geluid (onthouden in deze browser) ----------
   const SPEEDS = [['0.6', 'Rustig'], ['1', 'Normaal'], ['2', 'Snel'], ['4', 'Heel snel']];
-  function saveSettings() { try { localStorage.setItem('cd-settings', JSON.stringify({ speed: S.speed, on: SND.on, volume: SND.volume, wind: SND.wind })); } catch (e) {} }
+  function saveSettings() { try { localStorage.setItem('cd-settings', JSON.stringify({ speed: S.speed, on: SND.on, volume: SND.volume, wind: SND.wind, prefs: S.prefs })); } catch (e) {} applyPrefs(); }
   function loadSettings() {
     let v = null; try { v = JSON.parse(localStorage.getItem('cd-settings') || 'null'); } catch (e) {}
     if (!v) return;
@@ -637,6 +647,55 @@
     if (typeof v.volume === 'number') SND.volume = v.volume;
     if (typeof v.wind === 'boolean') SND.wind = v.wind;
     if (typeof v.on === 'boolean') SND.on = v.on;
+    if (v.prefs && typeof v.prefs === 'object') Object.assign(S.prefs, v.prefs);
+    applyPrefs();
+  }
+
+  // weergave: lettergrootte, licht of donker, minder beweging
+  const darkMq = window.matchMedia ? matchMedia('(prefers-color-scheme: dark)') : null;
+  function applyPrefs() {
+    const h = document.documentElement, P = S.prefs;
+    h.classList.toggle('font-l', P.font === 'groot'); h.classList.toggle('font-xl', P.font === 'extra');
+    const light = P.theme === 'licht' || (P.theme === 'auto' && darkMq && !darkMq.matches);
+    h.classList.toggle('light', light);
+    h.classList.toggle('calm', !!P.calm);
+    const mc = document.querySelector('meta[name=theme-color]'); if (mc) mc.setAttribute('content', light ? '#F2EADB' : '#1E2A33');
+    if (P.calm) { S.heroSnow && S.heroSnow.stop && S.heroSnow.stop(); S.boardSnow && S.boardSnow.stop && S.boardSnow.stop(); }
+  }
+  if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', () => applyPrefs());
+
+  // statistieken (alleen in deze browser)
+  const STATS_KEY = 'cd-stats';
+  function readStats() { try { return Object.assign({ played: 0, won: 0, culprits: {} }, JSON.parse(localStorage.getItem(STATS_KEY) || '{}')); } catch (e) { return { played: 0, won: 0, culprits: {} }; } }
+  function recordGame(won, culprit) {
+    const st = readStats(); st.played++; if (won) st.won++; st.culprits[culprit] = (st.culprits[culprit] || 0) + 1;
+    try { localStorage.setItem(STATS_KEY, JSON.stringify(st)); } catch (e) {}
+  }
+  function storyStats() {
+    const cs = window.CD_CASES || []; let solved = 0, stars = 0;
+    cs.forEach(c => { let n = 0; try { n = +(localStorage.getItem('cd-stars-' + c.id) || 0); } catch (e) {} if (n) solved++; stars += n; });
+    return { solved, stars, total: cs.length };
+  }
+  function statsHTML() {
+    const st = readStats(), ss = storyStats();
+    const top = Object.entries(st.culprits || {}).filter(([k]) => suspectOf(k)).sort((a, b) => b[1] - a[1])[0];
+    const pct = st.played ? Math.round(st.won / st.played * 100) : 0;
+    return `<dl class="stats">
+      <div><dt>Klassieke nachten</dt><dd>${st.played}</dd></div>
+      <div><dt>Zelf opgelost</dt><dd>${st.won}${st.played ? ` <small>(${pct}%)</small>` : ''}</dd></div>
+      <div><dt>Vaakst de dader</dt><dd>${top ? esc(suspectOf(top[0]).short) + ` <small>(${top[1]}×)</small>` : '–'}</dd></div>
+      <div><dt>Zaken opgelost</dt><dd>${ss.solved} van ${ss.total}</dd></div>
+      <div><dt>Sterren</dt><dd>${ss.stars} van ${ss.total * 3}</dd></div>
+    </dl>`;
+  }
+  async function resetProgress() {
+    const v = await modal(`<h2>Voortgang wissen?</h2><p>Alle sterren, opgeloste zaken en statistieken worden gewist. Je instellingen blijven bewaard. Dit kun je niet ongedaan maken.</p>
+      <div class="modal-actions"><button class="btn" data-v="no" autofocus>Nee, bewaren</button><button class="btn danger" data-v="yes">Ja, alles wissen</button></div>`, { cancel: 'no', cls: 'paper-dlg' });
+    if (v !== 'yes') return false;
+    try { Object.keys(localStorage).filter(k => k.startsWith('cd-stars-') || k === STATS_KEY).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    if (window.CD_STORY) window.CD_STORY.renderCaseList();
+    toast('Voortgang gewist');
+    return true;
   }
   function openSettings() {
     const html = `<h2>Instellingen</h2>
@@ -649,8 +708,21 @@
         <label class="vol">Volume <input type="range" id="setVol" min="0" max="100" step="5" value="${Math.round(SND.volume * 100)}"><output id="setVolOut">${Math.round(SND.volume * 100)}%</output></label>
         <label class="check"><input type="checkbox" id="setWind" ${SND.wind ? 'checked' : ''}> Wind op de achtergrond</label>
       </fieldset>
-      <fieldset class="set-group"><legend>Scherm</legend>
+      <fieldset class="set-group"><legend>Weergave</legend>
+        <p class="set-label">Lettergrootte</p>
+        <div class="seg" role="radiogroup" aria-label="Lettergrootte">${[['normaal', 'Normaal'], ['groot', 'Groot'], ['extra', 'Extra groot']].map(([k, l]) => `<label class="seg-opt"><input type="radio" name="font" value="${k}" ${S.prefs.font === k ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
+        <p class="set-label">Kleuren</p>
+        <div class="seg" role="radiogroup" aria-label="Kleuren">${[['donker', 'Nacht (donker)'], ['licht', 'Daglicht (licht)'], ['auto', 'Zoals mijn apparaat']].map(([k, l]) => `<label class="seg-opt"><input type="radio" name="theme" value="${k}" ${S.prefs.theme === k ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
+        <label class="check"><input type="checkbox" id="setCalm" ${S.prefs.calm ? 'checked' : ''}> Minder beweging: geen sneeuw, zoom en vuurwerk</label>
         <label class="check"><input type="checkbox" id="setTv" ${window.CD_TV && window.CD_TV.on() ? 'checked' : ''}> Tv-stand: groter beeld, spelen met de pijltjes en OK</label>
+      </fieldset>
+      <fieldset class="set-group"><legend>Spel</legend>
+        <label class="check"><input type="checkbox" id="setHelp" ${S.prefs.help ? 'checked' : ''}> Hulp in het notitieboek: streept vanzelf af wat je kunt afleiden</label>
+        <label class="check"><input type="checkbox" id="setConfirm" ${S.prefs.confirm ? 'checked' : ''}> Vraag het nog één keer voordat ik iemand beschuldig</label>
+      </fieldset>
+      <fieldset class="set-group"><legend>Mijn statistieken</legend>
+        <div id="statsBox">${statsHTML()}</div>
+        <button type="button" class="btn danger ghost" id="setReset">Voortgang wissen…</button>
       </fieldset>
       <div class="modal-actions"><button class="btn" data-v="howto">Zo speel je</button><button class="btn primary" data-v="ok" autofocus>Klaar</button></div>`;
     modal(html, { cancel: 'ok', cls: 'paper-dlg', wire: body => {
@@ -662,6 +734,12 @@
       vol.addEventListener('change', () => SND.test());
       wind.addEventListener('change', () => { SND.wind = wind.checked; saveSettings(); });
       const tv = body.querySelector('#setTv'); if (tv) tv.addEventListener('change', () => window.CD_TV && window.CD_TV.set(tv.checked));
+      body.querySelectorAll('input[name=font]').forEach(r => r.addEventListener('change', () => { S.prefs.font = r.value; saveSettings(); }));
+      body.querySelectorAll('input[name=theme]').forEach(r => r.addEventListener('change', () => { S.prefs.theme = r.value; saveSettings(); }));
+      body.querySelector('#setCalm').addEventListener('change', e => { S.prefs.calm = e.target.checked; saveSettings(); if (!S.prefs.calm) { const sn = $('#game').hidden ? S.heroSnow : S.boardSnow; sn && sn.start && sn.start(); } });
+      body.querySelector('#setHelp').addEventListener('change', e => { S.prefs.help = e.target.checked; saveSettings(); if (S.game && S.mode !== 'story') renderNotes(); });
+      body.querySelector('#setConfirm').addEventListener('change', e => { S.prefs.confirm = e.target.checked; saveSettings(); });
+      body.querySelector('#setReset').addEventListener('click', async () => { const dlg = body.closest('dialog'); if (dlg) dlg.close('ok'); await resetProgress(); });
       sync();
     } }).then(v => { if (v === 'howto') window.CD_HOWTO.open(); });
   }

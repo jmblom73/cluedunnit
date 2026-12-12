@@ -1,7 +1,7 @@
 // ClueDunnit – bewegende effecten: sneeuw, vuurwerk, klokslag en het verhoortoneel.
 (function (root) {
   'use strict';
-  const reduce = () => root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = () => (root.document && root.document.documentElement.classList.contains('calm')) || !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   // ---------- vallende sneeuw op een canvas ----------
   class Snow {

@@ -17,6 +17,7 @@ Open `index.html` in je browser (dubbelklikken is genoeg). Er is geen internet n
 - Extra regels (los aan of uit te zetten): de nacht, de klokkentoren met geruchten, mist, geheime gangen en het rijtuig.
 - Nieuw? Klik op het startscherm op **Zo speel je** voor de regels in vijf korte stappen.
 - Verhaalmodus: los als inspecteur Elspeth Grant elf losse zaken op, van makkelijk tot moeilijk, en de lange zaak *De lange schaduw van Dunmorrach* in drie hoofdstukken. Elk hoofdstuk gaat open als het vorige is opgelost. Alles samen duurt zo'n vier tot vijf uur. Sommige plekken zitten op slot tot je de juiste aanwijzing hebt. Vind aanwijzingen, verhoor verdachten en verdien tot drie sterren per zaak.
+- **Instellingen** (op het startscherm en via het tandwiel in het spel): snelheid van de computerspelers, geluid, lettergrootte, Nacht/Daglicht/Zoals mijn apparaat, Minder beweging, tv-stand, hulp in het notitieboek, bevestigen bij beschuldigen, je statistieken en voortgang wissen.
 
 ## Op je telefoon of tablet, ook zonder internet
 

@@ -56,7 +56,7 @@
       this.passageLines = el('g', { class: 'passages' }, svg);
       const car = D.CARRIAGE.map(id => D.ROOMS.find(q => q.id === id));
       el('path', { id: 'carriagePath', d: `M${car[0].x} ${car[0].y} C${car[0].x - 60} ${car[0].y + 160} ${car[1].x + 160} ${car[1].y - 140} ${car[1].x} ${car[1].y}`, class: 'carriage-line' }, svg);
-      if (!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches) && this.g.opts.carriage !== false) {
+      if (!((root.CD_FX ? root.CD_FX.reduce() : false)) && this.g.opts.carriage !== false) {
         // een pony met kar rijdt af en toe heen en weer
         const cart = el('g', { class: 'cart' }, svg);
         cart.innerHTML = '<path d="M-14 -6 h14 v8 h-14z"/><circle cx="-11" cy="4" r="4"/><circle cx="-3" cy="4" r="4"/><path d="M2 -2 l10 -4 l4 -6 l3 1 l-2 6 l2 8 h-3 l-2 -6 l-8 0 l-2 6 h-3 z"/><circle cx="-7" cy="-9" r="2.5" class="lamp"/>';
@@ -210,7 +210,7 @@
     animateMove(sid, from, to, how, done) {
       const g = this.g; const t = this.tokenEls[sid];
       { const n = g.board.nodes[to]; if (n) this.focusXY(n.x, n.y); }
-      const reduce = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reduce = (root.CD_FX ? root.CD_FX.reduce() : false);
       let route = [to];
       if (how === 'walk' || how === 'travel') {
         const prev = { [from]: null }; const q = [from];
