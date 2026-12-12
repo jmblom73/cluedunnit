@@ -88,5 +88,5 @@ A wide panoramic painting of a grand Scottish baronial castle on a rocky snow-co
 ## Status
 - [x] 7 portretten (ingebouwd als media/portret-<naam>.webp)
 - [x] 14 sfeerplaten (ingebouwd als media/zaak-<id>.webp)
-- [ ] Voorpagina (media/hero.webp)
+- [x] Voorpagina (media/hero.webp)
 Kaart en kamertekeningen: klaar (SVG, door Claude).

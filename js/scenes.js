@@ -6,7 +6,7 @@
   // Zet hier een naam bij zodra het beeld in media/ staat (zie assets/PROMPTS.md).
   // portraits: 'euphemia', 'rory', 'ebenezer', 'agnes', 'callum', 'isla', 'grant' -> media/portret-<id>.webp
   // plates: zaak-id, bijv. 'hogmanay' -> media/zaak-hogmanay.webp
-  const ASSETS = { portraits: ['euphemia', 'rory', 'ebenezer', 'agnes', 'callum', 'isla', 'grant'], hero: false, plates: ['hogmanay', 'loch', 'doedelzak', 'haggis', 'spook', 'toast', 'dertien', 'inkt', 'smid', 'burns', 'blaffen', 'schaduw1', 'schaduw2', 'schaduw3'] };
+  const ASSETS = { portraits: ['euphemia', 'rory', 'ebenezer', 'agnes', 'callum', 'isla', 'grant'], hero: true, plates: ['hogmanay', 'loch', 'doedelzak', 'haggis', 'spook', 'toast', 'dertien', 'inkt', 'smid', 'burns', 'blaffen', 'schaduw1', 'schaduw2', 'schaduw3'] };
 
   // welke plek hoort bij de plaat (de plek van het begin, nooit de oplossing)
   const PLACE = { hogmanay: 'wapenkamer', loch: 'botenhuis', doedelzak: 'kapel', haggis: 'pastorie', spook: 'tuin', toast: 'wijnkelder',
@@ -65,7 +65,7 @@
     if (!ASSETS.hero || typeof document === 'undefined') return;
     const sc = document.querySelector('.scene'); if (!sc || sc.querySelector('.hero-img')) return;
     const img = document.createElement('img');
-    img.className = 'hero-img'; img.src = 'media/hero.webp'; img.alt = ''; img.width = 1600; img.height = 686;
+    img.className = 'hero-img'; img.src = 'media/hero.webp'; img.alt = ''; img.width = 1493; img.height = 640;
     img.onload = () => sc.classList.add('painted');
     img.onerror = () => img.remove();
     sc.insertBefore(img, sc.querySelector('canvas'));
