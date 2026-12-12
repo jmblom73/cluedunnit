@@ -922,3 +922,8 @@ html.light .ps-tag { background: #E6ECEF; color: #1E2A33; }
 dialog .btn.danger:not(.ghost), .paper-dlg .btn.danger:not(.ghost) { background: var(--tartan); border-color: var(--tartan); color: #fff; }
 .paper-dlg .btn.danger.ghost, html.light .btn.danger.ghost { color: #9B2F3E; border-color: #B5646F; }
 html.light .howto-btn { color: #7A5A12; border-color: #B08A2E; background: transparent; }
+
+/* voorpagina: geen getekend kasteel laten flitsen terwijl het schilderij laadt */
+.scene.wait-hero { background: linear-gradient(#5E6878 0%, #8E8FA0 45%, #C9CDD3 75%, #E9ECEE 100%); }
+.scene.wait-hero > svg { visibility: hidden; }
+.scene.wait-hero .hero-img { transition-duration: .6s; }

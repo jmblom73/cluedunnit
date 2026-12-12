@@ -62,12 +62,13 @@
 
   // geschilderd kasteel op de voorpagina (media/hero.webp), met de getekende scène als terugval
   function hero() {
-    if (!ASSETS.hero || typeof document === 'undefined') return;
+    if (typeof document === 'undefined') return;
+    if (!ASSETS.hero) { const s0 = document.querySelector('.scene'); if (s0) s0.classList.remove('wait-hero'); return; }
     const sc = document.querySelector('.scene'); if (!sc || sc.querySelector('.hero-img')) return;
     const img = document.createElement('img');
-    img.className = 'hero-img'; img.src = 'media/hero.webp'; img.alt = ''; img.width = 1493; img.height = 640;
+    img.className = 'hero-img'; img.decoding = 'async'; img.fetchPriority = 'high'; img.src = 'media/hero.webp'; img.alt = ''; img.width = 1493; img.height = 640;
     img.onload = () => sc.classList.add('painted');
-    img.onerror = () => img.remove();
+    img.onerror = () => { img.remove(); sc.classList.remove('wait-hero'); };
     sc.insertBefore(img, sc.querySelector('canvas'));
   }
   hero();
