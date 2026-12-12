@@ -1,12 +1,12 @@
 // ClueDunnit offline: bewaart alle spelbestanden in de browser.
 // Verhoog VERSIE na elke wijziging, dan haalt de app de nieuwe bestanden op.
-const VERSIE = 'cluedunnit-v8';
+const VERSIE = 'cluedunnit-v9';
 const BESTANDEN = [
   './', './index.html', './manifest.webmanifest', './css/style.css', './fonts/fonts.css',
   './fonts/AlegreyaSans-400.woff2', './fonts/AlegreyaSans-500.woff2', './fonts/AlegreyaSans-700.woff2',
   './fonts/IMFellEnglish-400.woff2', './fonts/IMFellEnglish-400i.woff2',
   './js/data.js', './js/engine.js', './js/ai.js', './js/art.js', './js/sound.js', './js/fx.js',
-  './js/board.js', './js/cases.js', './js/cases-extra.js', './js/howto.js', './js/ui.js', './js/story.js',
+  './js/mapart.js', './js/board.js', './js/cases.js', './js/cases-extra.js', './js/howto.js', './js/ui.js', './js/story.js',
   './media/icon.svg', './media/icon-192.png', './media/icon-512.png', './media/icon-180.png'
 ];
 self.addEventListener('install', e => {

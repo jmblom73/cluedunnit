@@ -33,7 +33,8 @@ Op een klein scherm kun je de kaart met de knoppen + en − in- en uitzoomen en 
 | `js/data.js` | Verdachten, wapens, locaties en het bord |
 | `js/engine.js` | De spelregels (zonder schermcode) |
 | `js/ai.js` | De computerspelers |
-| `js/board.js`, `js/art.js` | De kaart, portretten en voorwerpen |
+| `js/board.js`, `js/mapart.js`, `js/art.js` | De getekende kaart (perkament, inkt en aquarel), portretten en voorwerpen |
+| `assets/STIJL.md`, `assets/PROMPTS.md` | Stijlgids en kant-en-klare Gemini-prompts voor geschilderde portretten en sfeerplaten |
 | `js/ui.js`, `js/sound.js`, `js/fx.js` | Schermen, knoppen, geluid, sneeuw, vuurwerk en klokslag |
 | `js/howto.js` | De uitleg "Zo speel je" |
 | `js/cases.js`, `js/cases-extra.js`, `js/story.js` | De zaken van de verhaalmodus (1-6 en 7-14) en hoe die werkt |

@@ -25,47 +25,19 @@
       const svg = this.svg; svg.innerHTML = '';
       const defs = el('defs', {}, svg);
       defs.innerHTML = `
-        <filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 .9  0 0 0 0 .93  0 0 0 0 .95  0 0 0 .05 0"/></filter>
+        <filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .25  0 0 0 0 .14  0 0 0 .22 -.04"/></filter>
         <filter id="blur30"><feGaussianBlur stdDeviation="30"/></filter>
         <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
         <radialGradient id="hole"><stop offset="0" stop-color="#000"/><stop offset=".55" stop-color="#000" stop-opacity=".85"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+        <radialGradient id="parch" cx="50%" cy="48%" r="70%"><stop offset="0" stop-color="#F1E6CB"/><stop offset=".7" stop-color="#E4D3AE"/><stop offset="1" stop-color="#BF9F6E"/></radialGradient>
+        <filter id="wc" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="3" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="2.5"/></filter>
+        <filter id="rough" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
         <radialGradient id="candle"><stop offset="0" stop-color="#D9A441" stop-opacity=".28"/><stop offset="1" stop-color="#D9A441" stop-opacity="0"/></radialGradient>
         <mask id="lightMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="820"><rect width="1200" height="820" fill="#fff"/><g id="holes"></g></mask>`;
 
-      // achtergrond
-      el('rect', { width: 1200, height: 820, fill: '#1E2A33' }, svg);
-      const land = el('g', { class: 'land' }, svg);
-      // kasteelmuur met kantelen
-      let wall = 'M60 250 L60 60 ';
-      for (let x = 60; x < 1140; x += 30) wall += `L${x} 40 L${x + 15} 40 L${x + 15} 52 L${x + 30} 52 `;
-      wall += 'L1140 60 L1140 250 Z';
-      el('path', { d: wall, class: 'castle-wall' }, land);
-      for (let x = 90; x < 1120; x += 46) if ((x / 46 | 0) % 3) el('rect', { x, y: 240 - ((x / 46 | 0) % 2) * 8, width: 7, height: 11, rx: 3, class: 'win', style: `animation-delay:${(x % 7) * 0.6}s` }, land);
-      // loch
-      el('path', { d: 'M930 330 C1000 300 1150 310 1180 360 C1200 420 1190 560 1120 590 C1060 610 980 570 960 520 C930 470 880 380 930 330Z', class: 'loch' }, land);
-      el('path', { d: 'M990 360 l40 -6 M1100 400 l30 4 M1010 540 l50 -4 M1120 520 l26 0', class: 'ice' }, land);
-      el('path', { d: 'M960 450 l60 0 M1060 470 l70 0 M1000 500 l40 0', class: 'shimmer' }, land);
-      // bomen op het landgoed
-      const r = seeded(7);
-      for (let i = 0; i < 70; i++) {
-        const x = 40 + r() * 1120, y = 300 + r() * 280;
-        if (x > 920 && y < 590) continue;
-        if (D.ROOMS.some(q => Math.abs(q.x - x) < 120 && Math.abs(q.y - y) < 70)) continue;
-        const s = 8 + r() * 10;
-        el('path', { d: `M${x} ${y - s * 1.6} L${x + s} ${y + s * 0.4} L${x - s} ${y + s * 0.4}Z`, class: 'tree' }, land);
-      }
-      // huisjes in het dorp
-      for (let i = 0; i < 16; i++) {
-        const x = 120 + i * 62 + (i % 3) * 6, y = 790 - (i % 2) * 10;
-        if (D.ROOMS.some(q => q.area === 'dorp' && Math.abs(q.x - x) < 110)) continue;
-        el('path', { d: `M${x} ${y} v-16 l12 -10 l12 10 v16z`, class: 'house' }, land);
-        el('rect', { x: x + 9, y: y - 11, width: 6, height: 7, class: 'win', style: `animation-delay:${(i * 0.7) % 5}s` }, land);
-        if (i % 3 === 0) {
-          el('rect', { x: x + 16, y: y - 28, width: 4, height: 10, class: 'house' }, land);
-          for (let k = 0; k < 3; k++) el('path', { d: `M${x + 18} ${y - 30} c -8 -10 8 -16 0 -28 c -8 -10 6 -16 0 -26`, class: 'smoke', style: `animation-delay:${k * 1.6 + i * 0.3}s` }, land);
-        }
-      }
-      el('rect', { width: 1200, height: 820, filter: 'url(#paper)', opacity: 1, 'pointer-events': 'none' }, svg);
+      // achtergrond: een getekende kaart op perkament
+      const land = el('g', { class: 'land map' }, svg);
+      land.innerHTML = root.CD_MAPART.land(D);
 
       // gebiedsnamen
       [['Kasteel Dunmorrach', 600, 290], ['Het landgoed', 600, 360], ['Kilbrannoch', 600, 640]].forEach(([t, x, y], i) => {
@@ -109,12 +81,12 @@
       this.roomEls = {};
       D.ROOMS.forEach(q => {
         const g = el('g', { class: 'room area-' + q.area, transform: `translate(${q.x - RW / 2} ${q.y - RH / 2})`, 'data-node': q.id }, this.roomLayer);
-        el('rect', { width: RW, height: RH, rx: 10, class: 'plaque' }, g);
-        el('rect', { x: 4, y: 4, width: RW - 8, height: RH - 8, rx: 7, class: 'plaque-inner' }, g);
-        const ic = el('g', { transform: 'translate(10 12) scale(.72)', class: 'room-icon' }, g);
-        ic.innerHTML = ART.roomIcon(q.id).replace(/<\/?svg[^>]*>/g, '');
-        const t = el('text', { x: 50, y: 32, class: 'room-name' + (q.name.length > 12 ? ' long' : '') }, g); t.textContent = q.name;
-        el('g', { class: 'room-weapons', transform: 'translate(50 42)' }, g);
+        el('rect', { width: RW, height: RH, rx: 6, class: 'plaque' }, g);
+        el('rect', { x: 4, y: 4, width: RW - 8, height: RH - 8, rx: 4, class: 'plaque-inner' }, g);
+        const ic = el('g', { class: 'room-art map' }, g);
+        ic.innerHTML = root.CD_MAPART.room(q.id);
+        const t = el('text', { x: 12, y: 27, class: 'room-name' + (q.name.length > 12 ? ' long' : '') }, g); t.textContent = q.name;
+        el('g', { class: 'room-weapons', transform: 'translate(12 38)' }, g);
         this.roomEls[q.id] = g;
         g.addEventListener('click', () => this.pick(q.id));
       });

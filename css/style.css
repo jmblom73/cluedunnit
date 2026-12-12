@@ -9,6 +9,8 @@
   --heather: #A37BB0;
   --moss: #7FA37A;
   --tartan: #B23A48;
+  --ink: #3B2A1E;
+  --parch: #EFE3C8;
   --display: 'IM Fell English', Georgia, serif;
   --text: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
   --r: 10px;
@@ -752,3 +754,75 @@ dialog.howto-dlg { width: min(640px, 96vw); padding: 0; overflow: hidden; }
 .case-card.locked { filter: grayscale(.8); opacity: .62; cursor: not-allowed; }
 .case-card.locked:hover { transform: none; }
 .case-lock { font-size: 1.1rem; }
+
+/* ================= geïllustreerde kaart: perkament, inkt en aquarel ================= */
+#board { --ink: #3B2A1E; --parch: #EFE3C8; }
+#board .map .ink { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+#board .map .ink.thin { stroke-width: .9; opacity: .85; }
+#board .map .ink.thick { stroke-width: 3; }
+#board .map .ink.dash { stroke-dasharray: 3 4; }
+#board .map .ink.wall { stroke-width: 5; }
+#board .map .ink.wall-in { stroke-width: 1.4; opacity: .7; }
+#board .map .ink.frame { stroke-width: 3; }
+#board .map .ink.hatch { opacity: .45; }
+#board .map .ink-fill { fill: var(--ink); }
+#board .map .stain { fill: #8A6A3A; opacity: .09; }
+#board .map .wc { opacity: .5; }
+#board .map .wc.green { fill: #8FA578; }
+#board .map .wc.ochre { fill: #D3AC6E; opacity: .42; }
+#board .map .wc.stone { fill: #A9A293; opacity: .45; }
+#board .map .wc.water { fill: #6F9BB0; opacity: .62; }
+#board .map .wash { stroke: none; opacity: .75; }
+#board .map .wash.stone, #board .map .wash.stone2 { fill: #B8B0A0; }
+#board .map .wash.stone2 { opacity: .9; }
+#board .map .wash.wood { fill: #B07F4F; }
+#board .map .wash.red { fill: #B4483A; }
+#board .map .wash.green, #board .map .wash.green2 { fill: #7E9A69; }
+#board .map .wash.green2 { opacity: .6; }
+#board .map .wash.blue { fill: #5D7FA3; }
+#board .map .wash.ochre { fill: #D4A24E; }
+#board .map .wash.brown { fill: #7A5232; }
+#board .map .wash.grey { fill: #8E8E8A; }
+#board .map .wash.steel { fill: #A3AEB5; }
+#board .map .wash.brass { fill: #C99A3F; }
+#board .map .wash.ice { fill: #CFE2EA; }
+#board .map .wash.water { fill: #7FA6B8; opacity: .55; }
+#board .map .wash.paper { fill: #F6EDD7; opacity: 1; }
+#board .map .wash.roof { fill: #9C5A3C; }
+#board .map .glow { fill: #F2A33A; opacity: .25; filter: blur(4px); animation: flicker 2.4s ease-in-out infinite; }
+#board .map .mfire .fl1 { fill: #E0782E; }
+#board .map .mfire .fl2 { fill: #F6C85A; }
+#board .map .mfire, #board .map .mcandle .fl1 { transform-box: fill-box; transform-origin: 50% 100%; animation: mflame 1.3s ease-in-out infinite alternate; }
+#board .map .mcandle .fl1 { fill: #F2A33A; }
+#board .map .pendulum { transform-box: view-box; transform-origin: 162px 14px; animation: pendulum 2s ease-in-out infinite alternate; }
+@keyframes mflame { from { transform: scale(1, 1); } 50% { transform: scale(.92, 1.08); } to { transform: scale(1.06, .9); } }
+@keyframes pendulum { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+#board .map .ice { fill: none; stroke: #F7FBFD; stroke-width: 2; stroke-linecap: round; opacity: .9; }
+#board .map .shimmer { fill: none; stroke: rgba(255,255,255,.6); }
+#board .map .win { fill: #F1C26A; stroke: var(--ink); stroke-width: .6; }
+#board .map .smoke { stroke: rgba(59,42,30,.35); }
+#board .map .map-title { font-family: var(--display); font-style: italic; font-size: 17px; fill: var(--ink); text-anchor: middle; }
+#board .map .compass-n { font-family: var(--display); font-size: 16px; fill: var(--ink); text-anchor: middle; }
+#board .land.map > path, #board .land.map > circle, #board .land.map > g:not(.cartouche) { filter: url(#rough); }
+/* paden, vakjes en namen in inkt */
+#board .area-label { fill: rgba(59,42,30,.62); paint-order: stroke; stroke: rgba(239,227,200,.6); stroke-width: 4px; }
+#board .trail { stroke: rgba(59,42,30,.55); stroke-width: 2.4; stroke-dasharray: 1 8; }
+#board .carriage-line { stroke: rgba(122,82,50,.6); }
+#board .passage { stroke: rgba(110,60,130,.75); }
+#board .tile, #board .tile.area-kasteel, #board .tile.area-dorp { fill: #F4EAD2; stroke: var(--ink); stroke-width: 1.4; }
+#board .tile.area-kasteel { fill: #DCD5C6; }
+#board .tile.area-dorp { fill: #EBD7AE; }
+#board .tile.reachable { fill: var(--gold); stroke: var(--ink); stroke-width: 2; }
+/* kamers als kleine geïllustreerde vignetten */
+#board .plaque, #board .room.area-landgoed .plaque, #board .room.area-dorp .plaque { fill: #F3E9D2; stroke: var(--ink); stroke-width: 2; }
+#board .room.area-kasteel .plaque { fill: #EDE6D8; }
+#board .room.area-dorp .plaque { fill: #F4E6C6; }
+#board .plaque-inner { stroke: rgba(59,42,30,.45); stroke-width: 1; }
+#board .room-art { opacity: .9; }
+#board .room-name { fill: var(--ink); paint-order: stroke; stroke: #F3E9D2; stroke-width: 5px; stroke-linejoin: round; font-size: 19px; }
+#board .room-name.long { font-size: 16.5px; }
+#board .room-weapon { color: var(--ink); filter: drop-shadow(0 0 2px #F3E9D2) drop-shadow(0 0 2px #F3E9D2); }
+#board .token-ring { stroke: var(--ink); }
+#board .night { fill: #120C07; opacity: .34; }
+body.story-mode #board .night { opacity: .2; }
+@media (prefers-reduced-motion: reduce) { #board .map .mfire, #board .map .mcandle .fl1, #board .map .pendulum, #board .map .glow { animation: none; } }
