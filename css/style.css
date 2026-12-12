@@ -697,3 +697,46 @@ dialog.howto-dlg { width: min(640px, 96vw); padding: 0; overflow: hidden; }
 .case-stamp { position: absolute; right: 14px; top: 18px; font-family: var(--display); font-size: 1.25rem; color: #B23A48; border: 3px solid; border-radius: 6px; padding: 0 10px; transform: rotate(-10deg); opacity: .85; }
 .case-card.solved .case-title { padding-right: 96px; }
 @media (prefers-reduced-motion: reduce) { .say { animation: none; } }
+
+/* ================= startscherm: kasteel op het eiland ================= */
+.scene .pine { fill: #0F1A20; }
+.scene .pine-snow { fill: #B9C8D0; opacity: .75; }
+.scene .peak-snow path { fill: #C9D6DD; opacity: .55; }
+.scene .mist ellipse { fill: #9FB3BF; opacity: .22; }
+.scene .mist .m1 { animation: mist 26s ease-in-out infinite alternate; }
+.scene .mist .m2 { animation: mist 34s ease-in-out infinite alternate-reverse; }
+@keyframes mist { to { transform: translateX(60px); } }
+.scene .shore { fill: #15222B; }
+.scene .rock { fill: #18242D; }
+.scene .rock-snow, .scene .bridge-snow { fill: #C3D0D7; opacity: .7; }
+.scene .wall, .scene .hall, .scene .keep, .scene .gable { fill: #1A2731; }
+.scene .wall-lit, .scene .keep-lit, .scene .gable.lit { fill: #263848; }
+.scene .tw { fill: url(#towerG); }
+.scene .cone, .scene .roof { fill: url(#coneG); }
+.scene .roof-snow { fill: #D3DEE4; opacity: .8; }
+.scene .corbel { fill: #2E4252; }
+.scene .finial, .scene .flag { stroke: #0E161C; stroke-width: 2.5; fill: none; }
+.scene .flag-cloth { fill: #B23A48; transform-origin: 657px 40px; animation: flagwave 2.4s ease-in-out infinite alternate; }
+@keyframes flagwave { to { transform: scaleX(.8) skewY(4deg); } }
+.scene .gate { fill: #F1C26A; opacity: .85; }
+.scene .smoke { fill: none; stroke: #8EA1AD; stroke-width: 7; stroke-linecap: round; opacity: .3; stroke-dasharray: 18 14; animation: smoke 6s linear infinite; }
+@keyframes smoke { to { stroke-dashoffset: -64; } }
+.scene .bridge { fill: #1C2933; }
+.scene .parapet { fill: none; stroke: #2A3C4A; stroke-width: 3; }
+.scene .post { fill: #0E161C; }
+.scene .lamp { fill: #FFE1A3; }
+.scene .lamp-glow { fill: url(#lampG); animation: flicker 3s ease-in-out infinite; }
+.scene .reflection { opacity: .4; }
+.scene .moonpath { stroke: #E6ECEF; stroke-width: 2.5; stroke-linecap: round; opacity: .35; animation: ripple 5s ease-in-out infinite alternate; }
+.scene .bank { fill: #0D161C; }
+.scene .bank-snow { fill: #B9C8D0; opacity: .6; }
+.scene .reeds path { fill: none; stroke: #0D161C; stroke-width: 2; stroke-linecap: round; transform-origin: bottom; animation: reed 4s ease-in-out infinite alternate; }
+@keyframes reed { to { transform: skewX(-3deg); } }
+@media (prefers-reduced-motion: reduce) { .scene .smoke, .scene .mist ellipse, .scene .flag-cloth, .scene .reeds path { animation: none; } }
+.scene { height: clamp(300px, 42vw, 520px); }
+.wordmark { margin-top: -1.15em; text-shadow: none; filter: drop-shadow(0 3px 0 #0B141B) drop-shadow(0 0 22px rgba(217,164,65,.35));
+  background: linear-gradient(180deg, #F4F7F8 30%, #C9D6DD 75%, #E9D3A3); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.flourish { display: block; width: min(320px, 70vw); height: 24px; margin: 2px auto 0; animation: fadein 1.2s .5s both; }
+.flourish path, .flourish circle { fill: none; stroke: var(--gold); stroke-width: 1.5; stroke-linecap: round; }
+.flourish circle { fill: var(--gold); }
+@media (max-width: 600px) { .scene { height: 300px; } }
