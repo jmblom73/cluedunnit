@@ -81,6 +81,6 @@ Zet achter elke prompt hieronder steeds dit **sfeerblok**:
 ---
 
 ## Status
-- [ ] 7 portretten
+- [x] 7 portretten (ingebouwd als media/portret-<naam>.webp)
 - [ ] 14 sfeerplaten
 Kaart en kamertekeningen: klaar (SVG, door Claude).

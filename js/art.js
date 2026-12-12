@@ -25,7 +25,7 @@
       <rect x="3" y="3" width="94" height="124" rx="6" fill="${color}"/>
       <rect x="8" y="8" width="84" height="114" rx="40" fill="url(#${uid})"/>
       <g fill="${INK}"><clipPath id="c${uid}"><rect x="8" y="8" width="84" height="114" rx="40"/></clipPath>
-      <g clip-path="url(#c${uid})">${painted(id) ? `<image href="media/portret-${id}.webp" x="8" y="8" width="84" height="114" preserveAspectRatio="xMidYMid slice"/>` : `<path d="${BUST}"/>${EXTRA[id] || ''}`}</g></g>
+      <g clip-path="url(#c${uid})">${painted(id) ? `<image href="media/portret-${id}.webp" x="-5" y="6" width="110" height="137.5" preserveAspectRatio="xMidYMin slice"/>` : `<path d="${BUST}"/>${EXTRA[id] || ''}`}</g></g>
     </svg>`;
   }
 

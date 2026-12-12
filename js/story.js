@@ -257,7 +257,7 @@
     if (!T || S.mode !== 'story') return;
     const c = T.c; S.board.update();
     // kop: de zaak
-    $('#turnCard').innerHTML = `<div class="turn-portrait inspector-badge" aria-hidden="true"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27"/><path d="M30 10 l5 12 13 1 -10 8 4 13 -12 -7 -12 7 4 -13 -10 -8 13 -1z"/></svg></div>
+    $('#turnCard').innerHTML = `${window.CD_SCENES && window.CD_SCENES.ASSETS.portraits.includes('grant') ? `<div class="turn-portrait" aria-hidden="true">${ART.portrait('grant', '#E6ECEF')}</div>` : '<div class="turn-portrait inspector-badge" aria-hidden="true"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27"/><path d="M30 10 l5 12 13 1 -10 8 4 13 -12 -7 -12 7 4 -13 -10 -8 13 -1z"/></svg></div>'}
       <div><h2 class="turn-name">${esc(c.title)}</h2><p class="turn-sub">${c.series ? 'Hoofdstuk ' + c.chapter : 'Zaak ' + c.number}, ${esc(c.level.toLowerCase())}. Slachtoffer: ${esc(c.victim)}</p></div>`;
     $('#turnCard').style.setProperty('--pc', '#E6ECEF');
     $('#clockLabel').textContent = timeLabel(T.time);
