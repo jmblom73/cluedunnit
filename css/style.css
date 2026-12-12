@@ -740,3 +740,15 @@ dialog.howto-dlg { width: min(640px, 96vw); padding: 0; overflow: hidden; }
 .flourish path, .flourish circle { fill: none; stroke: var(--gold); stroke-width: 1.5; stroke-linecap: round; }
 .flourish circle { fill: var(--gold); }
 @media (max-width: 600px) { .scene { height: 300px; } }
+
+/* ================= lange zaak in hoofdstukken ================= */
+.case-series { grid-column: 1 / -1; margin-top: 18px; padding: 18px 18px 20px; border-radius: 10px;
+  background: linear-gradient(180deg, rgba(20,32,40,.65), rgba(20,32,40,.35)); box-shadow: inset 0 0 0 1px rgba(214,178,94,.45); }
+.case-series header { display: grid; gap: 4px; margin-bottom: 14px; text-align: center; }
+.case-series h3 { font-family: var(--display); font-size: 1.7rem; margin: 0; color: var(--gold, #D6B25E); }
+.case-series header p { margin: 0 auto; max-width: 40em; font-size: .98rem; }
+.series-done { font-size: .85rem; opacity: .8; }
+.series-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; counter-reset: ch; }
+.case-card.locked { filter: grayscale(.8); opacity: .62; cursor: not-allowed; }
+.case-card.locked:hover { transform: none; }
+.case-lock { font-size: 1.1rem; }

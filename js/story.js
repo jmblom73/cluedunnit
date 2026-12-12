@@ -18,16 +18,38 @@
   };
   const starRow = n => `<span class="stars" aria-label="${n} van 3 sterren">${[1, 2, 3].map(i => `<span class="star ${i <= n ? 'on' : ''}">★</span>`).join('')}</span>`;
 
+  const SERIES = { schaduw: { title: 'De lange schaduw van Dunmorrach', text: 'Een lange zaak in drie hoofdstukken, van de avond tot zonsopgang. Elk hoofdstuk gaat open als het vorige is opgelost.' } };
+  const isOpen = c => !c.after || store.get(c.after) > 0;
+  const nextChapter = c => c.series && CASES.find(x => x.series === c.series && x.chapter === c.chapter + 1);
+
+  function caseCard(c) {
+    const open = isOpen(c); const st = store.get(c.id);
+    const prev = c.after && CASES.find(x => x.id === c.after);
+    return `<button type="button" class="case-card ${st ? 'solved' : ''} ${open ? '' : 'locked'}" data-case="${c.id}" ${open ? '' : 'aria-disabled="true"'}>
+      <span class="case-num">${c.series ? 'Hoofdstuk ' + c.chapter : 'Zaak ' + c.number}</span>
+      <span class="case-title">${esc(c.title)}</span>
+      <span class="case-teaser">${esc(open ? c.teaser : 'Los eerst ' + (prev ? prev.title : 'het vorige hoofdstuk') + ' op.')}</span>
+      <span class="case-foot"><span class="case-level">${esc(c.level)}</span>${open ? starRow(st) : '<span class="case-lock" aria-label="Op slot">&#128274;</span>'}</span>
+      ${st ? '<span class="case-stamp" aria-label="Opgelost">Opgelost</span>' : ''}
+    </button>`;
+  }
+
   function renderCaseList() {
     const box = $('#caseList');
-    box.innerHTML = CASES.map(c => `<button type="button" class="case-card ${store.get(c.id) ? 'solved' : ''}" data-case="${c.id}">
-      <span class="case-num">Zaak ${c.number}</span>
-      <span class="case-title">${esc(c.title)}</span>
-      <span class="case-teaser">${esc(c.teaser)}</span>
-      <span class="case-foot"><span class="case-level">${esc(c.level)}</span>${starRow(store.get(c.id))}</span>
-      ${store.get(c.id) ? '<span class="case-stamp" aria-label="Opgelost">Opgelost</span>' : ''}
-    </button>`).join('');
-    box.querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => start(b.dataset.case)));
+    const single = CASES.filter(c => !c.series);
+    const series = [...new Set(CASES.filter(c => c.series).map(c => c.series))];
+    box.innerHTML = single.map(caseCard).join('') + series.map(id => {
+      const info = SERIES[id] || { title: id, text: '' };
+      const parts = CASES.filter(c => c.series === id).sort((a, b) => a.chapter - b.chapter);
+      const done = parts.filter(c => store.get(c.id)).length;
+      return `<section class="case-series"><header><h3>${esc(info.title)}</h3><p>${esc(info.text)}</p><span class="series-done">${done} van ${parts.length} hoofdstukken opgelost</span></header>
+        <div class="series-row">${parts.map(caseCard).join('')}</div></section>`;
+    }).join('');
+    box.querySelectorAll('[data-case]').forEach(b => b.addEventListener('click', () => {
+      const c = CASES.find(x => x.id === b.dataset.case);
+      if (!isOpen(c)) { U.toast('Dit hoofdstuk gaat open als je het vorige hebt opgelost.'); return; }
+      start(c.id);
+    }));
   }
 
   // ---------- een zaak starten ----------
@@ -37,7 +59,7 @@
 
   async function start(id) {
     const c = CASES.find(x => x.id === id);
-    T = { c, at: c.start, time: c.startTime, found: [], asked: {}, crossed: {}, hintsUsed: 0, visited: { [c.start]: true } };
+    T = { c, at: c.start, time: c.startTime, found: (c.startClues || []).slice(), asked: {}, crossed: {}, hintsUsed: 0, visited: { [c.start]: true } };
     S.mode = 'story'; document.body.classList.add('story-mode');
     $('#setup').hidden = true; $('#game').hidden = false;
     $('#log').innerHTML = '';
@@ -55,7 +77,7 @@
     log(`${timeLabel(T.time)}. Inspecteur Grant komt aan op Kasteel Dunmorrach.`);
     render();
     requestAnimationFrame(() => S.board.focusOn('inspector', false));
-    await U.modal(`<div class="case-intro"><span class="case-num">Zaak ${c.number}</span><h2>${esc(c.title)}</h2>${c.intro.map(p => `<p>${esc(p)}</p>`).join('')}
+    await U.modal(`<div class="case-intro"><span class="case-num">${c.series ? (SERIES[c.series] || {}).title + ', hoofdstuk ' + c.chapter : 'Zaak ' + c.number}</span><h2>${esc(c.title)}</h2>${c.intro.map(p => `<p>${esc(p)}</p>`).join('')}${(c.startClues || []).length ? `<p class="hint">Je begint met ${c.startClues.length} aanwijzingen uit de vorige hoofdstukken in je casusboek.</p>` : ''}
       <div class="modal-actions"><button class="btn primary" data-v="go" autofocus>Aan het werk</button></div></div>`, { cls: 'paper-dlg' });
     arrive(c.start, true);
   }
@@ -179,6 +201,7 @@
     const inTime = T.time <= c.goodTime;
     const stars = core ? 1 + (motiveOk ? 1 : 0) + (motiveOk && inTime ? 1 : 0) : 0;
     if (core) { store.set(c.id, stars); SND.win(); await FX.fireworks(4); } else SND.fail();
+    const next = nextChapter(c);
     const solCards = ['s:' + sol.s, 'w:' + sol.w, 'r:' + sol.r];
     const notes = [];
     if (core) {
@@ -190,8 +213,8 @@
       <p>${core ? esc(notes.join(' ')) : 'De dader lacht in zijn of haar vuistje. Zo zat het echt:'}</p>
       <div class="cards-row">${solCards.map(x => U.cardHTML(x, 'reveal')).join('')}</div>
       <p class="solution-line">${esc(c.solved)}</p>
-      <div class="modal-actions"><button class="btn" data-v="menu">Andere zaak kiezen</button><button class="btn primary" data-v="again" autofocus>Zaak opnieuw spelen</button></div></div>`, { cls: 'ending-dlg' });
-    if (v === 'again') start(c.id); else backToMenu();
+      <div class="modal-actions"><button class="btn" data-v="menu">Andere zaak kiezen</button>${core && next ? `<button class="btn" data-v="again">Opnieuw spelen</button><button class="btn primary" data-v="next" autofocus>Naar hoofdstuk ${next.chapter}</button>` : '<button class="btn primary" data-v="again" autofocus>Zaak opnieuw spelen</button>'}</div></div>`, { cls: 'ending-dlg' });
+    if (v === 'again') start(c.id); else if (v === 'next' && next) start(next.id); else backToMenu();
   }
 
   function backToMenu() {
@@ -235,7 +258,7 @@
     const c = T.c; S.board.update();
     // kop: de zaak
     $('#turnCard').innerHTML = `<div class="turn-portrait inspector-badge" aria-hidden="true"><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="27"/><path d="M30 10 l5 12 13 1 -10 8 4 13 -12 -7 -12 7 4 -13 -10 -8 13 -1z"/></svg></div>
-      <div><h2 class="turn-name">${esc(c.title)}</h2><p class="turn-sub">Zaak ${c.number}, ${esc(c.level.toLowerCase())}. Slachtoffer: ${esc(c.victim)}</p></div>`;
+      <div><h2 class="turn-name">${esc(c.title)}</h2><p class="turn-sub">${c.series ? 'Hoofdstuk ' + c.chapter : 'Zaak ' + c.number}, ${esc(c.level.toLowerCase())}. Slachtoffer: ${esc(c.victim)}</p></div>`;
     $('#turnCard').style.setProperty('--pc', '#E6ECEF');
     $('#clockLabel').textContent = timeLabel(T.time);
     $('#dawnLabel').hidden = false; $('#dawnLabel').textContent = `drie sterren voor ${timeLabel(c.goodTime)}`;
