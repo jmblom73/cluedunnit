@@ -80,7 +80,13 @@ Zet achter elke prompt hieronder steeds dit **sfeerblok**:
 
 ---
 
+## Deel 3 – Voorpagina
+**Bestand:** `assets/raw/` (naam maakt niet uit). Formaat: breed 21:9, of 16:9.
+**Prompt:**
+A wide panoramic painting of a grand Scottish baronial castle on a rocky snow-covered island in a frozen Highland loch, at winter dusk in 1887. Tall square stone keep with conical slate-roofed turrets, crow-stepped gables and round corner towers with battlements, warm golden light glowing in many small windows. An old arched stone bridge with lanterns leads from the castle to the shore on the right. Snowy mountains on both sides, a soft lilac and grey twilight sky with a few early stars and a pale rising moon. The castle stands in the centre and the upper half of the picture. The lower third is a calm, empty, frozen loch with faint reflections and a few snowy rocks at the edges, leaving clear space for a title. Painted as a 19th-century Scottish oil painting, rich visible brushstrokes, warm windows against cold blue snow, slightly aged varnish, family-friendly, no people, no text, no lettering, no watermark, no frame.
+
 ## Status
 - [x] 7 portretten (ingebouwd als media/portret-<naam>.webp)
 - [x] 14 sfeerplaten (ingebouwd als media/zaak-<id>.webp)
+- [ ] Voorpagina (media/hero.webp)
 Kaart en kamertekeningen: klaar (SVG, door Claude).
