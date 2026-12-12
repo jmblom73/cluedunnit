@@ -77,7 +77,7 @@
     log(`${timeLabel(T.time)}. Inspecteur Grant komt aan op Kasteel Dunmorrach.`);
     render();
     requestAnimationFrame(() => S.board.focusOn('inspector', false));
-    await U.modal(`<div class="case-intro"><span class="case-num">${c.series ? (SERIES[c.series] || {}).title + ', hoofdstuk ' + c.chapter : 'Zaak ' + c.number}</span><h2>${esc(c.title)}</h2>${c.intro.map(p => `<p>${esc(p)}</p>`).join('')}${(c.startClues || []).length ? `<p class="hint">Je begint met ${c.startClues.length} aanwijzingen uit de vorige hoofdstukken in je casusboek.</p>` : ''}
+    await U.modal(`<div class="case-intro">${window.CD_SCENES ? window.CD_SCENES.plate(c, 'night') : ''}<span class="case-num">${c.series ? (SERIES[c.series] || {}).title + ', hoofdstuk ' + c.chapter : 'Zaak ' + c.number}</span><h2>${esc(c.title)}</h2>${c.intro.map(p => `<p>${esc(p)}</p>`).join('')}${(c.startClues || []).length ? `<p class="hint">Je begint met ${c.startClues.length} aanwijzingen uit de vorige hoofdstukken in je casusboek.</p>` : ''}
       <div class="modal-actions"><button class="btn primary" data-v="go" autofocus>Aan het werk</button></div></div>`, { cls: 'paper-dlg' });
     arrive(c.start, true);
   }
@@ -209,7 +209,7 @@
       notes.push(inTime ? `Opgelost om ${timeLabel(T.time)}, op tijd.` : `Opgelost om ${timeLabel(T.time)}. Voor ${timeLabel(c.goodTime)} levert een extra ster op.`);
     }
     if (!core) FX.lightning();
-    const v = await U.modal(`<div class="ending"><div class="stamp ${core ? 'ok' : 'no'}" aria-hidden="true">${core ? 'Opgelost' : 'Mis'}</div><h2>${core ? 'Zaak opgelost!' : 'Dat klopt niet'}</h2>${core ? starRow(stars) : ''}
+    const v = await U.modal(`<div class="ending">${window.CD_SCENES ? window.CD_SCENES.plate(c, core ? 'dawn' : 'night') : ''}<div class="stamp ${core ? 'ok' : 'no'}" aria-hidden="true">${core ? 'Opgelost' : 'Mis'}</div><h2>${core ? 'Zaak opgelost!' : 'Dat klopt niet'}</h2>${core ? starRow(stars) : ''}
       <p>${core ? esc(notes.join(' ')) : 'De dader lacht in zijn of haar vuistje. Zo zat het echt:'}</p>
       <div class="cards-row">${solCards.map(x => U.cardHTML(x, 'reveal')).join('')}</div>
       <p class="solution-line">${esc(c.solved)}</p>

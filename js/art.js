@@ -14,6 +14,9 @@
     isla: '<path d="M20 34 C30 26 70 22 82 30 C76 34 26 40 20 34Z"/><path d="M34 32 C36 18 62 16 66 30Z"/><path d="M66 30 C74 32 78 40 76 46" fill="none" stroke="'+INK+'" stroke-width="3"/><rect x="40" y="96" width="20" height="14" rx="2" fill="#E6ECEF" opacity=".5"/><circle cx="50" cy="103" r="4" fill="'+INK+'"/>'
   };
 
+  // een geschilderd portret (uit Gemini) gebruiken als het in media/ staat, zie js/scenes.js
+  const painted = id => !!(root.CD_SCENES && root.CD_SCENES.ASSETS.portraits.includes(id));
+
   function portrait(id, color, opts) {
     opts = opts || {};
     const uid = 'pt' + id + Math.random().toString(36).slice(2, 7);
@@ -22,7 +25,7 @@
       <rect x="3" y="3" width="94" height="124" rx="6" fill="${color}"/>
       <rect x="8" y="8" width="84" height="114" rx="40" fill="url(#${uid})"/>
       <g fill="${INK}"><clipPath id="c${uid}"><rect x="8" y="8" width="84" height="114" rx="40"/></clipPath>
-      <g clip-path="url(#c${uid})"><path d="${BUST}"/>${EXTRA[id] || ''}</g></g>
+      <g clip-path="url(#c${uid})">${painted(id) ? `<image href="media/portret-${id}.webp" x="8" y="8" width="84" height="114" preserveAspectRatio="xMidYMid slice"/>` : `<path d="${BUST}"/>${EXTRA[id] || ''}`}</g></g>
     </svg>`;
   }
 
