@@ -855,3 +855,8 @@ body.story-mode #board .night { opacity: .2; }
 @media (prefers-reduced-motion: reduce) { .plate-zoom, .plate-img, .plate-dust i, .case-intro .plate { animation: none; } .plate-dust { display: none; } }
 /* geschilderd portret uit Gemini, als het er is */
 .portrait image { image-rendering: auto; }
+
+/* geschilderde sfeerplaat: warm bij de ontknoping, donker als het misging */
+.plate-dawn .plate-img { filter: sepia(.25) saturate(1.1) brightness(1.08); }
+.ending .plate-night .plate-img { filter: brightness(.7) saturate(.8); }
+.plate .plate-img + .plate-dust i { background: rgba(255,240,210,.8); }

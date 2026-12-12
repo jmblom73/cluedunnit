@@ -1,6 +1,6 @@
 // ClueDunnit offline: bewaart alle spelbestanden in de browser.
 // Verhoog VERSIE na elke wijziging, dan haalt de app de nieuwe bestanden op.
-const VERSIE = 'cluedunnit-v11';
+const VERSIE = 'cluedunnit-v12';
 const BESTANDEN = [
   './', './index.html', './manifest.webmanifest', './css/style.css', './fonts/fonts.css',
   './fonts/AlegreyaSans-400.woff2', './fonts/AlegreyaSans-500.woff2', './fonts/AlegreyaSans-700.woff2',
@@ -8,7 +8,8 @@ const BESTANDEN = [
   './js/data.js', './js/engine.js', './js/ai.js', './js/art.js', './js/sound.js', './js/fx.js',
   './js/mapart.js', './js/board.js', './js/cases.js', './js/cases-extra.js', './js/scenes.js', './js/howto.js', './js/ui.js', './js/story.js',
   './media/icon.svg', './media/icon-192.png', './media/icon-512.png', './media/icon-180.png',
-  ...['euphemia', 'rory', 'ebenezer', 'agnes', 'callum', 'isla', 'grant'].map(n => './media/portret-' + n + '.webp')
+  ...['euphemia', 'rory', 'ebenezer', 'agnes', 'callum', 'isla', 'grant'].map(n => './media/portret-' + n + '.webp'),
+  ...['hogmanay', 'loch', 'doedelzak', 'haggis', 'spook', 'toast', 'dertien', 'inkt', 'smid', 'burns', 'blaffen', 'schaduw1', 'schaduw2', 'schaduw3'].map(n => './media/zaak-' + n + '.webp')
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSIE).then(c => c.addAll(BESTANDEN)).then(() => self.skipWaiting()));
