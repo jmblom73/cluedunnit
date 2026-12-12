@@ -867,3 +867,15 @@ body.story-mode #board .night { opacity: .2; }
 .scene.painted > svg { opacity: 0; transition: opacity 1.2s ease; }
 @keyframes herodrift { from { transform: scale(1.04) translateX(-1%); } to { transform: scale(1.1) translateX(1%); } }
 @media (prefers-reduced-motion: reduce) { .scene.painted .hero-img { animation: none; } }
+
+/* ================= tv-stand ================= */
+html.tv { zoom: 1.25; }
+html.tv body { cursor: none; }
+html.tv :focus { outline: 4px solid #F1C26A !important; outline-offset: 3px; box-shadow: 0 0 0 9px rgba(241,194,106,.28); }
+html.tv label:focus-within { outline: 4px solid #F1C26A; outline-offset: 3px; border-radius: 10px; }
+html.tv #board :focus { outline: none !important; box-shadow: none; }
+html.tv #board .tile:focus { stroke: #fff; stroke-width: 4; r: 13; fill: #F1C26A; filter: drop-shadow(0 0 8px #F1C26A); }
+html.tv #board .room:focus .plaque { stroke: #F1C26A; stroke-width: 7; filter: drop-shadow(0 0 16px rgba(241,194,106,1)); }
+html.tv .btn, html.tv .chip, html.tv .seg-opt span { transition: transform .15s ease; }
+html.tv .btn:focus, html.tv .chip:focus { transform: scale(1.06); }
+html.tv .gear-btn, html.tv .zoom-btn { transform: scale(1.15); }

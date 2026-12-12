@@ -306,6 +306,8 @@
         const show = k => {
           body.querySelectorAll('.pk-tab').forEach(t => t.setAttribute('aria-selected', t.dataset.tab === k));
           body.querySelectorAll('.pk-panel').forEach(p => { p.hidden = p.dataset.panel !== k; });
+          // tv-stand: de focus meteen op de eerste kaart die nog kan
+          if (window.CD_TV && window.CD_TV.on()) { const pn = body.querySelector(`.pk-panel[data-panel="${k}"]`); const o = pn && (pn.querySelector('.opt:not(.cleared)') || pn.querySelector('.opt')); if (o) setTimeout(() => o.focus(), 30); }
         };
         const refresh = () => {
           body.querySelector('.pk-slots').innerHTML = tabs.map(([k]) => slot(k)).join('');
@@ -317,7 +319,7 @@
           const c = b.dataset.c; const t = cardType(c);
           body.querySelectorAll(`.opt[data-c^="${t}:"]`).forEach(x => x.setAttribute('aria-pressed', 'false'));
           b.setAttribute('aria-pressed', 'true'); sel[t] = c; refresh();
-          const next = tabs.map(x => x[0]).find(k => !sel[k]); if (next) show(next);
+          const next = tabs.map(x => x[0]).find(k => !sel[k]); if (next) show(next); else if (window.CD_TV && window.CD_TV.on()) setTimeout(() => body.querySelector('#pkGo').focus(), 30);
         }));
         refresh(); show('s');
       },
@@ -647,6 +649,9 @@
         <label class="vol">Volume <input type="range" id="setVol" min="0" max="100" step="5" value="${Math.round(SND.volume * 100)}"><output id="setVolOut">${Math.round(SND.volume * 100)}%</output></label>
         <label class="check"><input type="checkbox" id="setWind" ${SND.wind ? 'checked' : ''}> Wind op de achtergrond</label>
       </fieldset>
+      <fieldset class="set-group"><legend>Scherm</legend>
+        <label class="check"><input type="checkbox" id="setTv" ${window.CD_TV && window.CD_TV.on() ? 'checked' : ''}> Tv-stand: groter beeld, spelen met de pijltjes en OK</label>
+      </fieldset>
       <div class="modal-actions"><button class="btn" data-v="howto">Zo speel je</button><button class="btn primary" data-v="ok" autofocus>Klaar</button></div>`;
     modal(html, { cancel: 'ok', cls: 'paper-dlg', wire: body => {
       body.querySelectorAll('input[name=spd]').forEach(r => r.addEventListener('change', () => { S.speed = +r.value; saveSettings(); }));
@@ -656,6 +661,7 @@
       vol.addEventListener('input', () => { SND.volume = vol.value / 100; body.querySelector('#setVolOut').textContent = vol.value + '%'; saveSettings(); });
       vol.addEventListener('change', () => SND.test());
       wind.addEventListener('change', () => { SND.wind = wind.checked; saveSettings(); });
+      const tv = body.querySelector('#setTv'); if (tv) tv.addEventListener('change', () => window.CD_TV && window.CD_TV.set(tv.checked));
       sync();
     } }).then(v => { if (v === 'howto') window.CD_HOWTO.open(); });
   }

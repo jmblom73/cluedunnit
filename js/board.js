@@ -74,6 +74,7 @@
         const c = el('circle', { cx: n.x.toFixed(1), cy: n.y.toFixed(1), r: 9, class: 'tile area-' + n.area, 'data-node': n.id }, this.tileLayer);
         this.tileEls[n.id] = c;
         c.addEventListener('click', () => this.pick(n.id));
+        c.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); this.pick(n.id); } });
       });
 
       // kamers
@@ -89,6 +90,8 @@
         el('g', { class: 'room-weapons', transform: 'translate(12 38)' }, g);
         this.roomEls[q.id] = g;
         g.addEventListener('click', () => this.pick(q.id));
+        g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); this.pick(q.id); } });
+        const rt = el('title', {}, g); rt.textContent = q.name;
       });
 
       this.tokenLayer = el('g', { class: 'tokens' }, svg);
@@ -184,7 +187,7 @@
       Object.keys(reach).forEach(id => {
         const e = this.tileEls[id] || this.roomEls[id];
         e.classList.add('reachable');
-        if (this.tileEls[id]) { e.setAttribute('tabindex', '0'); }
+        e.setAttribute('tabindex', '0');
       });
       this.light();
     }
