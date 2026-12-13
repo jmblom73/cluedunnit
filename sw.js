@@ -1,6 +1,6 @@
 // ClueDunnit offline: bewaart alle spelbestanden in de browser.
 // Verhoog VERSIE na elke wijziging, dan haalt de app de nieuwe bestanden op.
-const VERSIE = 'cluedunnit-v18';
+const VERSIE = 'cluedunnit-v19';
 const BESTANDEN = [
   './', './index.html', './manifest.webmanifest', './css/style.css', './fonts/fonts.css',
   './fonts/AlegreyaSans-400.woff2', './fonts/AlegreyaSans-500.woff2', './fonts/AlegreyaSans-700.woff2',

@@ -207,6 +207,23 @@ A single object: a granite curling stone with a red handle, seen from a slight a
 **Prompt:**
 A single object: a heavy cut-crystal whisky decanter with a stopper, half full of amber whisky, centred, filling about 80 percent of a square 1:1 picture, nothing else in the picture. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
 
+## Deel 7 – Achtergrond van de app (2 stuks)
+Dit wordt het behang achter alles, in plaats van het effen blauw. Het herhaalt zich als een tegel, dus het moet rustig zijn: de tekst erop moet goed leesbaar blijven. Claude maakt de randen naadloos.
+
+Formaat: vierkant **1:1**. Doel 1024 × 1024.
+
+### 1. Nacht (donker)
+**Bestand:** `assets/raw/achtergrond-nacht.png`
+**Prompt:**
+A seamless repeating wallpaper pattern for a Victorian Scottish castle, 1887: a subtle damask of thistles and curling leaves, printed in a slightly lighter tone on a very dark deep loch-blue background (#1E2A33), with a few hair-thin faded gold lines. Very low contrast, calm and even, the pattern only just visible, like old wallpaper by candlelight. Flat, front-on, evenly lit, no shadows, no vignette, the pattern fills the whole square edge to edge. Painted texture with a little paper grain, no text, no lettering, no watermark, no frame.
+
+### 2. Daglicht (licht)
+**Bestand:** `assets/raw/achtergrond-dag.png`
+**Prompt:**
+A seamless repeating wallpaper pattern for a Victorian Scottish castle, 1887: a subtle damask of thistles and curling leaves, printed in a slightly darker warm tone on a pale parchment cream background (#F2EADB), with a few hair-thin faded gold lines. Very low contrast, calm and even, the pattern only just visible. Flat, front-on, evenly lit, no shadows, no vignette, the pattern fills the whole square edge to edge. Watercolour texture with a little paper grain, no text, no lettering, no watermark, no frame.
+
+Tip: maak eerst Nacht. Upload die bij Daglicht en schrijf erbij: *"Same pattern as this image, but light."*
+
 ## Status
 - [x] 7 portretten (ingebouwd als media/portret-<naam>.webp)
 - [x] 14 sfeerplaten (ingebouwd als media/zaak-<id>.webp)
@@ -214,3 +231,4 @@ A single object: a heavy cut-crystal whisky decanter with a stopper, half full o
 - [x] 12 kamers op de kaart (media/kamer-<id>.webp)
 - [x] 3 tegels (media/tegel-<gebied>.webp)
 - [x] 6 wapens (media/wapen-<id>.webp)
+- [ ] 2 achtergronden (media/achtergrond-nacht.webp, achtergrond-dag.webp)
