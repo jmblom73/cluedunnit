@@ -224,6 +224,56 @@ A seamless repeating wallpaper pattern for a Victorian Scottish castle, 1887: a 
 
 Tip: maak eerst Nacht. Upload die bij Daglicht en schrijf erbij: *"Same pattern as this image, but light."*
 
+## Deel 8 – Kaartrug, envelop, wapenschild en slotbeelden
+
+### 1. Kaartrug
+**Bestand:** `assets/raw/kaartrug.png` · Formaat staand **2:3**. Doel 400 × 600. De kaart wordt soms breed afgesneden, dus het wapen moet precies in het midden staan.
+**Prompt:**
+The back of a Victorian playing card, 1887, perfectly symmetrical: a deep green and dark red Scottish tartan background, a thin gold double border, and in the exact centre a small round gold medallion with a stag's head and a thistle. Flat, front-on, evenly lit, the design fills the whole picture edge to edge, vertical 2:3. Fine engraving and gouache style, no text, no lettering, no numbers, no watermark.
+
+### 2. Envelop met lakzegel
+**Bestand:** `assets/raw/envelop.png` · Formaat **4:3**. Doel 440 × 320. Claude haalt de witte achtergrond weg.
+**Prompt:**
+A single sealed Victorian envelope of thick aged cream parchment, seen from the back, with a large dark red wax seal stamped with a stag's head in the centre where the flaps meet, a little tartan ribbon under the seal. Centred, filling about 80 percent of the picture, on a plain flat pure white background, no shadow on the background. Ink and watercolour illustration with fine sepia linework, no text, no lettering, no watermark.
+
+### 3. Wapenschild (logo)
+**Bestand:** `assets/raw/wapenschild.png` · Formaat vierkant **1:1**. Doel 512 × 512. Komt boven de titel op de voorpagina en wordt het icoon van de app. Claude haalt de achtergrond weg.
+**Prompt:**
+A Scottish clan crest badge for the fictional house of Dunmorrach: a stag's head above a round shield, the shield split into deep green and dark red tartan, a small gold key and a thistle crossed below, all inside a gold strap-and-buckle belt ring. Clean, bold and readable even when very small, centred, filling about 85 percent of a square picture, on a plain flat pure white background, no shadow. Painted heraldic style with gold leaf highlights, no text, no lettering, no motto, no watermark.
+
+### 4. Slotbeelden: de dader bij dageraad (6 stuks)
+Formaat breed **16:9**. Doel 1280 × 720. Dit beeld zie je pas als de zaak voorbij is, boven de oplossing. Rechtsonder prikt Claude het wapen van dat spel als bewijsstuk erbij, dus daar blijft het beeld rustig. Maak ze in dezelfde stijl als de portretten: upload het portret van die verdachte erbij en schrijf *"Same person and painting style as this portrait."*
+
+#### 1. Lady Euphemia
+**Bestand:** `assets/raw/slot-euphemia.png`
+**Prompt:**
+Dawn on New Year's morning 1887 in the snowy courtyard of a Scottish baronial castle beside a frozen loch. Lady Euphemia Dunmorrach, a woman of about 30 with dark auburn hair pinned up, pale skin, a wine-red silk gown under a dark travelling cloak, a black jet brooch, stands caught at last, looking back over the shoulder with a startled, guilty expression. Two Victorian police constables with lanterns wait at the castle gate, the first pink and gold light of sunrise breaks over the snowy mountains. The person stands on the left third, the lower right corner stays calm and empty, wide 16:9 composition. Painted in the style of a 19th-century Scottish oil painting, Victorian era 1887, rich visible brushstrokes, slightly aged varnish, family-friendly, no gore, no text, no lettering, no watermark, no frame.
+
+#### 2. Kapitein Kinloch
+**Bestand:** `assets/raw/slot-rory.png`
+**Prompt:**
+Dawn on New Year's morning 1887 in the snowy courtyard of a Scottish baronial castle beside a frozen loch. Captain Rory Kinloch, a man of about 40 with a ginger moustache and sideburns, very straight posture, a dark green regimental coat with brass buttons and a red-and-green tartan plaid, stands caught at last, looking back over the shoulder with a startled, guilty expression. Two Victorian police constables with lanterns wait at the castle gate, the first pink and gold light of sunrise breaks over the snowy mountains. The person stands on the left third, the lower right corner stays calm and empty, wide 16:9 composition. Painted in the style of a 19th-century Scottish oil painting, Victorian era 1887, rich visible brushstrokes, slightly aged varnish, family-friendly, no gore, no text, no lettering, no watermark, no frame.
+
+#### 3. Dominee Gilchrist
+**Bestand:** `assets/raw/slot-ebenezer.png`
+**Prompt:**
+Dawn on New Year's morning 1887 in the snowy courtyard of a Scottish baronial castle beside a frozen loch. Reverend Ebenezer Gilchrist, a thin strict minister of about 60 with grey hair combed back, a black clerical gown with white preaching bands, clutching a worn black bible, stands caught at last, looking back over the shoulder with a startled, guilty expression. Two Victorian police constables with lanterns wait at the castle gate, the first pink and gold light of sunrise breaks over the snowy mountains. The person stands on the left third, the lower right corner stays calm and empty, wide 16:9 composition. Painted in the style of a 19th-century Scottish oil painting, Victorian era 1887, rich visible brushstrokes, slightly aged varnish, family-friendly, no gore, no text, no lettering, no watermark, no frame.
+
+#### 4. Mevrouw McTavish
+**Bestand:** `assets/raw/slot-agnes.png`
+**Prompt:**
+Dawn on New Year's morning 1887 in the snowy courtyard of a Scottish baronial castle beside a frozen loch. Mrs Agnes McTavish, a round-faced housekeeper of about 55 with grey hair under a white lace cap, an ochre wool dress with a white apron and a ring of iron keys at her belt, stands caught at last, looking back over the shoulder with a startled, guilty expression. Two Victorian police constables with lanterns wait at the castle gate, the first pink and gold light of sunrise breaks over the snowy mountains. The person stands on the left third, the lower right corner stays calm and empty, wide 16:9 composition. Painted in the style of a 19th-century Scottish oil painting, Victorian era 1887, rich visible brushstrokes, slightly aged varnish, family-friendly, no gore, no text, no lettering, no watermark, no frame.
+
+#### 5. Callum Ruadh
+**Bestand:** `assets/raw/slot-callum.png`
+**Prompt:**
+Dawn on New Year's morning 1887 in the snowy courtyard of a Scottish baronial castle beside a frozen loch. Callum Ruadh, a gamekeeper of about 35 with a weathered face, a short red beard and curly red hair, a brown tweed coat and a leather bag, stands caught at last, looking back over the shoulder with a startled, guilty expression. Two Victorian police constables with lanterns wait at the castle gate, the first pink and gold light of sunrise breaks over the snowy mountains. The person stands on the left third, the lower right corner stays calm and empty, wide 16:9 composition. Painted in the style of a 19th-century Scottish oil painting, Victorian era 1887, rich visible brushstrokes, slightly aged varnish, family-friendly, no gore, no text, no lettering, no watermark, no frame.
+
+#### 6. Miss Baird
+**Bestand:** `assets/raw/slot-isla.png`
+**Prompt:**
+Dawn on New Year's morning 1887 in the snowy courtyard of a Scottish baronial castle beside a frozen loch. Miss Isla Baird, a young woman of about 25 with dark hair in a braid, a heather-purple wool coat, holding a wooden bellows camera, stands caught at last, looking back over the shoulder with a startled, guilty expression. Two Victorian police constables with lanterns wait at the castle gate, the first pink and gold light of sunrise breaks over the snowy mountains. The person stands on the left third, the lower right corner stays calm and empty, wide 16:9 composition. Painted in the style of a 19th-century Scottish oil painting, Victorian era 1887, rich visible brushstrokes, slightly aged varnish, family-friendly, no gore, no text, no lettering, no watermark, no frame.
+
 ## Status
 - [x] 7 portretten (ingebouwd als media/portret-<naam>.webp)
 - [x] 14 sfeerplaten (ingebouwd als media/zaak-<id>.webp)
@@ -232,3 +282,5 @@ Tip: maak eerst Nacht. Upload die bij Daglicht en schrijf erbij: *"Same pattern 
 - [x] 3 tegels (media/tegel-<gebied>.webp)
 - [x] 6 wapens (media/wapen-<id>.webp)
 - [x] 2 achtergronden (media/achtergrond-nacht.webp, achtergrond-dag.webp)
+- [ ] Kaartrug, envelop, wapenschild (media/kaartrug.webp, envelop.webp, wapenschild.webp)
+- [ ] 6 slotbeelden (media/slot-<id>.webp)

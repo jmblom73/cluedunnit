@@ -6,7 +6,7 @@
   // Zet hier een naam bij zodra het beeld in media/ staat (zie assets/PROMPTS.md).
   // portraits: 'euphemia', 'rory', 'ebenezer', 'agnes', 'callum', 'isla', 'grant' -> media/portret-<id>.webp
   // plates: zaak-id, bijv. 'hogmanay' -> media/zaak-hogmanay.webp
-  const ASSETS = { portraits: ['euphemia', 'rory', 'ebenezer', 'agnes', 'callum', 'isla', 'grant'], hero: true, bg: true, rooms: ['klokkentoren', 'bibliotheek', 'hal', 'wapenkamer', 'wijnkelder', 'kapel', 'tuin', 'kennels', 'botenhuis', 'smidse', 'herberg', 'pastorie'], tiles: ['kasteel', 'landgoed', 'dorp'], weapons: ['claymore', 'haggis', 'deerhound', 'sgian', 'curling', 'karaf'], plates: ['hogmanay', 'loch', 'doedelzak', 'haggis', 'spook', 'toast', 'dertien', 'inkt', 'smid', 'burns', 'blaffen', 'schaduw1', 'schaduw2', 'schaduw3'] };
+  const ASSETS = { portraits: ['euphemia', 'rory', 'ebenezer', 'agnes', 'callum', 'isla', 'grant'], hero: true, bg: true, cardback: false, envelope: false, crest: false, endings: [], rooms: ['klokkentoren', 'bibliotheek', 'hal', 'wapenkamer', 'wijnkelder', 'kapel', 'tuin', 'kennels', 'botenhuis', 'smidse', 'herberg', 'pastorie'], tiles: ['kasteel', 'landgoed', 'dorp'], weapons: ['claymore', 'haggis', 'deerhound', 'sgian', 'curling', 'karaf'], plates: ['hogmanay', 'loch', 'doedelzak', 'haggis', 'spook', 'toast', 'dertien', 'inkt', 'smid', 'burns', 'blaffen', 'schaduw1', 'schaduw2', 'schaduw3'] };
 
   // welke plek hoort bij de plaat (de plek van het begin, nooit de oplossing)
   const PLACE = { hogmanay: 'wapenkamer', loch: 'botenhuis', doedelzak: 'kapel', haggis: 'pastorie', spook: 'tuin', toast: 'wijnkelder',
@@ -72,7 +72,23 @@
     sc.insertBefore(img, sc.querySelector('canvas'));
   }
   hero();
-  if (ASSETS.bg && typeof document !== 'undefined') document.documentElement.classList.add('bg-paint');
+  if (typeof document !== 'undefined') {
+    const H = document.documentElement.classList;
+    if (ASSETS.bg) H.add('bg-paint');
+    if (ASSETS.cardback) H.add('has-cardback');
+    if (ASSETS.envelope) H.add('has-envelope');
+    if (ASSETS.crest) {
+      const t = document.getElementById('title');
+      if (t && !document.querySelector('.crest')) { const im = document.createElement('img'); im.className = 'crest'; im.src = 'media/wapenschild.webp'; im.alt = ''; im.width = 160; im.height = 160; t.after(im); }
+    }
+  }
+  // slotbeeld bij de ontknoping (de dader bij dageraad), als dat er is
+  function ending(suspectId, weaponId) {
+    if (!ASSETS.endings.includes(suspectId)) return ASSETS.envelope ? '<img class="ending-envelope" src="media/envelop.webp" alt="" width="220" height="160">' : '';
+    // het wapen als bewijsstuk op een perkamenten label in de hoek
+    const ev = weaponId && ASSETS.weapons.includes(weaponId) ? `<span class="evidence"><img src="media/wapen-${weaponId}.webp" alt="" width="256" height="256"><b>Bewijsstuk</b></span>` : '';
+    return `<div class="ending-pic"><img class="ending-img" src="media/slot-${suspectId}.webp" alt="" width="1280" height="720">${ev}</div>`;
+  }
 
-  root.CD_SCENES = { plate, ASSETS };
+  root.CD_SCENES = { plate, ending, ASSETS };
 })(typeof window !== 'undefined' ? window : globalThis);

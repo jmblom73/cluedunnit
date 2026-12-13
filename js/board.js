@@ -33,7 +33,7 @@
         <filter id="wc" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="3" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="2.5"/></filter>
         <filter id="rough" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
         <radialGradient id="candle"><stop offset="0" stop-color="#D9A441" stop-opacity=".28"/><stop offset="1" stop-color="#D9A441" stop-opacity="0"/></radialGradient>
-        <mask id="lightMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="820"><rect width="1200" height="820" fill="#fff"/><g id="holes"></g></mask>`;
+        <clipPath id="tokClip"><circle r="13.5"/></clipPath><mask id="lightMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="820"><rect width="1200" height="820" fill="#fff"/><g id="holes"></g></mask>`;
 
       // achtergrond: een getekende kaart op perkament
       const land = el('g', { class: 'land map' }, svg);
@@ -105,8 +105,17 @@
         const g = el('g', { class: 'token' + (s.cls ? ' ' + s.cls : ''), 'data-s': s.id }, this.tokenLayer);
         el('circle', { r: 15, class: 'token-halo', stroke: s.color }, g);
         el('circle', { r: 15, fill: s.color, class: 'token-body' }, g);
-        el('circle', { r: 15, class: 'token-ring' }, g);
-        const t = el('text', { class: 'token-letter', y: 5 }, g); t.textContent = s.letter || s.short.replace(/^(Lady|Kapitein|Dominee|Mevrouw|Miss) /, '')[0];
+        const pid = s.id === 'inspector' ? 'grant' : s.id;
+        if (root.CD_SCENES && root.CD_SCENES.ASSETS.portraits.includes(pid)) {
+          // geschilderd portretmedaillon
+          g.classList.add('medal');
+          el('image', { href: `media/portret-${pid}.webp`, x: -15, y: -12, width: 30, height: 37.5, 'clip-path': 'url(#tokClip)', preserveAspectRatio: 'xMidYMin slice' }, g);
+          el('circle', { r: 14, class: 'token-color', stroke: s.color }, g);
+          el('circle', { r: 15.5, class: 'token-ring' }, g);
+        } else {
+          el('circle', { r: 15, class: 'token-ring' }, g);
+          const t = el('text', { class: 'token-letter', y: 5 }, g); t.textContent = s.letter || s.short.replace(/^(Lady|Kapitein|Dominee|Mevrouw|Miss) /, '')[0];
+        }
         const ti = el('title', {}, g); ti.textContent = s.name;
         this.tokenEls[s.id] = g;
       });

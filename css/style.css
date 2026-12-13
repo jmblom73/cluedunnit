@@ -935,3 +935,54 @@ html.light .howto-btn { color: #7A5A12; border-color: #B08A2E; background: trans
 /* geschilderde achtergrond (Gemini), als die er is: naadloze tegel */
 html.bg-paint body { background: var(--loch) url(../media/achtergrond-nacht.webp) repeat; background-size: 640px; background-attachment: fixed; }
 html.bg-paint.light body { background: #F2EADB url(../media/achtergrond-dag.webp) repeat; background-size: 640px; background-attachment: fixed; }
+
+/* speelstukken als portretmedaillons */
+#board .token.medal .token-body { opacity: 1; }
+#board .token.medal .token-color { fill: none; stroke-width: 3; }
+#board .token.medal .token-ring { stroke: #2B1E14; stroke-width: 1.4; }
+#board .token.medal { filter: drop-shadow(0 2px 2px rgba(40,25,10,.55)); }
+#board .token.medal.active .token-ring { stroke: var(--gold); stroke-width: 3.5; }
+#board .token.medal.npc image { opacity: .7; }
+
+/* dobbelstenen van oud ivoor met sepia ogen */
+.die { background: radial-gradient(circle at 30% 25%, #FBF5E6, #E9DDC2 70%, #D8C7A2); box-shadow: inset -2px -3px 0 rgba(90,60,25,.18), inset 1px 1px 0 rgba(255,255,255,.7), 0 2px 4px rgba(0,0,0,.35); }
+.die i { background: radial-gradient(circle at 40% 35%, #6B4A2C, #3B2A1E); box-shadow: inset 0 1px 1px rgba(0,0,0,.5); }
+.die.big { background: radial-gradient(circle at 30% 25%, #FFF9EC, #EADFC4 65%, #CDB98F); box-shadow: inset -6px -8px 0 rgba(90,60,25,.16), inset 3px 3px 0 rgba(255,255,255,.6), 0 18px 40px rgba(0,0,0,.6); }
+.die.big i { background: radial-gradient(circle at 40% 35%, #7A2E36, #3A1D22); }
+
+/* notitieboek: vergeeld papier in een leren omslag */
+body:not(.story-mode) #notes {
+  background:
+    repeating-linear-gradient(transparent 0 25px, rgba(110,80,45,.10) 25px 26px),
+    radial-gradient(ellipse at 30% 10%, #FBF4E2, #F1E5C9 60%, #E6D5B0);
+  color: #2B221B; border-radius: 6px 10px 10px 6px;
+  box-shadow: 0 0 0 7px #5A3A24, 0 0 0 8px #3A2416, inset 0 0 0 1px rgba(90,58,36,.25), inset 10px 0 14px -10px rgba(70,45,20,.35), 0 12px 26px rgba(0,0,0,.5);
+  margin-top: 20px;
+}
+body:not(.story-mode) #notes::before { top: -19px; width: 64px; height: 30px; border-radius: 6px 6px 3px 3px; background: linear-gradient(#6E4A2E, #4A2E1B); box-shadow: 0 3px 6px rgba(0,0,0,.4), inset 0 0 0 2px rgba(0,0,0,.15); outline: 1px dashed rgba(240,210,160,.45); outline-offset: -5px; }
+body:not(.story-mode) #notes::after { content: ''; position: absolute; top: -3px; left: 50%; transform: translateX(-50%); width: 18px; height: 12px; border-radius: 3px; background: linear-gradient(#E8C46A, #A97B26); box-shadow: 0 1px 2px rgba(0,0,0,.5); }
+body:not(.story-mode) #notes .nb-sum, body:not(.story-mode) #notes .nb .col-name, body:not(.story-mode) #notes .nb td.manual { color: #6A5644; }
+body:not(.story-mode) #notes .nb .grp th { color: #2B221B; border-bottom-color: #C8B38C; }
+body:not(.story-mode) #notes .nb td.cell { border-color: #D3C19C; }
+body:not(.story-mode) #notes .nb td.manual:hover { background: #E8D9B8; }
+body:not(.story-mode) #notes .nb td.no.auto { color: #A08B6E; }
+body:not(.story-mode) #notes .nb tr.cleared .cname { color: #8C7A64; }
+
+/* Gemini: kaartrug, envelop, wapenschild, slotbeelden (als ze er zijn) */
+html.has-cardback .card-back { background: #1F2A22 url(../media/kaartrug.webp) center / cover; box-shadow: inset 0 0 0 2px rgba(230,236,239,.7); }
+html.has-cardback .card-back span { display: none; }
+html.has-envelope .ht-envelope { background: url(../media/envelop.webp) center / contain no-repeat; }
+html.has-envelope .ht-envelope::before, html.has-envelope .ht-envelope::after, html.has-envelope .ht-seal { display: none; }
+.ending-img { display: block; width: calc(100% + 52px); max-width: none; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: -24px -26px 14px; border-radius: 12px 12px 0 0; }
+.ending-envelope { display: block; width: 200px; height: auto; margin: 0 auto 8px; filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
+.crest { display: block; width: clamp(64px, 7vw, 96px); height: auto; margin: 6px auto 0; position: relative; z-index: 2; filter: drop-shadow(0 6px 12px rgba(0,0,0,.6)); animation: rise 1.6s cubic-bezier(.2,.7,.2,1) both; }
+
+.ending-pic { position: relative; margin: -24px -26px 14px; }
+.ending-pic .ending-img { margin: 0; width: 100%; }
+.evidence { position: absolute; right: 18px; bottom: 16px; width: 15%; min-width: 78px; aspect-ratio: 4 / 5; padding: 8px 8px 22px; background: radial-gradient(ellipse at 30% 20%, #FBF4E2, #E9DABA); border-radius: 3px; transform: rotate(4deg); box-shadow: 0 8px 18px rgba(0,0,0,.55); animation: evidenceIn .7s .4s cubic-bezier(.3,1.5,.5,1) both; }
+.evidence::before { content: ''; position: absolute; top: -7px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #E07A84, #8A1F2B); box-shadow: 0 2px 3px rgba(0,0,0,.5); }
+.evidence img { display: block; width: 100%; height: auto; }
+.evidence b { position: absolute; left: 0; right: 0; bottom: 4px; font: italic 400 .85rem var(--display); color: #3B2A1E; text-align: center; }
+@keyframes evidenceIn { from { opacity: 0; transform: rotate(14deg) scale(1.4); } to { opacity: 1; transform: rotate(4deg) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .evidence { animation: none; } }
+html.calm .evidence { animation: none; }

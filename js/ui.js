@@ -459,7 +459,8 @@
       if (humanWon) { SND.win(); await FX.fireworks(5); } else SND.fail();
     } else if (g.endReason === 'dawn') { title = 'De zon komt op'; text = 'De sneeuw smelt van de weg, en de dader verdwijnt in de ochtendmist.'; SND.fail(); }
     else { title = 'De zaak blijft open'; text = g.endReason === 'humansOut' ? 'Elke beschuldiging was mis. Niemand aan tafel kan de zaak nu nog oplossen.' : 'Er is niemand meer over die de zaak kan oplossen.'; }
-    const res = await modal(`<div class="ending"><h2>${esc(title)}</h2><p>${esc(text)}</p>
+    const endImg = window.CD_SCENES ? window.CD_SCENES.ending(cardKey(sol.s), cardKey(sol.w)) : '';
+    const res = await modal(`<div class="ending">${endImg}<h2>${esc(title)}</h2><p>${esc(text)}</p>
       <p class="solution-line">${esc(sName)} deed het, met ${esc(withW(sol.w))}, in ${esc(inR(sol.r))}.</p>
       <div class="cards-row">${[sol.s, sol.w, sol.r].map(c => cardHTML(c, 'reveal')).join('')}</div>
       <div class="modal-actions"><button class="btn" data-v="menu">Andere spelers kiezen</button><button class="btn primary" data-v="again" autofocus>Nog een nacht</button></div></div>`, { cls: 'ending-dlg' });
