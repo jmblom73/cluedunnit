@@ -1039,4 +1039,5 @@ html.calm .tut-focus { animation: none; }
 .music-btn.muted .mb-off { display: inline; }
 .music-btn.muted { color: rgba(230,236,239,.6); }
 .music-btn:hover svg { transform: none; }
-@media (max-width: 600px) { .music-btn { right: -14px; top: 10px; } }
+.home-gear { left: auto; bottom: auto; right: 48px; top: 14px; }
+@media (max-width: 600px) { .music-btn { right: -14px; top: 10px; } .home-gear { right: 42px; top: 10px; } }
