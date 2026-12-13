@@ -1031,3 +1031,12 @@ html.calm .tut-focus { animation: none; }
 @media (max-width: 760px) { .coach { left: 10px; right: 10px; bottom: 96px; max-width: none; } }
 
 .coach-inline { margin: 4px 0 12px; padding: 10px 12px; border-radius: 10px; background: #F3E9D2; color: #2B221B; font-size: .95rem; border-left: 4px solid var(--gold); }
+
+/* muziekknop rechtsboven op de voorpagina */
+.music-btn { left: auto; bottom: auto; right: -10px; top: 14px; }
+.music-btn .mb-off { display: none; }
+.music-btn.muted .mb-on { display: none; }
+.music-btn.muted .mb-off { display: inline; }
+.music-btn.muted { color: rgba(230,236,239,.6); }
+.music-btn:hover svg { transform: none; }
+@media (max-width: 600px) { .music-btn { right: -14px; top: 10px; } }

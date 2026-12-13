@@ -642,7 +642,7 @@
   // ---------- instellingen: snelheid en geluid (onthouden in deze browser) ----------
   const SPEEDS = [['0.4', 'Rustig'], ['0.6', 'Normaal'], ['1', 'Snel'], ['2', 'Heel snel']];
   const OLD_SPEEDS = [0.6, 1, 2, 4]; // vóór 13-12-2026: elke stand was een stap sneller
-  function saveSettings() { try { localStorage.setItem('cd-settings', JSON.stringify({ speed: S.speed, spd2: true, on: SND.on, volume: SND.volume, wind: SND.wind, music: SND.music, prefs: S.prefs })); } catch (e) {} applyPrefs(); }
+  function saveSettings() { try { localStorage.setItem('cd-settings', JSON.stringify({ speed: S.speed, spd2: true, on: SND.on, volume: SND.volume, wind: SND.wind, music: SND.music, prefs: S.prefs })); } catch (e) {} applyPrefs(); syncMusicBtn(); }
   function loadSettings() {
     let v = null; try { v = JSON.parse(localStorage.getItem('cd-settings') || 'null'); } catch (e) {}
     if (!v) return;
@@ -653,7 +653,7 @@
     if (typeof v.music === 'boolean') SND.music = v.music;
     if (typeof v.on === 'boolean') SND.on = v.on;
     if (v.prefs && typeof v.prefs === 'object') Object.assign(S.prefs, v.prefs);
-    applyPrefs();
+    applyPrefs(); syncMusicBtn();
   }
 
   // weergave: lettergrootte, licht of donker, minder beweging
@@ -752,6 +752,18 @@
   }
 
   // gedeelde hulpmiddelen voor de verhaalmodus
+  // muziekknop rechtsboven op de voorpagina
+  function syncMusicBtn() {
+    const b = $('#musicBtn'); if (!b) return;
+    const on = SND.on && SND.music; b.classList.toggle('muted', !on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const t = on ? 'Muziek dempen' : 'Muziek aanzetten'; b.title = t; b.setAttribute('aria-label', t);
+  }
+  { const b = $('#musicBtn'); if (b) b.addEventListener('click', () => {
+    if (SND.on && SND.music) SND.music = false;
+    else { SND.music = true; if (!SND.on) SND.on = true; SND.startMusic(); }
+    saveSettings();
+  }); syncMusicBtn(); }
+
   // muziek mag pas na een eerste klik of toets beginnen (regel van de browser)
   const kickMusic = () => { if (SND.startMusic) SND.startMusic(); removeEventListener('pointerdown', kickMusic, true); removeEventListener('keydown', kickMusic, true); };
   addEventListener('pointerdown', kickMusic, true); addEventListener('keydown', kickMusic, true);
