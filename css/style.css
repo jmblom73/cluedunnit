@@ -75,7 +75,7 @@ legend { font-family: var(--display); font-size: 1.45rem; padding: 0 .3em; }
 #startBtn { justify-self: center; margin-top: 6px; }
 
 /* ---------- spelscherm ---------- */
-#game { display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: minmax(0, 1fr) auto; height: 100vh; height: 100dvh; }
+#game { display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-rows: minmax(0, 1fr) auto; height: calc(100vh / var(--z, 1)); height: calc(100dvh / var(--z, 1)); }
 .board-wrap { grid-column: 1; grid-row: 1; display: flex; align-items: center; justify-content: center; padding: 10px; min-height: 0; }
 #board { width: 100%; height: 100%; max-height: 100%; }
 .side { grid-column: 2; grid-row: 1 / span 2; background: #18222A; border-left: 1px solid #2E3E49; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
@@ -163,7 +163,7 @@ legend { font-family: var(--display); font-size: 1.45rem; padding: 0 .3em; }
 /* ---------- vensters ---------- */
 dialog { border: 0; border-radius: 16px; padding: 0; background: #1B262E; color: var(--snow); max-width: min(760px, 94vw); width: 100%; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
 dialog::backdrop { background: rgba(10,15,20,.72); }
-#modalBody { padding: 24px 26px; max-height: 88vh; overflow-y: auto; }
+#modalBody { padding: 24px 26px; max-height: calc(88vh / var(--z, 1)); overflow-y: auto; }
 #modalBody h2 { font-size: 1.9rem; }
 #modalBody h3 { font-size: 1.2rem; margin-top: .8em; color: var(--snow-dim); }
 .opts { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -334,7 +334,7 @@ dialog.blackout::backdrop { background: #0E151A; }
 @keyframes hand { from { transform: rotate(0); } to { transform: rotate(var(--to)); } }
 @keyframes spin { from { transform: rotate(-720deg); } }
 
-.fireworks { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 40; }
+.fireworks { position: fixed; inset: 0; width: calc(100vw / var(--z, 1)); height: calc(100vh / var(--z, 1)); pointer-events: none; z-index: 40; }
 
 /* ================= verhaalmodus ================= */
 .mode-switch { justify-self: center; margin: 0 0 4px; }
@@ -484,7 +484,7 @@ dialog.paper-dlg { background-color: #EEF1F2; background-image: radial-gradient(
 .zoom-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .zoom-btn:disabled { opacity: .35; cursor: default; }
 @media (max-width: 980px) {
-  .board-wrap { height: 56vh; height: 56dvh; padding: 0; position: sticky; top: 0; z-index: 3; background: var(--loch); border-bottom: 1px solid #2E3E49; }
+  .board-wrap { height: calc(56vh / var(--z, 1)); height: calc(56dvh / var(--z, 1)); padding: 0; position: sticky; top: 0; z-index: 3; background: var(--loch); border-bottom: 1px solid #2E3E49; }
   #game:not(.zoomed) .board-wrap { height: auto; position: relative; }
   .zoom { right: 10px; bottom: 10px; }
   .zoom-btn { width: 46px; height: 46px; }
@@ -869,8 +869,7 @@ body.story-mode #board .night { opacity: .2; }
 @media (prefers-reduced-motion: reduce) { .scene.painted .hero-img { animation: none; } }
 
 /* ================= tv-stand ================= */
-html.tv { zoom: 1.25; }
-html.tv body { cursor: none; }
+html.tv { --z: 1.25; }
 html.tv :focus { outline: 4px solid #F1C26A !important; outline-offset: 3px; box-shadow: 0 0 0 9px rgba(241,194,106,.28); }
 html.tv label:focus-within { outline: 4px solid #F1C26A; outline-offset: 3px; border-radius: 10px; }
 html.tv #board :focus { outline: none !important; box-shadow: none; }
@@ -881,10 +880,12 @@ html.tv .btn:focus, html.tv .chip:focus { transform: scale(1.06); }
 html.tv .gear-btn, html.tv .zoom-btn { transform: scale(1.15); }
 
 /* ================= instellingen: lettergrootte, daglicht, minder beweging, statistieken ================= */
-html.font-l { zoom: 1.12; }
-html.font-xl { zoom: 1.25; }
-html.tv.font-l { zoom: 1.4; }
-html.tv.font-xl { zoom: 1.56; }
+html.font-l { --z: 1.12; }
+html.font-xl { --z: 1.25; }
+html.tv.font-l { --z: 1.4; }
+html.tv.font-xl { --z: 1.56; }
+/* vergroten met zoom; hoogtes in vh delen we terug, anders valt alles buiten beeld */
+html { zoom: var(--z, 1); }
 #modalBody .set-label { margin: .6em 0 .3em; font-weight: 700; font-size: .95rem; }
 #modalBody .set-group .seg { flex-wrap: wrap; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 4px 0 14px; }
