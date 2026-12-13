@@ -29,6 +29,9 @@
   class Game {
     constructor(opts) {
       this.rnd = opts.seed != null ? mulberry(opts.seed) : Math.random;
+      // aparte toevalsreeks voor de computerspelers: bij online spelen kiest alleen de host voor hen,
+      // en dan moet de reeks van het spel zelf op elk apparaat gelijk blijven
+      this.aiRnd = opts.seed != null ? mulberry(opts.seed ^ 0x5BD1E995) : Math.random;
       this.opts = Object.assign({ clock: true, fog: true, passages: true, carriage: true, night: true, coop: false }, opts.options || {});
       this.board = D.buildBoard();
       this.listeners = [];

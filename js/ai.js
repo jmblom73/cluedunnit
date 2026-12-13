@@ -86,13 +86,13 @@
       const s = this.candidates('s'), w = this.candidates('w'), r = this.candidates('r');
       if (s.length === 1 && w.length === 1 && r.length === 1) return [s[0], w[0], r[0]];
       // De kapitein waagt een gok als er nog maar twee mogelijkheden over zijn
-      if (this.style === 'gewaagd' && this.level !== 'sluw' && s.length * w.length * r.length === 2 && this.g.rnd() < 0.35) {
+      if (this.style === 'gewaagd' && this.level !== 'sluw' && s.length * w.length * r.length === 2 && this.g.aiRnd() < 0.35) {
         return [this.pick(s), this.pick(w), this.pick(r)];
       }
       return null;
     }
 
-    pick(a) { return a[Math.floor(this.g.rnd() * a.length)]; }
+    pick(a) { return a[Math.floor(this.g.aiRnd() * a.length)]; }
 
     // --- de beurt ---
     // Geeft een lijst acties terug die de besturing één voor één uitvoert.
@@ -119,7 +119,7 @@
       if (!rooms.length) rooms = D.ROOMS.map(r => r.id).filter(r => r !== here);
       const score = r => {
         let s = dist[r] ?? 99;
-        if (this.level === 'makkelijk') s += this.g.rnd() * 8;
+        if (this.level === 'makkelijk') s += this.g.aiRnd() * 8;
         if (this.style === 'landgoed' && D.ROOMS.find(x => x.id === r).area === 'landgoed') s -= 3;
         if (this.style === 'methodisch') s += D.ROOMS.findIndex(x => x.id === r) * 0.3;
         return s;
@@ -146,7 +146,7 @@
           const own = E.CATS[cat].filter(c => this.me.hand.includes(c));
           if (own.length) return this.pick(own);
         }
-        if (this.style === 'bluffer' && this.g.rnd() < 0.3) {
+        if (this.style === 'bluffer' && this.g.aiRnd() < 0.3) {
           const own = E.CATS[cat].filter(c => this.me.hand.includes(c));
           if (own.length) return this.pick(own);
         }

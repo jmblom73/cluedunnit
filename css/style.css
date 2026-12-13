@@ -1042,3 +1042,44 @@ html.calm .tut-focus { animation: none; }
 .music-btn:hover svg { transform: none; }
 .home-gear { left: auto; bottom: auto; right: 48px; top: 14px; }
 @media (max-width: 600px) { .music-btn { right: -14px; top: 10px; } .home-gear { right: 42px; top: 10px; } }
+
+/* ---------- online spelen ---------- */
+.setup-form.net .pick-fs, .setup-form.net #startBtn { display: none !important; }
+.setup-form.net-guest .ai-fs, .setup-form.net-guest .extras, .setup-form.net-guest .coop-row { display: none !important; }
+.net-box { margin-top: 14px; padding: 16px; border-radius: 12px; background: var(--loch-2); border: 1px solid #4A5E6B; }
+.net-start { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; }
+.net-join { display: grid; gap: 4px; }
+.net-join label { font-size: .92rem; color: var(--snow-dim); }
+.net-join-row { display: flex; gap: 8px; }
+.net-code-in { width: 6.2em; font: 700 1.3rem/1 var(--text); letter-spacing: .25em; text-transform: uppercase; text-align: center; padding: .45em .5em; border-radius: 8px; border: 1px solid #4A5E6B; background: var(--loch); color: var(--snow); min-height: 44px; }
+.net-code-in:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.net-code-box { display: grid; gap: 4px; justify-items: start; }
+.net-code-box > span:first-child { color: var(--snow-dim); font-size: .9rem; }
+.net-code { font: 700 2.6rem/1 var(--text); letter-spacing: .3em; color: var(--gold); }
+.net-share { margin-top: 4px; }
+.net-h { font: 1.15rem var(--display); margin: 16px 0 8px; }
+.net-seats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.net-seats li { display: flex; gap: 10px; align-items: center; padding: 6px 12px 6px 6px; border-radius: 999px; background: var(--loch-3); }
+.net-seats li.me { box-shadow: 0 0 0 2px var(--gold); }
+.net-seats .portrait, .net-empty { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; flex: none; }
+.net-empty { display: grid; place-items: center; background: var(--loch); color: var(--snow-dim); font-weight: 700; }
+.net-seats span { display: grid; line-height: 1.2; }
+.net-seats small { color: var(--snow-dim); }
+.net-picker .portrait { width: 72px; }
+.net-pick:disabled { opacity: .45; cursor: not-allowed; }
+.net-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-top: 14px; }
+.net-wait-line { display: flex; align-items: center; gap: 10px; color: var(--snow-dim); }
+.net-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--snow-dim); border-top-color: var(--gold); animation: netspin 1s linear infinite; flex: none; }
+@keyframes netspin { to { transform: rotate(360deg); } }
+.net-error { color: #F3B0B8; background: rgba(178, 58, 72, .18); border-left: 3px solid var(--tartan); padding: 8px 12px; border-radius: 6px; }
+.net-note a { color: var(--gold); }
+.net-lost { position: fixed; z-index: 60; top: 8px; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; align-items: center; padding: 8px 10px 8px 16px; border-radius: 999px; background: var(--tartan); color: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.4); max-width: calc(100vw - 16px); }
+.net-lost .btn { min-height: 36px; padding: .3em .9em; }
+html.light .net-box { background: #E9DFCB; border-color: #C9B996; }
+html.light .net-seats li { background: #F4ECDD; }
+html.light .net-code-in { background: #FBF6EC; color: #2B221B; border-color: #C9B996; }
+html.light .net-empty { background: #E9DFCB; color: #6B5A49; }
+html.light .net-code { color: #8A5A12; }
+html.light .net-error { color: #7A1F2A; }
+@media (prefers-reduced-motion: reduce) { .net-spin { animation: none; } }
+html.calm .net-spin { animation: none; }

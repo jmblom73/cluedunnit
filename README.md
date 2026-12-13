@@ -13,6 +13,7 @@ Een detectivespel voor het hele gezin. Kasteel Dunmorrach, oudejaarsnacht 1887: 
 Open `index.html` in je browser (dubbelklikken is genoeg). Er is geen internet nodig.
 
 - Alleen tegen 1 tot 5 computerspelers, of met z'n tweeën op één apparaat (tegen elkaar of samen) plus 0 tot 4 computerspelers.
+- **Online**, ieder op een eigen telefoon, tablet of computer: 2 tot 6 mensen plus computerspelers, tegen elkaar of samen. Zie hieronder.
 - Computerspelers op drie niveaus: Makkelijk, Normaal en Sluw.
 - Extra regels (los aan of uit te zetten): de nacht, de klokkentoren met geruchten, mist, geheime gangen en het rijtuig.
 - Nieuw? Klik op het startscherm op **Zo speel je** voor de regels in negen korte stappen (envelop, rondlopen, vermoeden, antwoorden, wegstrepen, beschuldigen, de nacht, de verhaalmodus en handige tips).
@@ -20,6 +21,18 @@ Open `index.html` in je browser (dubbelklikken is genoeg). Er is geen internet n
 - Extra regels: **de nacht** (20:00 tot 06:00, een half uur per ronde; om 06:00 ontsnapt de dader), **de klokkentoren** (elk uur krijgt wie het minst weet een gerucht), **mist** (op het landgoed 2 stappen minder), **geheime gangen** (Bibliotheek–Klokkentoren en Wijnkelder–Kapelruïne) en **het rijtuig** (Kennels–Smidse).
 - Verhaalmodus: los als inspecteur Elspeth Grant elf losse zaken op, van makkelijk tot moeilijk, en de lange zaak *De lange schaduw van Dunmorrach* in drie hoofdstukken. Elk hoofdstuk gaat open als het vorige is opgelost. Alles samen duurt zo'n vier tot vijf uur. Sommige plekken zitten op slot tot je de juiste aanwijzing hebt. Vind aanwijzingen, verhoor verdachten en verdien tot drie sterren per zaak.
 - **Instellingen** (op het startscherm en via het tandwiel in het spel): snelheid van de computerspelers, geluid, achtergrondmuziek aan/uit, lettergrootte, Nacht/Daglicht/Zoals mijn apparaat, Minder beweging, tv-stand, hulp in het notitieboek, bevestigen bij beschuldigen, je statistieken en voortgang wissen.
+
+## Online spelen, ieder op een eigen apparaat
+
+1. Open ClueDunnit via de website: <https://jmblom73.github.io/cluedunnit/> (of de geïnstalleerde app). Er is internet nodig.
+2. Kies bij *Hoeveel mensen spelen er?* de knop **Online, ieder op een eigen apparaat**.
+3. Eén persoon kiest **Nieuw online spel maken** en krijgt een code van vier tekens, bijvoorbeeld `K7QP`. Geef die code door, of deel de link.
+4. De anderen kiezen ook **Online**, tikken de code in en kiezen **Doe mee**. Met de gedeelde link gaat dat vanzelf.
+5. Iedereen kiest een verdachte. Wie het spel maakte, kiest de computerspelers, tegen elkaar of samen, en de extra regels, en drukt op **Begin de nacht samen**.
+
+Iedereen ziet alleen de eigen kaarten en het eigen notitieboek. Ben je de verbinding even kwijt, of herlaad je de pagina, dan doe je vanzelf weer mee waar je was (tik zo nodig de code opnieuw in). Stopt degene die het spel maakte, dan stopt het spel voor iedereen.
+
+Hoe het werkt: de apparaten praten rechtstreeks met elkaar (WebRTC). Om elkaar te vinden gebruiken ze de gratis openbare dienst van [PeerJS](https://peerjs.com) (`js/vendor/peerjs.min.js`, MIT-licentie). Lukt een rechtstreekse verbinding niet, bijvoorbeeld op sommige mobiele netwerken, dan loopt het verkeer via een gratis doorgeefserver van PeerJS. Er is geen eigen server en er wordt niets bewaard. In het Artifact-venster van Claude werkt online spelen niet, omdat dat venster zulke verbindingen blokkeert.
 
 ## Op je telefoon of tablet, ook zonder internet
 
@@ -38,6 +51,7 @@ Op een klein scherm kun je de kaart met de knoppen + en − in- en uitzoomen en 
 | `js/ai.js` | De computerspelers |
 | `js/board.js`, `js/mapart.js`, `js/art.js` | De getekende kaart (perkament, inkt en aquarel), portretten en voorwerpen |
 | `assets/STIJL.md`, `assets/PROMPTS.md` | Stijlgids en kant-en-klare Gemini-prompts voor alle geschilderde beelden (portretten, sfeerplaten, kamers, wapens, achtergrond, kaartrug, wapenschild en slotbeelden) |
+| `js/net.js`, `js/vendor/peerjs.min.js` | Online spelen: speelcode, wachtkamer, zetten via de host, opnieuw verbinden |
 | `js/tv.js` | Tv-stand: groter beeld, spelen met de pijltjes, OK en Terug (vanzelf aan op een smart-tv, of via Instellingen, of met `?tv=1`) |
 | `js/ui.js`, `js/sound.js`, `js/fx.js` | Schermen, knoppen, geluid, sneeuw, vuurwerk en klokslag |
 | `media/muziek.mp3` | Achtergrondmuziek *The Stone Hall at Dusk* (begint na de eerste klik, speelt steeds opnieuw) |

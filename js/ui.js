@@ -27,6 +27,10 @@
   const humans = () => S.game.players.filter(p => p.human);
   const isCoop = () => S.game.opts.coop && humans().length > 1;
   const isVersus = () => !S.game.opts.coop && humans().length > 1;
+  // online: elk apparaat bestuurt één speler; de host bestuurt ook de computerspelers
+  const online = () => !!(S.net && S.net.inGame);
+  const isMe = idx => online() ? idx === S.net.me : S.game.players[idx].human;
+  const runsAI = () => !online() || S.net.role === 'host';
 
   // ---------- startscherm ----------
   const setupState = { picks: [] };
@@ -50,8 +54,19 @@
     $('#setupForm').addEventListener('submit', e => { e.preventDefault(); startFromSetup(); });
     refreshSetup();
   }
-  function humansWanted() { return +document.querySelector('input[name=humans]:checked').value; }
+  function humansWanted() { const v = document.querySelector('input[name=humans]:checked').value; return v === 'net' ? 1 : +v; }
+  const netWanted = () => document.querySelector('input[name=humans]:checked').value === 'net';
   function refreshSetup() {
+    const net = netWanted(); $('#setupForm').classList.toggle('net', net);
+    if (window.CD_NET) window.CD_NET.show(net);
+    if (net) {
+      $('.coop-row').hidden = false;
+      const range = $('#aiCount'); const seats = window.CD_NET ? Math.max(2, window.CD_NET.seatCount()) : 2;
+      range.min = 0; range.max = 6 - seats;
+      if (+range.value > +range.max) range.value = range.max;
+      $('#aiCountOut').textContent = range.value;
+      return;
+    }
     const h = humansWanted();
     $('.coop-row').hidden = h < 2;
     const range = $('#aiCount');
@@ -93,8 +108,11 @@
     S.mode = 'classic'; document.body.classList.remove('story-mode');
     if (S.heroSnow) S.heroSnow.stop();
     if (!S.boardSnow) S.boardSnow = new FX.Snow($('#boardSnow'), { density: 0.00008 });
-    const g = new E.Game({ players: setup.players, options: setup.options });
+    const g = new E.Game({ players: setup.players, options: setup.options, seed: setup.seed });
     S.game = g; S.brains = {}; S.manual = {}; S.publicPasses = []; S.pendingRumors = {}; S.viewer = null;
+    S.net = setup.online && window.CD_NET ? window.CD_NET.session : null;
+    if (S.net) { S.net.inGame = true; S.net.me = g.players.find(p => p.suspect === S.net.mySuspect).idx; }
+    S.lastTurnShown = null; S.busy = false;
     g.players.forEach(p => { if (!p.human) S.brains[p.idx] = new AI.Brain(g, p.idx); else S.pendingRumors[p.idx] = []; });
     g.on(onEvent);
     $('#setup').hidden = true; $('#game').hidden = false;
@@ -103,7 +121,9 @@
     requestAnimationFrame(() => { S.boardSnow.resize(); S.boardSnow.start(); });
     addLog(`20:00. Het feest is voorbij: Sir Alasdair is dood gevonden. ${g.players.length} spelers zoeken de dader.`);
     if (g.players.filter(p => p.human).length === 1) S.viewer = g.players.find(p => p.human).idx;
-    startTurn();
+    if (S.net) { S.viewer = S.net.me; addLog('Online spel: ieder speelt op een eigen apparaat.'); }
+    document.body.classList.toggle('net-game', !!S.net);
+    if (!setup.noStart) startTurn();
   }
 
   // ---------- gebeurtenissen ----------
@@ -130,6 +150,7 @@
       case 'clock': {
         const h = e.hour % 12 || 12;
         addLog(`De klok slaat ${h} uur.`, 'clock');
+        if (S.replaying) break;
         SND.bell(Math.min(3, h));
         if (e.hour === 0) {
           FX.clockStrike(0, 'Middernacht! Gelukkig nieuwjaar 1888');
@@ -139,14 +160,14 @@
       }
       case 'fog':
         addLog(e.on ? 'Mist trekt over het landgoed. Wie op het landgoed start, loopt twee vakjes minder.' : 'De mist trekt op.', 'fog');
-        toast(e.on ? 'Mist trekt over het landgoed' : 'De mist trekt op');
+        if (!S.replaying) toast(e.on ? 'Mist trekt over het landgoed' : 'De mist trekt op');
         break;
       case 'rumor':
-        if (g.players[e.to].human) { S.pendingRumors[e.to].push(e.card); addLog(`Een gerucht uit het dorp bereikt ${name(e.to)}.`, 'rumor'); }
+        if (g.players[e.to].human) { if (isMe(e.to) || !online()) S.pendingRumors[e.to].push(e.card); addLog(`Een gerucht uit het dorp bereikt ${name(e.to)}.`, 'rumor'); }
         else addLog(`Een gerucht uit het dorp bereikt ${name(e.to)}.`, 'rumor');
         break;
       case 'discover':
-        if (g.players[e.player].human) { toast(`Achter een wandtapijt vind je een geheime gang naar ${roomName(e.to)}!`); addLog(`${name(e.player)} ontdekt een geheime gang.`); }
+        if (isMe(e.player) && !S.replaying) { toast(`Achter een wandtapijt vind je een geheime gang naar ${roomName(e.to)}!`); addLog(`${name(e.player)} ontdekt een geheime gang.`); }
         break;
       case 'move':
         if (e.how === 'carriage') addLog(`${name(e.player)} neemt het rijtuig naar ${roomName(e.to)}.`);
@@ -191,6 +212,7 @@
   }
 
   async function passTo(idx) {
+    if (online()) return;
     if (!isVersus() || S.viewer === idx) { S.viewer = idx; return; }
     S.viewer = null; renderAll();
     const s = suspectOf(S.game.players[idx].suspect);
@@ -206,11 +228,13 @@
     renderAll();
     S.board.focusOn(p.suspect);
     if (p.human) {
+      if (!isMe(p.idx)) return; // online: een andere speler is aan de beurt, wij kijken mee
       await passTo(p.idx);
       await showRumors(p.idx);
       renderAll();
-    } else {
+    } else if (runsAI()) {
       await sleep(500 / S.speed);
+      if (S.game !== g || g.over) return;
       runAI(p.idx);
     }
   }
@@ -223,13 +247,103 @@
     }
   }
 
-  function endTurn() {
+  async function endTurn() {
     if (S.mode !== 'classic') return;
     clearTimeout(S.autoSuggest);
     S.board.clearReach();
-    S.game.endTurn();
-    if (S.game.over) return gameOver();
+    const g = S.game;
+    await run({ t: 'end', by: g.turn });
+    if (S.game !== g) return;
+    if (g.over) return gameOver();
     startTurn();
+  }
+
+  // ---------- zetten uitvoeren ----------
+  // Elke zet is een klein bericht. Zonder internet voeren we hem meteen uit; online gaat hij via de host,
+  // die hem controleert en in dezelfde volgorde naar alle apparaten stuurt.
+  function exec(c) {
+    const g = S.game;
+    switch (c.t) {
+      case 'roll': return g.roll();
+      case 'move': return g.moveTo(c.to);
+      case 'passage': return g.usePassage();
+      case 'carriage': return g.useCarriage();
+      case 'suggest': return g.suggest(c.s, c.w);
+      case 'show': S.lastSay = c.say || ''; return g.show(c.card);
+      case 'accuse': return g.accuse(c.s, c.w, c.r);
+      case 'end': return g.endTurn();
+    }
+    throw new Error('Onbekende zet');
+  }
+  function run(c) { return online() ? S.net.submit(c) : exec(c); }
+
+  // wacht tot de weerlegde kaart getoond is (door wie dan ook) en geef die terug
+  function waitShow() {
+    const g = S.game;
+    if (!g.pending) return Promise.resolve({ card: g.lastSuggestion && g.lastSuggestion.card, say: S.lastSay });
+    return new Promise(res => { const fn = e => { if (e.type === 'suggestResult') { g.listeners.splice(g.listeners.indexOf(fn), 1); res({ card: e.card, say: S.lastSay }); } }; g.on(fn); });
+  }
+  // de weerlegger kiest een kaart: ik zelf, de computer (op de host), of iemand op een ander apparaat
+  async function resolveShow(pd, byIdx) {
+    const g = S.game; const ref = g.players[pd.refuter];
+    if (ref.human && isMe(pd.refuter)) { const card = await humanShow(pd.refuter, byIdx, pd.matches); await run({ t: 'show', card, by: pd.refuter }); return { card, say: '' }; }
+    if (!ref.human && runsAI()) { const b = S.brains[pd.refuter]; const card = b.chooseShow(pd.matches, byIdx); const say = b.line('show'); await run({ t: 'show', card, by: pd.refuter, say }); return { card, say }; }
+    if (ref.human) toast(`${ref.name} kiest een kaart om te laten zien…`);
+    return waitShow();
+  }
+
+  // Een zet van een ander apparaat (of van de computer op de host): uitvoeren is al gebeurd, hier tonen we hem.
+  async function spectate(c, r, ctx) {
+    const g = S.game; if (!g || S.mode !== 'classic') return;
+    const p = g.players[c.by];
+    switch (c.t) {
+      case 'roll': SND.dice(); showDice(r); renderAll(); await sleep(500); break;
+      case 'move': case 'passage': case 'carriage':
+        await animate(p, ctx.from, c.t === 'move' ? 'walk' : c.t); renderAll(); break;
+      case 'suggest':
+        if (c.say) speak(p, c.say);
+        S.board.update(); animateSummoned(ctx.pos); renderAll();
+        stage(c.by, r.cards, r);
+        if (r.refuter != null) {
+          const ref = g.players[r.refuter];
+          if ((ref.human && isMe(r.refuter)) || (!ref.human && runsAI())) {
+            // niet wachten: het tonen komt als eigen zet weer binnen
+            setTimeout(() => { if (S.game === g && g.pending) resolveShow(r, c.by).catch(err => toast(err.message)); }, ref.human ? 900 : 1600 / S.speed);
+          }
+        }
+        await sleep(600); break;
+      case 'show':
+        if (c.say) speak(p, c.say);
+        renderAll(); break;
+      case 'accuse':
+        renderAll();
+        if (g.over) { gameOver(); break; }
+        SND.fail(); FX.lightning(); toast(`${p.name} beschuldigde verkeerd en is af`);
+        break;
+      case 'end':
+        S.board.clearReach();
+        if (g.over) { gameOver(); break; }
+        startTurn(); break;
+    }
+  }
+  const netCtx = () => ({ pos: { ...S.game.pos }, from: S.game.posOf(S.game.current) });
+
+  // na opnieuw verbinden: het hele spel tot nu toe snel naspelen
+  function applySync(setup, cmds) {
+    newGame(Object.assign({}, setup, { noStart: true }));
+    const g = S.game; S.replaying = true;
+    try { cmds.forEach(c => exec(c)); } finally { S.replaying = false; }
+    S.board.update(); renderAll();
+    if (g.over) return gameOver();
+    if (g.pending) {
+      if (isMe(g.pending.refuter) || (!g.players[g.pending.refuter].human && runsAI())) resolveShow(g.pending, g.pending.by);
+      else if (g.pending.by === S.net.me) waitShow().then(({ card }) => card && showReveal(g.players[g.pending ? g.pending.refuter : g.lastSuggestion.refuter], card, '', ''));
+      return;
+    }
+    if (isMe(g.turn)) {
+      if (g.ts.phase === 'move') S.board.showReach(g.ts.reach, id => humanMove(id, 'walk'));
+      renderAll();
+    } else if (!g.current.human && runsAI() && g.ts.phase === 'start') runAI(g.turn);
   }
 
   // menselijke acties
@@ -237,21 +351,31 @@
     const g = S.game; if (S.busy) return;
     const p = g.current;
     if (!p.human) return;
+    if (online() && !isMe(p.idx)) return;
+    try {
     if (kind === 'roll') {
-      const r = g.roll(); SND.dice();
+      S.busy = true; let r;
+      try { r = await run({ t: 'roll', by: p.idx }); } finally { S.busy = false; }
+      SND.dice();
       showDice(r);
       S.board.showReach(g.ts.reach, id => humanMove(id, 'walk'));
       renderActions();
-    } else if (kind === 'passage') { const from = g.posOf(p); g.usePassage(); await animate(p, from, 'passage'); renderAll(); }
-    else if (kind === 'carriage') { const from = g.posOf(p); g.useCarriage(); await animate(p, from, 'carriage'); renderAll(); }
+    } else if (kind === 'passage' || kind === 'carriage') {
+      const from = g.posOf(p); S.busy = true;
+      try { await run({ t: kind, by: p.idx }); } finally { S.busy = false; }
+      await animate(p, from, kind); renderAll();
+    }
     else if (kind === 'suggest') await humanSuggest();
     else if (kind === 'accuse') await humanAccuse();
-    else if (kind === 'end') endTurn();
+    else if (kind === 'end') await endTurn();
+    } catch (err) { S.busy = false; toast(err.message); renderAll(); }
   }
 
   async function humanMove(id) {
     const g = S.game; const p = g.current; const from = g.posOf(p);
-    S.busy = true; g.moveTo(id); renderActions();
+    if (S.busy) return;
+    S.busy = true; renderActions();
+    try { await run({ t: 'move', to: id, by: p.idx }); } catch (err) { S.busy = false; toast(err.message); renderAll(); return; }
     await animate(p, from, 'walk');
     S.busy = false; renderAll();
     if (g.canSuggest()) {
@@ -334,23 +458,26 @@
     const res = await pickCards({ title: `Een vermoeden in ${esc(inR('r:' + room))}`, intro: 'Kies wie het deed en waarmee. De kamer is die waar je nu staat.', fixedRoom: room, go: 'Vraag het de anderen' });
     if (res === 'cancel') return;
     const before = { ...g.pos };
-    const pd = g.suggest(res.s, res.w);
+    const pd = await run({ t: 'suggest', s: res.s, w: res.w, by: p.idx });
     S.board.update(); animateSummoned(before);
     renderAll();
+    if (online()) stage(p.idx, pd.cards, pd);
     if (pd.refuter == null) {
       SND.reveal();
       await modal(`<h2>Niemand kan het weerleggen</h2><p>Niemand aan tafel heeft een van deze kaarten. Tenzij je er zelf een hebt, zit je dicht bij de oplossing.</p><div class="cards-row">${pd.cards.map(c => cardHTML(c)).join('')}</div><button class="btn primary" data-v="ok" autofocus>Verder</button>`);
     } else {
       const ref = g.players[pd.refuter];
-      let card;
-      if (ref.human) { card = await humanShow(pd.refuter, pd.by, pd.matches); await passTo(pd.by); }
-      else card = S.brains[pd.refuter].chooseShow(pd.matches, pd.by);
-      g.show(card); SND.reveal();
-      const line = ref.human ? '' : `<p class="quote">“${esc(S.brains[pd.refuter].line('show'))}”</p>`;
-      const passed = pd.passes.length ? `<p>${esc(pd.passes.map(name).join(', '))} ${pd.passes.length > 1 ? 'hadden' : 'had'} niets.</p>` : '';
-      await modal(`<h2>${esc(ref.name)} laat je een kaart zien</h2>${passed}${line}<div class="cards-row">${cardHTML(card, 'reveal')}</div><p class="hint">Je notitieboek is bijgewerkt.</p><button class="btn primary" data-v="ok" autofocus>Genoteerd</button>`);
+      const { card, say } = await resolveShow(pd, pd.by);
+      if (ref.human) await passTo(pd.by);
+      SND.reveal();
+      const passed = pd.passes.length ? `${esc(pd.passes.map(name).join(', '))} ${pd.passes.length > 1 ? 'hadden' : 'had'} niets.` : '';
+      await showReveal(ref, card, say, passed);
     }
     renderAll();
+  }
+  function showReveal(ref, card, say, passed) {
+    const line = say ? `<p class="quote">“${esc(say)}”</p>` : '';
+    return modal(`<h2>${esc(ref.name)} laat je een kaart zien</h2>${passed ? `<p>${passed}</p>` : ''}${line}<div class="cards-row">${cardHTML(card, 'reveal')}</div><p class="hint">Je notitieboek is bijgewerkt.</p><button class="btn primary" data-v="ok" autofocus>Genoteerd</button>`);
   }
 
   function animateSummoned(before) {
@@ -377,12 +504,12 @@
       if (sure !== 'yes') return;
     }
     const me = g.current;
-    const ok = g.accuse(res.s, res.w, res.r);
+    const ok = await run({ t: 'accuse', s: res.s, w: res.w, r: res.r, by: me.idx });
     if (ok) return gameOver();
     SND.fail(); FX.lightning();
     if (!g.over) {
       await modal(`<h2>Dat klopt niet</h2><p>De echte oplossing is anders. Je kunt niet meer winnen, maar je blijft kaarten laten zien aan de anderen.</p><button class="btn primary" data-v="ok" autofocus>Verder</button>`);
-      endTurn();
+      await endTurn();
     } else gameOver(me.idx);
   }
 
@@ -393,37 +520,37 @@
     S.busy = true; renderAll();
     const wait = async ms => { await sleep(ms / S.speed); if (S.mode !== 'classic' || S.game !== g) throw new Error('gestopt'); };
     const plan = b.planStart();
-    if (plan.type === 'accuse') { await wait(600); g.accuse(...plan.cards); S.busy = false; if (g.over) return gameOver(); SND.fail(); FX.lightning(); toast(`${p.name} beschuldigde verkeerd en is af`); await wait(900); return endTurn(); }
+    if (plan.type === 'accuse') { await wait(600); await run({ t: 'accuse', s: plan.cards[0], w: plan.cards[1], r: plan.cards[2], by: idx }); S.busy = false; if (g.over) return gameOver(); SND.fail(); FX.lightning(); toast(`${p.name} beschuldigde verkeerd en is af`); await wait(900); return endTurn(); }
     if (plan.type === 'passage' || plan.type === 'carriage') {
-      const from = g.posOf(p); plan.type === 'passage' ? g.usePassage() : g.useCarriage();
+      const from = g.posOf(p); await run({ t: plan.type, by: idx });
       await animate(p, from, plan.type);
     } else if (plan.type === 'roll') {
-      const r = g.roll(); SND.dice(); showDice(r); await wait(700);
+      const r = await run({ t: 'roll', by: idx }); SND.dice(); showDice(r); await wait(700);
       const dest = b.chooseMove(g.ts.reach, plan.target); const from = g.posOf(p);
-      g.moveTo(dest); await animate(p, from, 'walk');
+      await run({ t: 'move', to: dest, by: idx }); await animate(p, from, 'walk');
     }
     renderAll();
     if (g.canSuggest()) {
       await wait(400);
       const [s, w] = b.chooseSuggestion();
-      speak(p, b.line('suggest'));
+      const say = b.line('suggest'); speak(p, say);
       const before = { ...g.pos };
-      const pd = g.suggest(s, w);
+      const pd = await run({ t: 'suggest', s, w, by: idx, say });
       S.board.update(); animateSummoned(before); renderAll();
       stage(idx, pd.cards, pd);
       await wait(2200);
       if (pd.refuter != null) {
-        const ref = g.players[pd.refuter]; let card;
-        if (ref.human) card = await humanShow(pd.refuter, idx, pd.matches);
-        else { card = S.brains[pd.refuter].chooseShow(pd.matches, idx); speak(ref, S.brains[pd.refuter].line('show')); }
-        g.show(card);
+        const ref = g.players[pd.refuter];
+        const shown = await resolveShow(pd, idx);
+        if (S.game !== g) throw new Error('gestopt');
+        if (!ref.human) speak(ref, shown.say);
       }
       renderAll(); await wait(1100);
     }
     const sol = b.solved();
-    if (sol && !g.over) { await wait(500); g.accuse(...sol); if (g.over) { S.busy = false; return gameOver(); } }
+    if (sol && !g.over) { await wait(500); await run({ t: 'accuse', s: sol[0], w: sol[1], r: sol[2], by: idx }); if (g.over) { S.busy = false; return gameOver(); } }
     S.busy = false;
-    endTurn();
+    await endTurn();
   }
 
   // Het verhoortoneel boven de kaart: wie vermoedt wat, en wat er gebeurt
@@ -447,19 +574,22 @@
 
   // ---------- einde ----------
   async function gameOver(lostIdx) {
-    const g = S.game; S.board.update(); renderAll();
+    const g = S.game; if (S.endShown === g) return; S.endShown = g;
+    S.board.update(); renderAll();
     const sol = g.solution; let title, text;
     const sName = suspectOf(cardKey(sol.s)).name;
-    recordGame(g.endReason === 'solved' && (g.winner === 'team' || g.players[g.winner].human), cardKey(sol.s));
+    const wonHere = g.endReason === 'solved' && (g.winner === 'team' || (online() ? g.winner === S.net.me : g.players[g.winner].human));
+    recordGame(wonHere, cardKey(sol.s));
     if (g.endReason === 'solved') {
-      const winnerTxt = g.winner === 'team' ? 'Jullie hebben' : (g.players[g.winner].human ? (humans().length > 1 ? g.players[g.winner].name + ' heeft' : 'Je hebt') : g.players[g.winner].name + ' heeft');
-      const humanWon = g.winner === 'team' || g.players[g.winner].human;
+      const winnerTxt = g.winner === 'team' ? 'Jullie hebben' : (online() && g.winner === S.net.me ? 'Je hebt' : (g.players[g.winner].human ? (humans().length > 1 ? g.players[g.winner].name + ' heeft' : 'Je hebt') : g.players[g.winner].name + ' heeft'));
+      const humanWon = online() ? wonHere : (g.winner === 'team' || g.players[g.winner].human);
       title = humanWon ? 'Zaak opgelost!' : 'Te laat…';
       text = `${winnerTxt} de zaak opgelost voor de zon opkwam.`;
       if (humanWon) { SND.win(); await FX.fireworks(5); } else SND.fail();
     } else if (g.endReason === 'dawn') { title = 'De zon komt op'; text = 'De sneeuw smelt van de weg, en de dader verdwijnt in de ochtendmist.'; SND.fail(); }
     else { title = 'De zaak blijft open'; text = g.endReason === 'humansOut' ? 'Elke beschuldiging was mis. Niemand aan tafel kan de zaak nu nog oplossen.' : 'Er is niemand meer over die de zaak kan oplossen.'; }
     const endImg = window.CD_SCENES ? window.CD_SCENES.ending(cardKey(sol.s), cardKey(sol.w)) : '';
+    if (online()) return netGameOver(g, endImg, title, text, sName, sol);
     const res = await modal(`<div class="ending">${endImg}<h2>${esc(title)}</h2><p>${esc(text)}</p>
       <p class="solution-line">${esc(sName)} deed het, met ${esc(withW(sol.w))}, in ${esc(inR(sol.r))}.</p>
       <div class="cards-row">${[sol.s, sol.w, sol.r].map(c => cardHTML(c, 'reveal')).join('')}</div>
@@ -471,6 +601,25 @@
       S.lastSetup = { options: setup.options, players: [...humansP, ...ai.map((a, i) => ({ suspect: rest[i], human: false, level: a.level }))] };
       newGame(S.lastSetup);
     } else { $('#game').hidden = true; $('#setup').hidden = false; S.boardSnow && S.boardSnow.stop(); S.heroSnow.resize(); S.heroSnow.start(); }
+  }
+
+  // online: alleen de host kan een nieuwe nacht beginnen; iedereen kan stoppen
+  async function netGameOver(g, endImg, title, text, sName, sol) {
+    const host = S.net.role === 'host';
+    const res = await modal(`<div class="ending">${endImg}<h2>${esc(title)}</h2><p>${esc(text)}</p>
+      <p class="solution-line">${esc(sName)} deed het, met ${esc(withW(sol.w))}, in ${esc(inR(sol.r))}.</p>
+      <div class="cards-row">${[sol.s, sol.w, sol.r].map(c => cardHTML(c, 'reveal')).join('')}</div>
+      ${host ? '' : '<p class="hint net-wait">Wil je nog een nacht? Dan begint de speler die het spel maakte een nieuwe.</p>'}
+      <div class="modal-actions"><button class="btn" data-v="menu">Stoppen</button>${host ? '<button class="btn primary" data-v="again" autofocus>Nog een nacht samen</button>' : ''}</div></div>`, { cls: 'ending-dlg' });
+    if (S.game !== g) return; // de host begon al een nieuwe nacht
+    if (res === 'again' && host) window.CD_NET.again();
+    else leaveToMenu();
+  }
+  function leaveToMenu() {
+    if (window.CD_NET) window.CD_NET.leave();
+    S.net = null; S.mode = null; S.busy = false; document.body.classList.remove('story-mode', 'net-game');
+    const dlg = $('#modal'); if (dlg.open) dlg.close();
+    $('#game').hidden = true; $('#setup').hidden = false; S.boardSnow && S.boardSnow.stop(); S.heroSnow.resize(); S.heroSnow.start();
   }
 
   // ---------- notitieboek ----------
@@ -529,7 +678,8 @@
     const g = S.game; const box = $('#playersStrip'); if (!box) return;
     box.innerHTML = g.players.map(p => {
       const s = suspectOf(p.suspect); const now = p.idx === g.current.idx;
-      const tag = p.out ? 'uit' : (p.human ? (humans().length > 1 ? 'mens' : 'jij') : '');
+      const off = online() && S.net.offline && S.net.offline(p.idx);
+      const tag = p.out ? 'uit' : (online() && p.idx === S.net.me ? 'jij' : off ? 'weg' : (p.human ? (humans().length > 1 ? 'mens' : 'jij') : ''));
       const state = now ? 'is aan de beurt' : (p.out ? 'speelt niet meer mee' : 'wacht');
       return `<li data-idx="${p.idx}" class="ps ${now ? 'now' : ''} ${p.out ? 'out' : ''} ${p.human ? 'human' : ''}" style="--pc:${s.color}" aria-label="${esc(s.name)}, ${p.human ? 'mens' : 'computer'}, ${state}${now ? '' : ''}" ${now ? 'aria-current="true"' : ''}>
         <span class="ps-face">${ART.portrait(s.id, s.color)}</span>
@@ -559,7 +709,7 @@
 
   function renderTurn() {
     const g = S.game; const p = g.current; const s = suspectOf(p.suspect);
-    const who = p.human ? (humans().length > 1 ? 'is aan de beurt' : 'Jij bent aan de beurt') : `computer, ${p.level}`;
+    const who = p.human ? (online() ? (isMe(p.idx) ? 'Jij bent aan de beurt' : 'speelt op een ander apparaat') : humans().length > 1 ? 'is aan de beurt' : 'Jij bent aan de beurt') : `computer, ${p.level}`;
     const keep = $('#turnCard').querySelector('.speech');
     $('#turnCard').innerHTML = `<div class="turn-portrait">${ART.portrait(s.id, s.color)}</div><div><h2 class="turn-name">${esc(s.name)}</h2><p class="turn-sub">${esc(who)}, ${esc(roomOrPath(g.posOf(p)).toLowerCase() === 'onderweg' ? 'onderweg' : 'in ' + roomOrPath(g.posOf(p)))}</p></div>`;
     if (keep && !p.human) $('#turnCard').appendChild(keep);
@@ -578,6 +728,7 @@
   function renderActions() {
     const g = S.game; const box = $('#actions'); const qm = $('#quickMoves'); qm.innerHTML = '';
     const p = g.current;
+    if (online() && p.human && !isMe(p.idx) && !g.over) { box.innerHTML = `<p class="waiting">${esc(p.name)} is aan de beurt op een ander apparaat…</p>`; return; }
     if (!p.human || g.over || S.viewer !== p.idx && !isCoop()) { box.innerHTML = p.human ? '' : `<p class="waiting">${esc(p.name)} denkt na…</p>`; return; }
     if (S.busy) { box.innerHTML = ''; return; }
     const btn = (k, label, cls) => `<button class="btn ${cls || ''}" data-act="${k}">${label}</button>`;
@@ -616,7 +767,7 @@
     let cards = [];
     if (isCoop()) humans().forEach(p => cards.push(...p.hand));
     else if (S.viewer != null) cards = g.players[S.viewer].hand;
-    $('#handLabel').textContent = isCoop() ? 'Jullie kaarten' : (humans().length > 1 && S.viewer != null ? `Kaarten van ${name(S.viewer)}` : 'Jouw kaarten');
+    $('#handLabel').textContent = isCoop() ? 'Jullie kaarten' : (humans().length > 1 && S.viewer != null && !online() ? `Kaarten van ${name(S.viewer)}` : 'Jouw kaarten');
     box.innerHTML = cards.length ? cards.map(c => cardHTML(c)).join('') : '<p class="hint">Verborgen</p>';
   }
 
@@ -625,8 +776,9 @@
     const tabs = [['#tabNotes', '#notes'], ['#tabLog', '#log']];
     tabs.forEach(([t, panel]) => $(t).addEventListener('click', () => tabs.forEach(([t2, p2]) => { const on = t2 === t; $(t2).setAttribute('aria-selected', on); $(p2).hidden = !on; })));
     $('#menuBtn').addEventListener('click', async () => {
-      const v = await modal(`<h2>Terug naar het menu?</h2><p>Het huidige spel stopt dan.</p><div class="modal-actions"><button class="btn" data-v="no">Verder spelen</button><button class="btn primary" data-v="yes" autofocus>Naar het menu</button></div>`, { cancel: 'no' });
+      const v = await modal(`<h2>Terug naar het menu?</h2><p>${online() ? 'Je stopt dan met het online spel. Is jij de host, dan stopt het voor iedereen.' : 'Het huidige spel stopt dan.'}</p><div class="modal-actions"><button class="btn" data-v="no">Verder spelen</button><button class="btn primary" data-v="yes" autofocus>Naar het menu</button></div>`, { cancel: 'no' });
       if (v !== 'yes') return;
+      if (window.CD_NET && S.net) window.CD_NET.leave(); S.net = null; document.body.classList.remove('net-game');
       S.mode = null; S.busy = false; document.body.classList.remove('story-mode'); $('#tabNotes').textContent = 'Notitieboek';
       $('#game').hidden = true; $('#setup').hidden = false; S.boardSnow && S.boardSnow.stop(); S.heroSnow.resize(); S.heroSnow.start();
       if (window.CD_STORY) window.CD_STORY.renderCaseList();
@@ -768,7 +920,7 @@
   const kickMusic = () => { if (SND.startMusic) SND.startMusic(); removeEventListener('pointerdown', kickMusic, true); removeEventListener('keydown', kickMusic, true); };
   addEventListener('pointerdown', kickMusic, true); addEventListener('keydown', kickMusic, true);
 
-  window.CD_UIX = { cardHTML, modal, toast, esc, sleep, S, newGame };
+  window.CD_UIX = { cardHTML, modal, toast, esc, sleep, S, newGame, exec, spectate, netCtx, applySync, leaveToMenu, renderAll: () => renderAll(), refreshSetup: () => refreshSetup() };
   function initModes() {
     const sync = () => {
       const story = document.querySelector('input[name=mode]:checked').value === 'story';

@@ -97,20 +97,22 @@
         <div class="seg" role="radiogroup">
           <label><input type="radio" name="humans" value="1" checked><span>Alleen</span></label>
           <label><input type="radio" name="humans" value="2"><span>Met z'n tweeën</span></label>
+          <label><input type="radio" name="humans" value="net"><span>Online, ieder op een eigen apparaat</span></label>
         </div>
         <div class="seg coop-row" role="radiogroup" hidden>
           <label><input type="radio" name="coop" value="0" checked><span>Tegen elkaar</span></label>
           <label><input type="radio" name="coop" value="1"><span>Samen als team</span></label>
         </div>
+        <div id="netBox" class="net-box" hidden></div>
       </fieldset>
 
-      <fieldset class="classic-only">
+      <fieldset class="classic-only pick-fs">
         <legend id="pickLegend">Kies je verdachte</legend>
         <p class="hint" id="pickHint">Speler 1 kiest eerst.</p>
         <div id="suspectPicker" class="suspect-picker"></div>
       </fieldset>
 
-      <fieldset class="classic-only">
+      <fieldset class="classic-only ai-fs">
         <legend>Computerspelers</legend>
         <div class="row">
           <label for="aiCount">Aantal</label>
@@ -197,6 +199,7 @@
 <script src="js/howto.js"></script>
 <script src="js/tutorial.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/net.js"></script>
 <script src="js/story.js"></script>
 <script src="js/tv.js"></script>
 <script>

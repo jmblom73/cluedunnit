@@ -71,7 +71,7 @@
     },
     {
       title: 'Handig om te weten',
-      text: 'Bij Instellingen (het tandwiel) kies je de lettergrootte, Nacht of Daglicht, Minder beweging, de snelheid van de computer en het geluid. Daar zie je ook je statistieken. Op een telefoon zoom je in met + en −. Op een tv speel je met de pijltjes en OK. Wil je het een keer samen met mij proberen? Kies Oefenpotje met uitleg.',
+      text: 'Bij Instellingen (het tandwiel) kies je de lettergrootte, Nacht of Daglicht, Minder beweging, de snelheid van de computer en het geluid. Daar zie je ook je statistieken. Op een telefoon zoom je in met + en −. Op een tv speel je met de pijltjes en OK. Wil je online spelen, ieder op een eigen telefoon? Kies bij Hoeveel mensen spelen er? de knop Online: één persoon maakt een spel en deelt de code van vier tekens. Wil je het een keer samen met mij proberen? Kies Oefenpotje met uitleg.',
       scene: () => `<div class="ht-tips"><span class="ht-gear">⚙</span><span class="ht-tipchip">Aa</span><span class="ht-tipchip">☾ ☀</span><span class="ht-tipchip">＋ −</span></div>`
     }
   ];
