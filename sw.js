@@ -1,13 +1,13 @@
 // ClueDunnit offline: bewaart alle spelbestanden in de browser.
 // Verhoog VERSIE na elke wijziging, dan haalt de app de nieuwe bestanden op.
-const VERSIE = 'cluedunnit-v23';
+const VERSIE = 'cluedunnit-v24';
 const BESTANDEN = [
   './', './index.html', './manifest.webmanifest', './css/style.css', './fonts/fonts.css',
   './fonts/AlegreyaSans-400.woff2', './fonts/AlegreyaSans-500.woff2', './fonts/AlegreyaSans-700.woff2',
   './fonts/IMFellEnglish-400.woff2', './fonts/IMFellEnglish-400i.woff2',
   './js/data.js', './js/engine.js', './js/ai.js', './js/art.js', './js/sound.js', './js/fx.js',
   './js/mapart.js', './js/board.js', './js/cases.js', './js/cases-extra.js', './js/scenes.js', './js/howto.js', './js/tutorial.js', './js/ui.js', './js/story.js', './js/tv.js',
-  './media/icon.svg', './media/hero.webp', './media/achtergrond-nacht.webp', './media/achtergrond-dag.webp', './media/kaartrug.webp', './media/envelop.webp', './media/wapenschild.webp', './media/icon-192.png', './media/icon-512.png', './media/icon-180.png',
+  './media/icon.svg', './media/hero.webp', './media/achtergrond-nacht.webp', './media/achtergrond-dag.webp', './media/kaartrug.webp', './media/envelop.webp', './media/wapenschild.webp', './media/icon-192.png', './media/icon-512.png', './media/icon-180.png', './media/muziek.mp3',
   ...['euphemia', 'rory', 'ebenezer', 'agnes', 'callum', 'isla', 'grant'].map(n => './media/portret-' + n + '.webp'),
   ...['hogmanay', 'loch', 'doedelzak', 'haggis', 'spook', 'toast', 'dertien', 'inkt', 'smid', 'burns', 'blaffen', 'schaduw1', 'schaduw2', 'schaduw3'].map(n => './media/zaak-' + n + '.webp'),
   ...['klokkentoren', 'bibliotheek', 'hal', 'wapenkamer', 'wijnkelder', 'kapel', 'tuin', 'kennels', 'botenhuis', 'smidse', 'herberg', 'pastorie'].map(n => './media/kamer-' + n + '.webp'),
@@ -25,7 +25,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(fetch(e.request).then(res => {
-    if (res.ok) { const kopie = res.clone(); caches.open(VERSIE).then(c => c.put(e.request, kopie)); }
+    if (res.status === 200 && !e.request.headers.has('range')) { const kopie = res.clone(); caches.open(VERSIE).then(c => c.put(e.request, kopie)); }
     return res;
   }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(hit => hit || caches.match('./index.html'))));
 });

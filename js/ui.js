@@ -641,13 +641,14 @@
 
   // ---------- instellingen: snelheid en geluid (onthouden in deze browser) ----------
   const SPEEDS = [['0.6', 'Rustig'], ['1', 'Normaal'], ['2', 'Snel'], ['4', 'Heel snel']];
-  function saveSettings() { try { localStorage.setItem('cd-settings', JSON.stringify({ speed: S.speed, on: SND.on, volume: SND.volume, wind: SND.wind, prefs: S.prefs })); } catch (e) {} applyPrefs(); }
+  function saveSettings() { try { localStorage.setItem('cd-settings', JSON.stringify({ speed: S.speed, on: SND.on, volume: SND.volume, wind: SND.wind, music: SND.music, prefs: S.prefs })); } catch (e) {} applyPrefs(); }
   function loadSettings() {
     let v = null; try { v = JSON.parse(localStorage.getItem('cd-settings') || 'null'); } catch (e) {}
     if (!v) return;
     if (SPEEDS.some(([k]) => +k === v.speed)) S.speed = v.speed;
     if (typeof v.volume === 'number') SND.volume = v.volume;
     if (typeof v.wind === 'boolean') SND.wind = v.wind;
+    if (typeof v.music === 'boolean') SND.music = v.music;
     if (typeof v.on === 'boolean') SND.on = v.on;
     if (v.prefs && typeof v.prefs === 'object') Object.assign(S.prefs, v.prefs);
     applyPrefs();
@@ -708,6 +709,7 @@
       <fieldset class="set-group"><legend>Geluid</legend>
         <label class="check"><input type="checkbox" id="setOn" ${SND.on ? 'checked' : ''}> Geluid aan</label>
         <label class="vol">Volume <input type="range" id="setVol" min="0" max="100" step="5" value="${Math.round(SND.volume * 100)}"><output id="setVolOut">${Math.round(SND.volume * 100)}%</output></label>
+        <label class="check"><input type="checkbox" id="setMusic" ${SND.music ? 'checked' : ''}> Muziek: <i>The Stone Hall at Dusk</i></label>
         <label class="check"><input type="checkbox" id="setWind" ${SND.wind ? 'checked' : ''}> Wind op de achtergrond</label>
       </fieldset>
       <fieldset class="set-group"><legend>Weergave</legend>
@@ -729,12 +731,13 @@
       <div class="modal-actions"><button class="btn" data-v="howto">Zo speel je</button><button class="btn primary" data-v="ok" autofocus>Klaar</button></div>`;
     modal(html, { cancel: 'ok', cls: 'paper-dlg', wire: body => {
       body.querySelectorAll('input[name=spd]').forEach(r => r.addEventListener('change', () => { S.speed = +r.value; saveSettings(); }));
-      const on = body.querySelector('#setOn'), vol = body.querySelector('#setVol'), wind = body.querySelector('#setWind');
-      const sync = () => { vol.disabled = wind.disabled = !on.checked; };
+      const on = body.querySelector('#setOn'), vol = body.querySelector('#setVol'), wind = body.querySelector('#setWind'), mus = body.querySelector('#setMusic');
+      const sync = () => { vol.disabled = wind.disabled = mus.disabled = !on.checked; };
       on.addEventListener('change', () => { SND.on = on.checked; sync(); if (on.checked) SND.test(); saveSettings(); });
       vol.addEventListener('input', () => { SND.volume = vol.value / 100; body.querySelector('#setVolOut').textContent = vol.value + '%'; saveSettings(); });
       vol.addEventListener('change', () => SND.test());
       wind.addEventListener('change', () => { SND.wind = wind.checked; saveSettings(); });
+      mus.addEventListener('change', () => { SND.music = mus.checked; if (mus.checked) SND.startMusic(); saveSettings(); });
       const tv = body.querySelector('#setTv'); if (tv) tv.addEventListener('change', () => window.CD_TV && window.CD_TV.set(tv.checked));
       body.querySelectorAll('input[name=font]').forEach(r => r.addEventListener('change', () => { S.prefs.font = r.value; saveSettings(); }));
       body.querySelectorAll('input[name=theme]').forEach(r => r.addEventListener('change', () => { S.prefs.theme = r.value; saveSettings(); }));
@@ -747,6 +750,10 @@
   }
 
   // gedeelde hulpmiddelen voor de verhaalmodus
+  // muziek mag pas na een eerste klik of toets beginnen (regel van de browser)
+  const kickMusic = () => { if (SND.startMusic) SND.startMusic(); removeEventListener('pointerdown', kickMusic, true); removeEventListener('keydown', kickMusic, true); };
+  addEventListener('pointerdown', kickMusic, true); addEventListener('keydown', kickMusic, true);
+
   window.CD_UIX = { cardHTML, modal, toast, esc, sleep, S, newGame };
   function initModes() {
     const sync = () => {

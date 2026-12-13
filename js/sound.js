@@ -1,10 +1,22 @@
-// ClueDunnit – geluid, helemaal opgewekt in de browser (geen bestanden nodig).
+// ClueDunnit – geluid: effecten opgewekt in de browser, plus achtergrondmuziek (media/muziek.mp3).
 (function (root) {
   'use strict';
   let ctx = null, on = true, wind = null, master = null, volume = 0.8, windOn = true;
+  // achtergrondmuziek: "The Stone Hall at Dusk", herhaalt steeds
+  let musicOn = true, music = null, wantMusic = false;
+  function musicEl() {
+    if (!music && typeof Audio !== 'undefined') { music = new Audio('media/muziek.mp3'); music.loop = true; music.preload = 'none'; }
+    return music;
+  }
+  function musicVol() { if (music) music.volume = Math.max(0, Math.min(1, volume * 0.55)); }
+  function startMusic() {
+    wantMusic = true; if (!on || !musicOn) return; const m = musicEl(); if (!m) return;
+    musicVol(); if (m.paused) { const p = m.play(); if (p && p.catch) p.catch(() => {}); }
+  }
+  function stopMusic() { if (music && !music.paused) music.pause(); }
   function ac() { if (!ctx) { const C = root.AudioContext || root.webkitAudioContext; if (!C) return null; ctx = new C(); } if (ctx.state === 'suspended') ctx.resume(); return ctx; }
   // alle geluid loopt via één volumeknop
-  function out(c) { if (!master) { master = c.createGain(); master.gain.value = volume; master.connect(out(c)); } return master; }
+  function out(c) { if (!master) { master = c.createGain(); master.gain.value = volume; master.connect(c.destination); } return master; }
 
   function noiseBuffer(c, secs) {
     const b = c.createBuffer(1, c.sampleRate * secs, c.sampleRate); const d = b.getChannelData(0);
@@ -64,11 +76,15 @@
     fail() { chord([220, 207, 196], 1.2, 'sawtooth'); },
     win() { chord([392, 494, 587, 784], 1.6); },
     get on() { return on; },
-    set on(v) { on = v; if (!v) stopWind(); else startWind(); },
+    set on(v) { on = v; if (!v) { stopWind(); stopMusic(); } else { startWind(); if (wantMusic) startMusic(); } },
     get volume() { return volume; },
-    set volume(v) { volume = Math.max(0, Math.min(1, v)); if (master) master.gain.value = volume; },
+    set volume(v) { volume = Math.max(0, Math.min(1, v)); if (master) master.gain.value = volume; musicVol(); },
     get wind() { return windOn; },
     set wind(v) { windOn = v; if (!v) stopWind(); else startWind(); },
+    startMusic, stopMusic,
+    get music() { return musicOn; },
+    set music(v) { musicOn = v; if (!v) stopMusic(); else if (wantMusic) startMusic(); },
+    get musicPlaying() { return !!(music && !music.paused); },
     test() { chord([392, 494, 587], 0.6); }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
