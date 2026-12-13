@@ -231,4 +231,4 @@ Tip: maak eerst Nacht. Upload die bij Daglicht en schrijf erbij: *"Same pattern 
 - [x] 12 kamers op de kaart (media/kamer-<id>.webp)
 - [x] 3 tegels (media/tegel-<gebied>.webp)
 - [x] 6 wapens (media/wapen-<id>.webp)
-- [ ] 2 achtergronden (media/achtergrond-nacht.webp, achtergrond-dag.webp)
+- [x] 2 achtergronden (media/achtergrond-nacht.webp, achtergrond-dag.webp)

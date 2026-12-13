@@ -933,5 +933,5 @@ html.light .howto-btn { color: #7A5A12; border-color: #B08A2E; background: trans
 #board .tile.painted:not(.reachable) { fill: transparent; }
 
 /* geschilderde achtergrond (Gemini), als die er is: naadloze tegel */
-html.bg-paint body { background: var(--loch) url(media/achtergrond-nacht.webp) repeat; background-size: 640px; background-attachment: fixed; }
-html.bg-paint.light body { background: #F2EADB url(media/achtergrond-dag.webp) repeat; background-size: 640px; background-attachment: fixed; }
+html.bg-paint body { background: var(--loch) url(../media/achtergrond-nacht.webp) repeat; background-size: 640px; background-attachment: fixed; }
+html.bg-paint.light body { background: #F2EADB url(../media/achtergrond-dag.webp) repeat; background-size: 640px; background-attachment: fixed; }
