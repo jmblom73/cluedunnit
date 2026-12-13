@@ -1,4 +1,4 @@
-// ClueDunnit – "Zo speel je": de regels in vijf korte, bewegende stappen.
+// ClueDunnit – "Zo speel je": de regels in korte, bewegende stappen.
 (function (root) {
   'use strict';
   const ART = root.CD_ART, D = root.CD_DATA;
@@ -18,8 +18,16 @@
         <div class="ht-deal">${['euphemia', 'rory', 'isla'].map((id, i) => `<span class="ht-hand" style="--d:${1.4 + i * .25}s">${face(id)}<span class="ht-mini"></span><span class="ht-mini"></span><span class="ht-mini"></span></span>`).join('')}</div>`
     },
     {
+      title: 'Rondlopen',
+      text: 'Gooi de twee dobbelstenen en tik op een plek die oplicht: een steen op het pad of een kamer. Een kamer mag je ook in met minder ogen. Twee geheime gangen (Bibliotheek en Klokkentoren, Wijnkelder en Kapelruïne) en het rijtuig (Kennels en Smidse) brengen je in één keer naar de overkant.',
+      scene: () => `<div class="ht-walk">
+          <span class="die" aria-label="4"><i></i><i></i><i></i><i></i></span><span class="die" aria-label="3"><i></i><i></i><i></i></span>
+          <span class="ht-path"><i></i><i></i><i></i><i></i><i></i><b>${ART.roomIcon('bibliotheek', 'ht-icon')}</b></span>
+        </div>`
+    },
+    {
       title: 'Een vermoeden',
-      text: 'Gooi de dobbelstenen en loop naar een kamer. Noem dan wie het deed en waarmee. De kamer is de kamer waar je staat. Je mag ook je eigen kaarten noemen, om de anderen op een dwaalspoor te zetten.',
+      text: 'Sta je in een kamer, noem dan wie het deed en waarmee. De kamer is de kamer waar je staat. Wie je noemt, wordt naar die kamer gehaald, en mag daar de volgende beurt meteen zelf een vermoeden doen. Je mag ook je eigen kaarten noemen, om de anderen op een dwaalspoor te zetten.',
       scene: () => `<div class="ht-slots">
           <span class="ht-slot s1"><b>Wie?</b>${card('front', face('rory'), 'Kapitein Kinloch')}</span>
           <span class="ht-slot s2"><b>Waarmee?</b>${card('front', ART.weaponIcon('claymore', 'ht-icon'), 'Claymore')}</span>
@@ -38,7 +46,7 @@
     },
     {
       title: 'Wegstrepen',
-      text: 'Je notitieboek streept vanzelf door wat je te weten komt. Blijft er in een rij één kaart over, dan wordt die goud: die zit in de envelop.',
+      text: 'Je notitieboek streept vanzelf door wat je te weten komt. Blijft er in een rij één kaart over, dan wordt die goud: die zit in de envelop. Tik op een vakje voor je eigen tekentjes. Wil je zelf puzzelen? Zet de hulp uit bij Instellingen.',
       scene: () => `<div class="ht-notes"><b>Waarmee?</b>
           ${['Claymore', 'Vergiftigde haggis', 'Valse deerhound', 'Sgian-dubh', 'Curlingsteen', 'Whiskykaraf'].map((w, i) => `<span class="ht-row ${i === 2 ? 'gold' : 'strike'}" style="--d:${.4 + (i > 2 ? i - 1 : i) * .45}s">${w}</span>`).join('')}
         </div>`
@@ -50,6 +58,21 @@
           ${card('front', face('isla'), 'Miss Baird', 'a1')}${card('front', ART.weaponIcon('deerhound', 'ht-icon'), 'Valse deerhound', 'a2')}${card('front', ART.roomIcon('tuin', 'ht-icon'), 'Ommuurde tuin', 'a3')}
           <span class="ht-stamp">Opgelost</span>
         </div>`
+    },
+    {
+      title: 'De nacht',
+      text: 'Het spel begint om 20:00. Elke ronde duurt een half uur. Elk uur slaat de klokkentoren, en wie het minst weet, krijgt een gerucht: een kaart die niet in de envelop zit. Soms trekt er mist over het landgoed, en dan loop je daar 2 stappen minder. Om 06:00 ontsnapt de dader. Bij het begin kun je elke extra regel aan- of uitzetten.',
+      scene: () => `<div class="ht-night"><span class="ht-clock"><i class="h"></i><i class="m"></i></span><span class="ht-times"><b>20:00</b><span>→</span><b>06:00</b></span><span class="ht-sun"></span></div>`
+    },
+    {
+      title: 'De verhaalmodus',
+      text: 'Kies bovenaan Verhaalmodus en speel als inspecteur Elspeth Grant. Er zijn 14 zaken, van makkelijk tot moeilijk, en een lange zaak in drie hoofdstukken. Zoek aanwijzingen, verhoor verdachten en open afgesloten plekken. Hoe sneller je het oplost, hoe meer sterren je krijgt.',
+      scene: () => `<div class="ht-story">${face('isla')}${face('rory')}<span class="ht-stars">★★★</span></div>`
+    },
+    {
+      title: 'Handig om te weten',
+      text: 'Bij Instellingen (het tandwiel) kies je de lettergrootte, Nacht of Daglicht, Minder beweging, de snelheid van de computer en het geluid. Daar zie je ook je statistieken. Op een telefoon zoom je in met + en −. Op een tv speel je met de pijltjes en OK. Wil je het een keer samen met mij proberen? Kies Oefenpotje met uitleg.',
+      scene: () => `<div class="ht-tips"><span class="ht-gear">⚙</span><span class="ht-tipchip">Aa</span><span class="ht-tipchip">☾ ☀</span><span class="ht-tipchip">＋ −</span></div>`
     }
   ];
 
@@ -66,13 +89,14 @@
         <p class="ht-text">${s.text}</p>
         <div class="modal-actions ht-nav">
           <button type="button" class="btn" id="htBack" ${i === 0 ? 'disabled' : ''}>Terug</button>
-          <button type="button" class="btn primary" id="htNext" autofocus>${last ? 'Helder, spelen maar' : 'Verder'}</button>
+          ${last && root.CD_TUTORIAL ? '<button type="button" class="btn" id="htTut">Oefenpotje met uitleg</button>' : ''}<button type="button" class="btn primary" id="htNext" autofocus>${last ? 'Helder, spelen maar' : 'Verder'}</button>
         </div>
         <button type="button" class="ht-close" id="htClose" aria-label="Uitleg sluiten">×</button>
       </div>`;
       body.querySelector('#htBack').onclick = () => { if (i > 0) { i--; draw(); } };
       body.querySelector('#htNext').onclick = () => { if (last) close(); else { i++; draw(); } };
       body.querySelector('#htClose').onclick = close;
+      const tut = body.querySelector('#htTut'); if (tut) tut.onclick = () => { close(); root.CD_TUTORIAL.start(); };
       body.querySelector('#htNext').focus();
     };
     const keys = e => { if (e.key === 'ArrowRight') body.querySelector('#htNext').click(); if (e.key === 'ArrowLeft') body.querySelector('#htBack').click(); };

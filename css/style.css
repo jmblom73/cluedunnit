@@ -986,3 +986,48 @@ html.has-envelope .ht-envelope::before, html.has-envelope .ht-envelope::after, h
 @keyframes evidenceIn { from { opacity: 0; transform: rotate(14deg) scale(1.4); } to { opacity: 1; transform: rotate(4deg) scale(1); } }
 @media (prefers-reduced-motion: reduce) { .evidence { animation: none; } }
 html.calm .evidence { animation: none; }
+
+/* "Zo speel je": nieuwe stappen */
+.ht-walk { display: flex; align-items: center; gap: 14px; }
+.ht-walk .die { width: 46px; height: 46px; animation: htdrop .5s cubic-bezier(.3,1.5,.5,1) both; }
+.ht-walk .die + .die { animation-delay: .2s; }
+.ht-path { display: flex; align-items: center; gap: 10px; margin-left: 10px; }
+.ht-path i { width: 16px; height: 16px; border-radius: 50%; background: #F4EAD2; border: 2px solid #3B2A1E; animation: htstep .4s both; }
+.ht-path i:nth-child(1) { animation-delay: .8s; } .ht-path i:nth-child(2) { animation-delay: 1.05s; } .ht-path i:nth-child(3) { animation-delay: 1.3s; } .ht-path i:nth-child(4) { animation-delay: 1.55s; } .ht-path i:nth-child(5) { animation-delay: 1.8s; }
+.ht-path b { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 10px; background: #EEF1F2; color: var(--loch); box-shadow: 0 0 0 3px var(--gold); animation: htdrop .5s 2.1s both; }
+@keyframes htstep { from { background: #F4EAD2; } 60% { background: var(--gold); transform: scale(1.3); } to { background: var(--gold); transform: scale(1); } }
+.ht-night { display: flex; align-items: center; gap: 22px; }
+.ht-clock { position: relative; width: 92px; height: 92px; border-radius: 50%; background: #EFE3C8; border: 4px solid #3B2A1E; box-shadow: 0 8px 18px rgba(0,0,0,.45); }
+.ht-clock i { position: absolute; left: 50%; bottom: 50%; width: 4px; margin-left: -2px; background: #3B2A1E; border-radius: 2px; transform-origin: 50% 100%; }
+.ht-clock .h { height: 24px; animation: htspin 6s linear infinite; } .ht-clock .m { height: 36px; animation: htspin .5s linear infinite; }
+@keyframes htspin { to { transform: rotate(360deg); } }
+.ht-times { display: flex; align-items: center; gap: 10px; font: 1.6rem var(--display); color: var(--snow); }
+.ht-sun { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle, #FFE3A1, #F1A94E); box-shadow: 0 0 24px #F1C26A; animation: htrise 3s ease-out infinite alternate; }
+@keyframes htrise { from { transform: translateY(18px); opacity: .3; } to { transform: none; opacity: 1; } }
+.ht-story { display: flex; align-items: center; gap: 14px; }
+.ht-story .ht-face { width: 64px; height: 64px; }
+.ht-stars { font-size: 2.2rem; color: var(--gold); letter-spacing: 4px; animation: htdrop .6s .5s both; }
+.ht-tips { display: flex; align-items: center; gap: 12px; }
+.ht-gear { font-size: 3rem; color: var(--gold); animation: htspin 6s linear infinite; }
+.ht-tipchip { padding: 8px 14px; border-radius: 999px; border: 2px solid var(--gold); color: var(--snow); font: 1.2rem var(--display); }
+@media (prefers-reduced-motion: reduce) { .ht-clock i, .ht-gear, .ht-sun { animation: none; } }
+html.calm :is(.ht-clock i, .ht-gear, .ht-sun) { animation: none; }
+
+/* oefenpotje met uitleg: inspecteur Grant */
+.coach { position: fixed; left: 18px; bottom: 112px; z-index: 60; display: flex; gap: 12px; align-items: flex-start; max-width: min(420px, calc(100vw - 36px)); padding: 14px 16px; border-radius: 14px;
+  background: radial-gradient(ellipse at 30% 10%, #FBF4E2, #EFE2C3); color: #2B221B; box-shadow: 0 0 0 2px #B08A2E, 0 16px 36px rgba(0,0,0,.55); animation: htdrop .45s cubic-bezier(.3,1.5,.5,1) both; }
+.coach[hidden] { display: none; }
+.coach-face { flex: none; width: 58px; height: 58px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 3px #1E2A33; background: #1E2A33; }
+.coach-face .portrait, .coach-face svg { width: 100%; height: 100%; display: block; }
+.coach-body p { margin: 0 0 10px; font-size: 1rem; line-height: 1.45; }
+.coach-btns { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.coach .btn.small { padding: 6px 14px; font-size: .9rem; }
+.coach .btn.ghost { color: #6A5644; border-color: #C8B38C; background: transparent; }
+.tut-focus { outline: 3px solid var(--gold) !important; outline-offset: 4px; border-radius: 10px; animation: tutpulse 1.4s ease-in-out infinite; position: relative; z-index: 5; }
+#board.tut-focus { border-radius: 4px; }
+@keyframes tutpulse { 50% { outline-color: rgba(217,164,65,.25); } }
+@media (prefers-reduced-motion: reduce) { .tut-focus { animation: none; } }
+html.calm .tut-focus { animation: none; }
+@media (max-width: 760px) { .coach { left: 10px; right: 10px; bottom: 96px; max-width: none; } }
+
+.coach-inline { margin: 4px 0 12px; padding: 10px 12px; border-radius: 10px; background: #F3E9D2; color: #2B221B; font-size: .95rem; border-left: 4px solid var(--gold); }

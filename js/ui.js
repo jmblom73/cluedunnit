@@ -635,6 +635,7 @@
     $('#gearBtn').addEventListener('click', openSettings);
     $('#howtoBtn').addEventListener('click', () => window.CD_HOWTO.open());
     const hs = $('#homeSettingsBtn'); if (hs) hs.addEventListener('click', openSettings);
+    const tb = $('#tutBtn'); if (tb) tb.addEventListener('click', () => { if (window.CD_SOUND && window.CD_SOUND.startWind) window.CD_SOUND.startWind(); window.CD_TUTORIAL.start(); });
     loadSettings();
   }
 
@@ -746,7 +747,7 @@
   }
 
   // gedeelde hulpmiddelen voor de verhaalmodus
-  window.CD_UIX = { cardHTML, modal, toast, esc, sleep, S };
+  window.CD_UIX = { cardHTML, modal, toast, esc, sleep, S, newGame };
   function initModes() {
     const sync = () => {
       const story = document.querySelector('input[name=mode]:checked').value === 'story';
