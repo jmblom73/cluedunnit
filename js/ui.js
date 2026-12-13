@@ -6,7 +6,7 @@
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  const S = { game: null, board: null, brains: {}, viewer: null, manual: {}, publicPasses: [], pendingRumors: {}, busy: false, lastSetup: null, speed: 1,
+  const S = { game: null, board: null, brains: {}, viewer: null, manual: {}, publicPasses: [], pendingRumors: {}, busy: false, lastSetup: null, speed: 0.6,
     prefs: { font: 'normaal', theme: 'donker', calm: false, help: true, confirm: true } };
 
   // ---------- hulpfuncties voor kaarten ----------
@@ -640,11 +640,13 @@
   }
 
   // ---------- instellingen: snelheid en geluid (onthouden in deze browser) ----------
-  const SPEEDS = [['0.6', 'Rustig'], ['1', 'Normaal'], ['2', 'Snel'], ['4', 'Heel snel']];
-  function saveSettings() { try { localStorage.setItem('cd-settings', JSON.stringify({ speed: S.speed, on: SND.on, volume: SND.volume, wind: SND.wind, music: SND.music, prefs: S.prefs })); } catch (e) {} applyPrefs(); }
+  const SPEEDS = [['0.4', 'Rustig'], ['0.6', 'Normaal'], ['1', 'Snel'], ['2', 'Heel snel']];
+  const OLD_SPEEDS = [0.6, 1, 2, 4]; // vóór 13-12-2026: elke stand was een stap sneller
+  function saveSettings() { try { localStorage.setItem('cd-settings', JSON.stringify({ speed: S.speed, spd2: true, on: SND.on, volume: SND.volume, wind: SND.wind, music: SND.music, prefs: S.prefs })); } catch (e) {} applyPrefs(); }
   function loadSettings() {
     let v = null; try { v = JSON.parse(localStorage.getItem('cd-settings') || 'null'); } catch (e) {}
     if (!v) return;
+    if (!v.spd2 && OLD_SPEEDS.includes(v.speed)) v.speed = +SPEEDS[OLD_SPEEDS.indexOf(v.speed)][0]; // zelfde stand, nu rustiger
     if (SPEEDS.some(([k]) => +k === v.speed)) S.speed = v.speed;
     if (typeof v.volume === 'number') SND.volume = v.volume;
     if (typeof v.wind === 'boolean') SND.wind = v.wind;
