@@ -282,5 +282,5 @@ Dawn on New Year's morning 1887 in the snowy courtyard of a Scottish baronial ca
 - [x] 3 tegels (media/tegel-<gebied>.webp)
 - [x] 6 wapens (media/wapen-<id>.webp)
 - [x] 2 achtergronden (media/achtergrond-nacht.webp, achtergrond-dag.webp)
-- [ ] Kaartrug, envelop, wapenschild (media/kaartrug.webp, envelop.webp, wapenschild.webp)
-- [ ] 6 slotbeelden (media/slot-<id>.webp)
+- [x] Kaartrug, envelop, wapenschild (media/kaartrug.webp, envelop.webp, wapenschild.webp)
+- [x] 6 slotbeelden (media/slot-<id>.webp)

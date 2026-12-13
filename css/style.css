@@ -971,7 +971,7 @@ body:not(.story-mode) #notes .nb tr.cleared .cname { color: #8C7A64; }
 /* Gemini: kaartrug, envelop, wapenschild, slotbeelden (als ze er zijn) */
 html.has-cardback .card-back { background: #1F2A22 url(../media/kaartrug.webp) center / cover; box-shadow: inset 0 0 0 2px rgba(230,236,239,.7); }
 html.has-cardback .card-back span { display: none; }
-html.has-envelope .ht-envelope { background: url(../media/envelop.webp) center / contain no-repeat; }
+html.has-envelope .ht-envelope { background: url(../media/envelop.webp) center / contain no-repeat; box-shadow: none; border: 0; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
 html.has-envelope .ht-envelope::before, html.has-envelope .ht-envelope::after, html.has-envelope .ht-seal { display: none; }
 .ending-img { display: block; width: calc(100% + 52px); max-width: none; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: -24px -26px 14px; border-radius: 12px 12px 0 0; }
 .ending-envelope { display: block; width: 200px; height: auto; margin: 0 auto 8px; filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
