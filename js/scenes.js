@@ -6,7 +6,7 @@
   // Zet hier een naam bij zodra het beeld in media/ staat (zie assets/PROMPTS.md).
   // portraits: 'euphemia', 'rory', 'ebenezer', 'agnes', 'callum', 'isla', 'grant' -> media/portret-<id>.webp
   // plates: zaak-id, bijv. 'hogmanay' -> media/zaak-hogmanay.webp
-  const ASSETS = { portraits: ['euphemia', 'rory', 'ebenezer', 'agnes', 'callum', 'isla', 'grant'], hero: true, plates: ['hogmanay', 'loch', 'doedelzak', 'haggis', 'spook', 'toast', 'dertien', 'inkt', 'smid', 'burns', 'blaffen', 'schaduw1', 'schaduw2', 'schaduw3'] };
+  const ASSETS = { portraits: ['euphemia', 'rory', 'ebenezer', 'agnes', 'callum', 'isla', 'grant'], hero: true, rooms: [], tiles: [], weapons: [], plates: ['hogmanay', 'loch', 'doedelzak', 'haggis', 'spook', 'toast', 'dertien', 'inkt', 'smid', 'burns', 'blaffen', 'schaduw1', 'schaduw2', 'schaduw3'] };
 
   // welke plek hoort bij de plaat (de plek van het begin, nooit de oplossing)
   const PLACE = { hogmanay: 'wapenkamer', loch: 'botenhuis', doedelzak: 'kapel', haggis: 'pastorie', spook: 'tuin', toast: 'wijnkelder',

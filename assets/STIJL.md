@@ -25,6 +25,11 @@ Kleuren per verdachte: Euphemia `#C0475A`, Rory `#5E8C61`, Ebenezer `#6F93B5`, A
 - **Interface en kaart (SVG, door Claude):** inkt en aquarel op perkament. Sepia-inktlijnen (`#3B2A1E`), licht trillend; zachte aquarelvlakken met rafelige randen; kleine levende details (vuur, slinger, rook).
 - **Geschilderde beelden (AI, door Jeroen):** 19e-eeuws olieverf, donkere achtergrond, warm kaarslicht van opzij (chiaroscuro), zichtbare penseelstreek, licht vergeeld vernis.
 
+## Stijlblok kaart (kamers, tegels, wapens)
+> Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+Witte achtergrond: op de kaart valt het wit weg in het perkament (mix-blend-mode multiply). Bij tegels en wapens haalt Claude het wit weg.
+
 ## Stijlblok (achter elke beeldprompt)
 > Painted in the style of a 19th-century Scottish oil portrait, Victorian era 1887, rich visible brushstrokes, warm candlelight from the side, deep shadows, dark muted background of peat brown and loch blue, slightly aged varnish, subtle craquelure, family-friendly, no gore, no text, no lettering, no watermark, no frame.
 

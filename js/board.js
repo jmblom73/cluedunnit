@@ -71,7 +71,9 @@
       this.tileLayer = el('g', { class: 'tiles' }, svg);
       this.tileEls = {};
       Object.values(this.g.board.nodes).filter(n => n.type === 'tile').forEach(n => {
-        const c = el('circle', { cx: n.x.toFixed(1), cy: n.y.toFixed(1), r: 9, class: 'tile area-' + n.area, 'data-node': n.id }, this.tileLayer);
+        const TA = root.CD_SCENES && root.CD_SCENES.ASSETS;
+        if (TA && TA.tiles.includes(n.area)) el('image', { class: 'tile-paint', href: `media/tegel-${n.area}.webp`, x: (n.x - 12).toFixed(1), y: (n.y - 12).toFixed(1), width: 24, height: 24, 'pointer-events': 'none' }, this.tileLayer);
+        const c = el('circle', { cx: n.x.toFixed(1), cy: n.y.toFixed(1), r: 9, class: 'tile area-' + n.area + (TA && TA.tiles.includes(n.area) ? ' painted' : ''), 'data-node': n.id }, this.tileLayer);
         this.tileEls[n.id] = c;
         c.addEventListener('click', () => this.pick(n.id));
         c.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); this.pick(n.id); } });
@@ -85,7 +87,10 @@
         el('rect', { width: RW, height: RH, rx: 6, class: 'plaque' }, g);
         el('rect', { x: 4, y: 4, width: RW - 8, height: RH - 8, rx: 4, class: 'plaque-inner' }, g);
         const ic = el('g', { class: 'room-art map' }, g);
-        ic.innerHTML = root.CD_MAPART.room(q.id);
+        const PA = root.CD_SCENES && root.CD_SCENES.ASSETS;
+        ic.innerHTML = PA && PA.rooms.includes(q.id)
+          ? `<image class="room-paint" href="media/kamer-${q.id}.webp" x="4" y="4" width="${RW - 8}" height="${RH - 8}" preserveAspectRatio="xMidYMid slice"/>`
+          : root.CD_MAPART.room(q.id);
         const t = el('text', { x: 12, y: 27, class: 'room-name' + (q.name.length > 12 ? ' long' : '') }, g); t.textContent = q.name;
         el('g', { class: 'room-weapons', transform: 'translate(12 38)' }, g);
         this.roomEls[q.id] = g;

@@ -85,8 +85,132 @@ Zet achter elke prompt hieronder steeds dit **sfeerblok**:
 **Prompt:**
 A wide panoramic painting of a grand Scottish baronial castle on a rocky snow-covered island in a frozen Highland loch, at winter dusk in 1887. Tall square stone keep with conical slate-roofed turrets, crow-stepped gables and round corner towers with battlements, warm golden light glowing in many small windows. An old arched stone bridge with lanterns leads from the castle to the shore on the right. Snowy mountains on both sides, a soft lilac and grey twilight sky with a few early stars and a pale rising moon. The castle stands in the centre and the upper half of the picture. The lower third is a calm, empty, frozen loch with faint reflections and a few snowy rocks at the edges, leaving clear space for a title. Painted as a 19th-century Scottish oil painting, rich visible brushstrokes, warm windows against cold blue snow, slightly aged varnish, family-friendly, no people, no text, no lettering, no watermark, no frame.
 
+---
+
+## Deel 4 – Kamers op de kaart (12 stuks)
+Deze beelden komen op de kamerbordjes van de speelkaart, in plaats van de getekende meubels. Ze hebben een andere stijl dan de portretten: inkt en aquarel, zoals de kaart.
+
+Formaat: breed **21:9** (kies dat in Gemini als het kan, anders 16:9). Doel 704 × 312. Witte achtergrond: Claude laat het wit wegvallen in het perkament.
+Belangrijk: links bovenin komt de naam van de kamer en links de wapens. Daarom staat in elke prompt dat de linkerkant leeg moet blijven.
+Tip: maak eerst de Grote Hal. Is die goed, upload hem dan bij de volgende kamer en schrijf erbij: *"Same drawing style as this image."*
+
+**Stijlblok kaart** (zit al in elke prompt): *Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.*
+
+### 1. Klokkentoren
+**Bestand:** `assets/raw/kamer-klokkentoren.png`
+**Prompt:**
+A wide 21:9 vignette of the inside of an old clock tower: a large round clock face with Roman numerals, brass gears and cogwheels of different sizes, a long pendulum, a narrow stone window with a glimpse of a snowy loch. All objects are grouped in the right two thirds of the picture; the left third and the top-left corner stay empty white. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 2. Bibliotheek
+**Bestand:** `assets/raw/kamer-bibliotheek.png`
+**Prompt:**
+A wide 21:9 vignette of a castle library corner: tall wooden bookshelves full of old leather books, a glass display cabinet, a small reading table with an oil lamp and an open book, a terrestrial globe on a stand. All objects are grouped in the right two thirds of the picture; the left third and the top-left corner stay empty white. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 3. Grote Hal
+**Bestand:** `assets/raw/kamer-hal.png`
+**Prompt:**
+A wide 21:9 vignette of a great hall of a Scottish castle: a long oak banquet table with high-backed chairs and silver candlesticks, a large stone fireplace with a burning fire, stag antlers on the wall, a small square rosewood piano, a tartan banner. All objects are grouped in the right two thirds of the picture; the left third and the top-left corner stay empty white. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 4. Wapenkamer
+**Bestand:** `assets/raw/kamer-wapenkamer.png`
+**Prompt:**
+A wide 21:9 vignette of an armoury: round leather targe shields, crossed swords on a wall rack, a dented suit of armour, a heraldic family shield with a stag, a wooden weapon chest. All objects are grouped in the right two thirds of the picture; the left third and the top-left corner stay empty white. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 5. Wijnkelder
+**Bestand:** `assets/raw/kamer-wijnkelder.png`
+**Prompt:**
+A wide 21:9 vignette of a vaulted wine and whisky cellar: oak whisky barrels stacked on wooden racks, dusty bottles, a low stone arch, lit candles dripping wax on a barrel. All objects are grouped in the right two thirds of the picture; the left third and the top-left corner stay empty white. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 6. Kapelruïne
+**Bestand:** `assets/raw/kamer-kapel.png`
+**Prompt:**
+A wide 21:9 vignette of a ruined old chapel in the snow: a broken Gothic stone arch, a Celtic stone cross, a few leaning gravestones, ivy and bare brambles, small snowdrifts. All objects are grouped in the right two thirds of the picture; the left third and the top-left corner stay empty white. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 7. Ommuurde tuin
+**Bestand:** `assets/raw/kamer-tuin.png`
+**Prompt:**
+A wide 21:9 vignette of a walled winter garden: a frozen stone fountain with icicles, bare pruned rose bushes, a wooden garden bench with snow, clipped box hedges, a piece of old brick garden wall. All objects are grouped in the right two thirds of the picture; the left third and the top-left corner stay empty white. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 8. Kennels
+**Bestand:** `assets/raw/kamer-kennels.png`
+**Prompt:**
+A wide 21:9 vignette of dog kennels and stables: wooden kennel huts with straw, a stable half-door, hay bales, a saddle on a rail, a hanging lantern, empty dog bowls, no animals. All objects are grouped in the right two thirds of the picture; the left third and the top-left corner stay empty white. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 9. Botenhuis
+**Bestand:** `assets/raw/kamer-botenhuis.png`
+**Prompt:**
+A wide 21:9 vignette of a wooden boathouse on a frozen loch: two rowing boats pulled up on the ice, crossed oars, a coil of rope, two granite curling stones, a small jetty with snow. All objects are grouped in the right two thirds of the picture; the left third and the top-left corner stay empty white. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 10. Smidse
+**Bestand:** `assets/raw/kamer-smidse.png`
+**Prompt:**
+A wide 21:9 vignette of a village blacksmith's forge: a black iron anvil with a hammer, a glowing coal hearth, big leather bellows, horseshoes hanging on nails, a water barrel. All objects are grouped in the right two thirds of the picture; the left third and the top-left corner stay empty white. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 11. Verdronken Hert
+**Bestand:** `assets/raw/kamer-herberg.png`
+**Prompt:**
+A wide 21:9 vignette of the inside of a cosy village inn: a wooden bar counter with pewter tankards, round tables with stools, a glowing peat fire, an upright piano, a fiddle resting on a chair. All objects are grouped in the right two thirds of the picture; the left third and the top-left corner stay empty white. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 12. Pastorie
+**Bestand:** `assets/raw/kamer-pastorie.png`
+**Prompt:**
+A wide 21:9 vignette of a minister's study in a manse: a heavy writing desk with a quill, an inkpot and thick church registers, a small bookcase, a pump organ (harmonium), a candle. All objects are grouped in the right two thirds of the picture; the left third and the top-left corner stay empty white. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+## Deel 5 – Tegels voor de paden (3 stuks)
+Formaat: vierkant **1:1**. Doel 96 × 96. Eén tegel per gebied, van bovenaf gezien, midden in beeld. Claude haalt de witte achtergrond weg.
+
+### 1. Kasteel
+**Bestand:** `assets/raw/tegel-kasteel.png`
+**Prompt:**
+Top-down view of a single square grey flagstone floor tile with worn edges and a little crack, centred, filling about 80 percent of a square 1:1 picture. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 2. Landgoed
+**Bestand:** `assets/raw/tegel-landgoed.png`
+**Prompt:**
+Top-down view of a single flat round stepping stone with a little snow on top and a tuft of frozen grass at the edge, centred, filling about 80 percent of a square 1:1 picture. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 3. Dorp
+**Bestand:** `assets/raw/tegel-dorp.png`
+**Prompt:**
+Top-down view of a single rounded brown cobblestone with a little snow in the cracks, centred, filling about 80 percent of a square 1:1 picture. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+## Deel 6 – Wapens (6 stuks, mag later)
+Formaat: vierkant **1:1**. Doel 256 × 256. Ze komen op de kaarten, in het notitieboek en op de kaart. Claude haalt de witte achtergrond weg.
+
+### 1. Claymore
+**Bestand:** `assets/raw/wapen-claymore.png`
+**Prompt:**
+A single object: a huge Scottish two-handed claymore sword with a steel blade, a leather-wrapped grip and quillons ending in small quatrefoils, lying diagonally, centred, filling about 80 percent of a square 1:1 picture, nothing else in the picture. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 2. Vergiftigde haggis
+**Bestand:** `assets/raw/wapen-haggis.png`
+**Prompt:**
+A single object: a traditional haggis on a silver platter, with a small sprig of heather and a tiny green glass poison bottle next to it, centred, filling about 80 percent of a square 1:1 picture, nothing else in the picture. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 3. Valse deerhound
+**Bestand:** `assets/raw/wapen-deerhound.png`
+**Prompt:**
+A single object: a large shaggy grey Scottish Deerhound sitting upright, looking slightly sly, a leather collar, centred, filling about 80 percent of a square 1:1 picture, nothing else in the picture. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 4. Sgian-dubh
+**Bestand:** `assets/raw/wapen-sgian.png`
+**Prompt:**
+A single object: a small Scottish sgian-dubh knife with a black carved handle and a silver pommel, lying diagonally, centred, filling about 80 percent of a square 1:1 picture, nothing else in the picture. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 5. Curlingsteen
+**Bestand:** `assets/raw/wapen-curling.png`
+**Prompt:**
+A single object: a granite curling stone with a red handle, seen from a slight angle, centred, filling about 80 percent of a square 1:1 picture, nothing else in the picture. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
+### 6. Whiskykaraf
+**Bestand:** `assets/raw/wapen-karaf.png`
+**Prompt:**
+A single object: a heavy cut-crystal whisky decanter with a stopper, half full of amber whisky, centred, filling about 80 percent of a square 1:1 picture, nothing else in the picture. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes in muted moss green, peat brown, loch blue, heather purple, candle gold and tartan red, loose slightly rough edges, gentle three-quarter view from above, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no watermark, family-friendly.
+
 ## Status
 - [x] 7 portretten (ingebouwd als media/portret-<naam>.webp)
 - [x] 14 sfeerplaten (ingebouwd als media/zaak-<id>.webp)
 - [x] Voorpagina (media/hero.webp)
-Kaart en kamertekeningen: klaar (SVG, door Claude).
+- [ ] 12 kamers op de kaart (media/kamer-<id>.webp; tot dan de getekende SVG)
+- [ ] 3 tegels (media/tegel-<gebied>.webp)
+- [ ] 6 wapens (media/wapen-<id>.webp)

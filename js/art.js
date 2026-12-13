@@ -37,7 +37,9 @@
     curling: '<path d="M8 32 C8 25 15 22 24 22 C33 22 40 25 40 32 C40 39 33 42 24 42 C15 42 8 39 8 32Z"/><path d="M8 31 H40" stroke="#1E2A33" stroke-width="1.6"/><path d="M20 22 L20 14 L34 12 L34 16 L24 17 L24 22Z"/>',
     karaf: '<path d="M20 6 h8 v4 h-2 v6 C34 19 38 25 38 31 C38 39 32 43 24 43 C16 43 10 39 10 31 C10 25 14 19 22 16 v-6 h-2Z"/><path d="M14 30 L34 30" stroke="#1E2A33" stroke-width="1.4"/><path d="M16 34 L22 40" stroke="#E6ECEF" stroke-width="1.4" opacity=".5"/>'
   };
-  function weaponIcon(id, cls) { return `<svg class="${cls || 'wicon'}" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">${WEAPON[id] || ''}</svg>`; }
+  function weaponIcon(id, cls) {
+    if (root.CD_SCENES && root.CD_SCENES.ASSETS.weapons.includes(id)) return `<svg class="${cls || 'wicon'} painted" viewBox="0 0 48 48" aria-hidden="true"><image href="media/wapen-${id}.webp" width="48" height="48"/></svg>`;
+    return `<svg class="${cls || 'wicon'}" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">${WEAPON[id] || ''}</svg>`; }
 
   const ROOM = {
     klokkentoren: '<rect x="18" y="12" width="12" height="30"/><path d="M16 12 L24 3 L32 12Z"/><circle cx="24" cy="20" r="4" fill="#1E2A33"/>',

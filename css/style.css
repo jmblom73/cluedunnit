@@ -927,3 +927,7 @@ html.light .howto-btn { color: #7A5A12; border-color: #B08A2E; background: trans
 .scene.wait-hero { background: linear-gradient(#5E6878 0%, #8E8FA0 45%, #C9CDD3 75%, #E9ECEE 100%); }
 .scene.wait-hero > svg { visibility: hidden; }
 .scene.wait-hero .hero-img { transition-duration: .6s; }
+
+/* geschilderde kamers, tegels en wapens (Gemini), als ze er zijn */
+.room-art .room-paint { mix-blend-mode: multiply; }
+#board .tile.painted:not(.reachable) { fill: transparent; }
