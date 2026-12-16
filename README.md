@@ -62,8 +62,23 @@ Op een klein scherm kun je de kaart met de knoppen + en − in- en uitzoomen en 
 | `test/sim.js` | Speelt 400 potjes met computerspelers: `node test/sim.js` |
 | `test/cases.js` | Controleert of elke zaak klopt: `node test/cases.js` |
 
-Lettertypes: IM Fell English en Alegreya Sans (SIL Open Font License), meegeleverd in `fonts/`.
 
 ## Een nieuwe zaak toevoegen
 
 Een zaak is gewone tekst in `js/cases.js` of `js/cases-extra.js`. Een hoofdstuk van een lange zaak krijgt daarnaast `series`, `chapter` en `after` (het hoofdstuk dat eerst opgelost moet zijn), en eventueel `startClues` (aanwijzingen die je meteen hebt). Kopieer een bestaande zaak en pas de personen, plekken en aanwijzingen aan. Draai daarna `node test/cases.js` om te controleren of alles te vinden is en of geen aanwijzing de dader ten onrechte uitsluit.
+
+## Over dit spel
+
+© 2026 jmblom73. Alle rechten voorbehouden. Je mag het spel spelen en delen via de link, maar de code, teksten, beelden en muziek mag je niet zonder toestemming hergebruiken.
+
+ClueDunnit is een eigen spel, gemaakt voor familie en vrienden. Het is niet verbonden aan Hasbro of Cluedo en wordt niet door hen gesteund of goedgekeurd. Cluedo is een merk van Hasbro.
+
+In het spel staat dit ook onder **Over dit spel** (onderaan het startscherm en in Instellingen).
+
+### Credits
+
+- **Idee, spel en verhalen**: jmblom73, met hulp van Claude (Anthropic).
+- **Beelden**: geschilderd met Gemini (Google). De kaart, de iconen en de animaties zijn in code getekend.
+- **Muziek**: *The Stone Hall at Dusk*, door jmblom73.
+- **Lettertypes**: *IM Fell English* (© 2010 Igino Marini) en *Alegreya Sans* (© 2013 The Alegreya Sans Project Authors), onder de SIL Open Font License 1.1. De licenties staan in `fonts/OFL-IMFellEnglish.txt` en `fonts/OFL-AlegreyaSans.txt`.
+- **Online spelen**: [PeerJS](https://peerjs.com) 1.5.4 (© 2015 Michelle Bu en Eric Zhang), onder de MIT-licentie. De licentie staat in `js/vendor/peerjs-LICENSE.txt`.

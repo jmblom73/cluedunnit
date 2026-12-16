@@ -787,6 +787,7 @@
     $('#gearBtn').addEventListener('click', openSettings);
     $('#howtoBtn').addEventListener('click', () => window.CD_HOWTO.open());
     const hs = $('#homeSettingsBtn'); if (hs) hs.addEventListener('click', openSettings);
+    const ab = $('#aboutBtn'); if (ab) ab.addEventListener('click', openAbout);
     const tb = $('#tutBtn'); if (tb) tb.addEventListener('click', () => { if (window.CD_SOUND && window.CD_SOUND.startWind) window.CD_SOUND.startWind(); window.CD_TUTORIAL.start(); });
     loadSettings();
   }
@@ -882,7 +883,7 @@
         <div id="statsBox">${statsHTML()}</div>
         <button type="button" class="btn danger ghost" id="setReset">Voortgang wissen…</button>
       </fieldset>
-      <div class="modal-actions"><button class="btn" data-v="howto">Zo speel je</button><button class="btn primary" data-v="ok" autofocus>Klaar</button></div>`;
+      <div class="modal-actions"><button class="btn" data-v="about">Over dit spel</button><button class="btn" data-v="howto">Zo speel je</button><button class="btn primary" data-v="ok" autofocus>Klaar</button></div>`;
     modal(html, { cancel: 'ok', cls: 'paper-dlg', wire: body => {
       body.querySelectorAll('input[name=spd]').forEach(r => r.addEventListener('change', () => { S.speed = +r.value; saveSettings(); }));
       const on = body.querySelector('#setOn'), vol = body.querySelector('#setVol'), wind = body.querySelector('#setWind'), mus = body.querySelector('#setMusic');
@@ -900,7 +901,25 @@
       body.querySelector('#setConfirm').addEventListener('change', e => { S.prefs.confirm = e.target.checked; saveSettings(); });
       body.querySelector('#setReset').addEventListener('click', async () => { const dlg = body.closest('dialog'); if (dlg) dlg.close('ok'); await resetProgress(); });
       sync();
-    } }).then(v => { if (v === 'howto') window.CD_HOWTO.open(); });
+    } }).then(v => { if (v === 'howto') window.CD_HOWTO.open(); else if (v === 'about') openAbout(); });
+  }
+
+  // ---------- over dit spel: copyright, disclaimer en credits ----------
+  function openAbout() {
+    const html = `<h2>Over ClueDunnit</h2>
+      <p class="about-copy">© 2026 jmblom73. Alle rechten voorbehouden.</p>
+      <p class="hint">ClueDunnit is een eigen spel, gemaakt voor familie en vrienden. Het is niet verbonden aan Hasbro of Cluedo en wordt niet door hen gesteund of goedgekeurd. Cluedo is een merk van Hasbro.</p>
+      <fieldset class="set-group"><legend>Credits</legend>
+        <ul class="about-list">
+          <li><b>Idee, spel en verhalen</b>: jmblom73, met hulp van Claude (Anthropic).</li>
+          <li><b>Beelden</b>: geschilderd met Gemini (Google). De kaart, de iconen en de animaties zijn in code getekend.</li>
+          <li><b>Muziek</b>: <i>The Stone Hall at Dusk</i>, door jmblom73.</li>
+          <li><b>Lettertypes</b>: <i>IM Fell English</i> van Igino Marini en <i>Alegreya Sans</i> van Huerta Tipográfica, onder de SIL Open Font License 1.1 (licenties: <a href="fonts/OFL-IMFellEnglish.txt" target="_blank" rel="noopener">IM Fell English</a>, <a href="fonts/OFL-AlegreyaSans.txt" target="_blank" rel="noopener">Alegreya Sans</a>).</li>
+          <li><b>Online spelen</b>: <a href="https://peerjs.com" target="_blank" rel="noopener">PeerJS</a> 1.5.4, © 2015 Michelle Bu en Eric Zhang, onder de MIT-licentie (<a href="js/vendor/peerjs-LICENSE.txt" target="_blank" rel="noopener">licentie</a>).</li>
+        </ul>
+      </fieldset>
+      <div class="modal-actions"><button class="btn primary" data-v="ok" autofocus>Sluiten</button></div>`;
+    return modal(html, { cancel: 'ok', cls: 'paper-dlg about-dlg' });
   }
 
   // gedeelde hulpmiddelen voor de verhaalmodus
@@ -911,14 +930,23 @@
     const t = on ? 'Muziek dempen' : 'Muziek aanzetten'; b.title = t; b.setAttribute('aria-label', t);
   }
   { const b = $('#musicBtn'); if (b) b.addEventListener('click', () => {
-    if (SND.on && SND.music) SND.music = false;
+    // speelt de muziek nog niet (browser wachtte op een tik), dan zet deze knop hem juist aan
+    if (SND.on && SND.music && SND.musicPlaying) SND.music = false;
     else { SND.music = true; if (!SND.on) SND.on = true; SND.startMusic(); }
     saveSettings();
   }); syncMusicBtn(); }
 
-  // muziek mag pas na een eerste klik of toets beginnen (regel van de browser)
-  const kickMusic = () => { if (SND.startMusic) SND.startMusic(); removeEventListener('pointerdown', kickMusic, true); removeEventListener('keydown', kickMusic, true); };
-  addEventListener('pointerdown', kickMusic, true); addEventListener('keydown', kickMusic, true);
+  // muziek meteen bij openen; houdt de browser dat tegen, dan bij de eerste tik, klik of toets.
+  // Op telefoons telt pas het loslaten (pointerup/touchend) als tik, daarom luisteren we naar alles
+  // en stoppen we pas als de muziek echt speelt.
+  const KICK = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+  const stopKick = () => KICK.forEach(t => removeEventListener(t, kickMusic, true));
+  function kickMusic(e) {
+    if (e && e.target && e.target.closest && e.target.closest('#musicBtn')) return; // die knop regelt het zelf
+    if (!SND.startMusic) return stopKick();
+    SND.startMusic().then(ok => { if (ok) stopKick(); syncMusicBtn(); });
+  }
+  KICK.forEach(t => addEventListener(t, kickMusic, true));
 
   window.CD_UIX = { cardHTML, modal, toast, esc, sleep, S, newGame, exec, spectate, netCtx, applySync, leaveToMenu, renderAll: () => renderAll(), refreshSetup: () => refreshSetup() };
   function initModes() {
@@ -947,6 +975,7 @@
   }
 
   initSetup(); initChrome(); initModes(); initZoom();
+  kickMusic(); // na het laden van de instellingen, dus 'muziek uit' wordt gerespecteerd
   S.heroSnow = new FX.Snow($('#heroSnow'), { density: 0.00016 }); S.heroSnow.start();
   window.CD_UI = S; // handig bij testen
 })();

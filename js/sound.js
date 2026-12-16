@@ -5,13 +5,17 @@
   // achtergrondmuziek: "The Stone Hall at Dusk", herhaalt steeds
   let musicOn = true, music = null, wantMusic = false;
   function musicEl() {
-    if (!music && typeof Audio !== 'undefined') { music = new Audio('media/muziek.mp3'); music.loop = true; music.preload = 'none'; }
+    if (!music && typeof Audio !== 'undefined') { music = new Audio('media/muziek.mp3'); music.loop = true; music.preload = 'auto'; }
     return music;
   }
   function musicVol() { if (music) music.volume = Math.max(0, Math.min(1, volume * 0.55)); }
+  // geeft een belofte: true als de muziek speelt, false als de browser nog een tik wil
   function startMusic() {
-    wantMusic = true; if (!on || !musicOn) return; const m = musicEl(); if (!m) return;
-    musicVol(); if (m.paused) { const p = m.play(); if (p && p.catch) p.catch(() => {}); }
+    wantMusic = true; if (!on || !musicOn) return Promise.resolve(false);
+    const m = musicEl(); if (!m) return Promise.resolve(false);
+    musicVol(); if (!m.paused) return Promise.resolve(true);
+    let p; try { p = m.play(); } catch (e) { return Promise.resolve(false); }
+    return (p && p.then) ? p.then(() => true, () => false) : Promise.resolve(!m.paused);
   }
   function stopMusic() { if (music && !music.paused) music.pause(); }
   function ac() { if (!ctx) { const C = root.AudioContext || root.webkitAudioContext; if (!C) return null; ctx = new C(); } if (ctx.state === 'suspended') ctx.resume(); return ctx; }

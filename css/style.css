@@ -1083,3 +1083,15 @@ html.light .net-code { color: #8A5A12; }
 html.light .net-error { color: #7A1F2A; }
 @media (prefers-reduced-motion: reduce) { .net-spin { animation: none; } }
 html.calm .net-spin { animation: none; }
+
+/* ================= over dit spel ================= */
+.home-foot { text-align: center; margin: 22px 0 6px; font-size: .9rem; color: var(--snow-dim); }
+.link-btn { background: none; border: 0; padding: 4px 2px; font: inherit; color: var(--gold); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-btn:hover, .link-btn:focus-visible { color: var(--snow); }
+dialog.about-dlg { width: min(560px, 96vw); }
+.about-copy { font-weight: 700; margin: 4px 0 8px; }
+.about-list { margin: 0; padding-left: 1.2em; }
+.about-list li { margin: 6px 0; line-height: 1.4; }
+.about-dlg a { color: inherit; }
+html.light .home-foot { color: #5B4B3A; }
+html.light .link-btn { color: #7A5418; }
