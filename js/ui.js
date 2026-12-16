@@ -930,14 +930,23 @@
     const t = on ? 'Muziek dempen' : 'Muziek aanzetten'; b.title = t; b.setAttribute('aria-label', t);
   }
   { const b = $('#musicBtn'); if (b) b.addEventListener('click', () => {
-    if (SND.on && SND.music) SND.music = false;
+    // speelt de muziek nog niet (browser wachtte op een tik), dan zet deze knop hem juist aan
+    if (SND.on && SND.music && SND.musicPlaying) SND.music = false;
     else { SND.music = true; if (!SND.on) SND.on = true; SND.startMusic(); }
     saveSettings();
   }); syncMusicBtn(); }
 
-  // muziek mag pas na een eerste klik of toets beginnen (regel van de browser)
-  const kickMusic = () => { if (SND.startMusic) SND.startMusic(); removeEventListener('pointerdown', kickMusic, true); removeEventListener('keydown', kickMusic, true); };
-  addEventListener('pointerdown', kickMusic, true); addEventListener('keydown', kickMusic, true);
+  // muziek meteen bij openen; houdt de browser dat tegen, dan bij de eerste tik, klik of toets.
+  // Op telefoons telt pas het loslaten (pointerup/touchend) als tik, daarom luisteren we naar alles
+  // en stoppen we pas als de muziek echt speelt.
+  const KICK = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+  const stopKick = () => KICK.forEach(t => removeEventListener(t, kickMusic, true));
+  function kickMusic(e) {
+    if (e && e.target && e.target.closest && e.target.closest('#musicBtn')) return; // die knop regelt het zelf
+    if (!SND.startMusic) return stopKick();
+    SND.startMusic().then(ok => { if (ok) stopKick(); syncMusicBtn(); });
+  }
+  KICK.forEach(t => addEventListener(t, kickMusic, true));
 
   window.CD_UIX = { cardHTML, modal, toast, esc, sleep, S, newGame, exec, spectate, netCtx, applySync, leaveToMenu, renderAll: () => renderAll(), refreshSetup: () => refreshSetup() };
   function initModes() {
@@ -966,6 +975,7 @@
   }
 
   initSetup(); initChrome(); initModes(); initZoom();
+  kickMusic(); // na het laden van de instellingen, dus 'muziek uit' wordt gerespecteerd
   S.heroSnow = new FX.Snow($('#heroSnow'), { density: 0.00016 }); S.heroSnow.start();
   window.CD_UI = S; // handig bij testen
 })();
