@@ -3,7 +3,7 @@
   'use strict';
   let ctx = null, on = true, wind = null, master = null, volume = 0.8, windOn = true;
   // achtergrondmuziek: "The Stone Hall at Dusk", herhaalt steeds
-  let musicOn = true, music = null, wantMusic = false;
+  let musicOn = true, music = null, wantMusic = false, wantWind = false;
   function musicEl() {
     if (!music && typeof Audio !== 'undefined') { music = new Audio('media/muziek.mp3'); music.loop = true; music.preload = 'auto'; }
     return music;
@@ -62,8 +62,10 @@
     });
   }
 
+  // de wind hoort bij de muziek: staat de muziek uit, dan is het stil (geen ruis)
   function startWind() {
-    const c = ac(); if (!c || wind || !on || !windOn) return;
+    wantWind = true; if (wind || !on || !windOn || !musicOn) return;
+    const c = ac(); if (!c) return;
     const s = c.createBufferSource(); s.buffer = noiseBuffer(c, 4); s.loop = true;
     const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 380;
     const g = c.createGain(); g.gain.value = 0.035;
@@ -72,23 +74,25 @@
     s.connect(f).connect(g).connect(out(c)); s.start();
     wind = { s, lfo, g };
   }
+  function resumeWind() { if (wantWind) startWind(); }
   function stopWind() { if (wind) { try { wind.s.stop(); wind.lfo.stop(); } catch (e) {} wind = null; } }
 
   root.CD_SOUND = {
-    bell, dice, startWind, stopWind,
+    bell, dice, startWind, stopWind() { wantWind = false; stopWind(); },
     reveal() { chord([294, 370, 440], 0.9); },
     fail() { chord([220, 207, 196], 1.2, 'sawtooth'); },
     win() { chord([392, 494, 587, 784], 1.6); },
     get on() { return on; },
-    set on(v) { on = v; if (!v) { stopWind(); stopMusic(); } else { startWind(); if (wantMusic) startMusic(); } },
+    set on(v) { on = v; if (!v) { stopWind(); stopMusic(); } else { resumeWind(); if (wantMusic) startMusic(); } },
     get volume() { return volume; },
     set volume(v) { volume = Math.max(0, Math.min(1, v)); if (master) master.gain.value = volume; musicVol(); },
     get wind() { return windOn; },
-    set wind(v) { windOn = v; if (!v) stopWind(); else startWind(); },
+    set wind(v) { windOn = v; if (!v) stopWind(); else resumeWind(); },
     startMusic, stopMusic,
     get music() { return musicOn; },
-    set music(v) { musicOn = v; if (!v) stopMusic(); else if (wantMusic) startMusic(); },
+    set music(v) { musicOn = v; if (!v) { stopMusic(); stopWind(); } else { if (wantMusic) startMusic(); resumeWind(); } },
     get musicPlaying() { return !!(music && !music.paused); },
+    get windPlaying() { return !!wind; },
     test() { chord([392, 494, 587], 0.6); }
   };
 })(typeof window !== 'undefined' ? window : globalThis);

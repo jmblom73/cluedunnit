@@ -865,7 +865,7 @@
         <label class="check"><input type="checkbox" id="setOn" ${SND.on ? 'checked' : ''}> Geluid aan</label>
         <label class="vol">Volume <input type="range" id="setVol" min="0" max="100" step="5" value="${Math.round(SND.volume * 100)}"><output id="setVolOut">${Math.round(SND.volume * 100)}%</output></label>
         <label class="check"><input type="checkbox" id="setMusic" ${SND.music ? 'checked' : ''}> Muziek: <i>The Stone Hall at Dusk</i></label>
-        <label class="check"><input type="checkbox" id="setWind" ${SND.wind ? 'checked' : ''}> Wind op de achtergrond</label>
+        <label class="check"><input type="checkbox" id="setWind" ${SND.wind ? 'checked' : ''}> Wind op de achtergrond <small>(alleen als de muziek aan staat)</small></label>
       </fieldset>
       <fieldset class="set-group"><legend>Weergave</legend>
         <p class="set-label">Lettergrootte</p>
