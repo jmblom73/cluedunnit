@@ -12,6 +12,9 @@
   const PLACE = { hogmanay: 'wapenkamer', loch: 'botenhuis', doedelzak: 'kapel', haggis: 'pastorie', spook: 'tuin', toast: 'wijnkelder',
     dertien: 'klokkentoren', inkt: 'bibliotheek', smid: 'smidse', burns: 'herberg', blaffen: 'kennels', schaduw1: 'botenhuis', schaduw2: 'kapel', schaduw3: 'hal' };
 
+  // geschilderde platen die buiten spelen: alleen daar valt sneeuw (binnen niet)
+  const OUTDOOR = ['loch', 'doedelzak', 'spook', 'blaffen', 'schaduw1', 'schaduw2'];
+
   function seeded(n) { let s = n; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
 
   // getekende plaat: perkament, inkt, de plek groot in beeld en het kasteel in de verte
@@ -55,9 +58,12 @@
 
   // de plaat bovenaan het begin (when 'night') of het einde (when 'dawn') van een zaak
   function plate(c, when) {
-    const img = ASSETS.plates.includes(c.id)
+    const painted = ASSETS.plates.includes(c.id);
+    const img = painted
       ? `<img class="plate-img" src="media/zaak-${c.id}.webp" alt="" width="1280" height="720" onerror="this.remove()">` : '';
-    return `<figure class="plate plate-${when || 'night'}">${drawn(c, when)}${img}${dust()}</figure>`;
+    // de getekende terugval is altijd een buitenplaat
+    const snow = !painted || OUTDOOR.includes(c.id) ? dust() : '';
+    return `<figure class="plate plate-${when || 'night'}">${drawn(c, when)}${img}${snow}</figure>`;
   }
 
   // geschilderd kasteel op de voorpagina (media/hero.webp), met de getekende scène als terugval
@@ -90,5 +96,5 @@
     return `<div class="ending-pic"><img class="ending-img" src="media/slot-${suspectId}.webp" alt="" width="1280" height="720">${ev}</div>`;
   }
 
-  root.CD_SCENES = { plate, ending, ASSETS };
+  root.CD_SCENES = { plate, ending, ASSETS, OUTDOOR };
 })(typeof window !== 'undefined' ? window : globalThis);
