@@ -94,6 +94,7 @@
       if (el && el.matches && el.matches('input[type=text], textarea')) return;
       const d = doc.querySelector('dialog[open]');
       if (d) { e.preventDefault(); d.dispatchEvent(new Event('cancel', { cancelable: true })); if (d.open && d.dataset.noBack == null) { const c = d.querySelector('[data-v=close], [data-v=cancel], [data-v=ok]'); if (c) c.click(); } }
+      else { const g = doc.getElementById('game'), b = doc.getElementById('backBtn'); if (g && !g.hidden && b) { e.preventDefault(); b.click(); } }
     }
   }, true);
 

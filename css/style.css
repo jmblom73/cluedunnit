@@ -549,6 +549,8 @@ body.story-mode .turn-banner { top: 18px; }
 .gear-btn:hover { color: var(--gold); border-color: var(--gold); }
 .gear-btn:hover svg { transform: rotate(90deg); }
 .gear-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.back-btn { bottom: 72px; }
+.back-btn:hover svg { transform: translateX(-3px); }
 
 /* kaartkiezer */
 dialog.picker-dlg { width: min(760px, 96vw); }
@@ -597,6 +599,7 @@ body:not(.story-mode) #notes .nb tr.cleared .cname { color: #6E7C85; text-decora
   .die.big i { width: 13px; height: 13px; }
   .big-dice { gap: 20px; }
   .gear-btn { left: 10px; bottom: 10px; width: 46px; height: 46px; }
+  .back-btn { bottom: 64px; }
   .pk-tab { font-size: 1rem; padding: 8px 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .big-dice { display: none; } #board .room.reachable .plaque { animation: none; filter: drop-shadow(0 0 8px rgba(241,194,106,.9)); } }
