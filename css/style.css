@@ -831,7 +831,16 @@ body.story-mode #board .night { opacity: .2; }
 .plate { position: relative; margin: -8px -8px 18px; border-radius: 8px; overflow: hidden; aspect-ratio: 640 / 280; background: #0E151A;
   box-shadow: 0 10px 30px rgba(0,0,0,.45), inset 0 0 0 1px rgba(217,164,65,.4); }
 .plate-svg, .plate-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.plate-img { object-fit: cover; animation: kenburns 16s ease-out both; }
+.plate-img { object-fit: cover; }
+/* geschilderd beeld (16:9) gecentreerd in de plaat, zoals object-fit: cover; de sneeuw achter de ramen zit erin */
+.plate-pic { position: absolute; left: 0; width: 100%; aspect-ratio: 16 / 9; top: 50%; margin-top: -28.125%; animation: kenburns 16s ease-out both; }
+.plate-wins { position: absolute; inset: 0; pointer-events: none; }
+.plate-win { position: absolute; overflow: hidden; }
+.plate-win.win-a { border-radius: 50% 50% 0 0 / 18% 18% 0 0; }
+.plate-win.win-r { border-radius: 50%; }
+.plate-win i { position: absolute; top: -4px; width: var(--s, 2px); height: var(--s, 2px); border-radius: 50%; background: rgba(240,246,250,.9); box-shadow: 0 0 3px rgba(255,255,255,.7);
+  animation: winfall 5s linear infinite; }
+@keyframes winfall { from { top: -4px; transform: translateX(0); } 50% { transform: translateX(5px); } to { top: 100%; transform: translateX(-2px); } }
 .plate-zoom { transform-box: view-box; transform-origin: 50% 60%; animation: kenburns 16s ease-out both; }
 @keyframes kenburns { from { transform: scale(1.12) translateY(6px); } to { transform: scale(1); } }
 .plate .pl-sky1 { stop-color: #0F1A22; } .plate .pl-sky2 { stop-color: #2E4250; }
@@ -852,14 +861,14 @@ body.story-mode #board .night { opacity: .2; }
 .case-intro .plate { animation: platein 1.1s ease-out both; }
 @keyframes platein { from { opacity: 0; filter: brightness(.2); } to { opacity: 1; filter: none; } }
 .ending .plate { margin: -8px -8px 14px; }
-@media (prefers-reduced-motion: reduce) { .plate-zoom, .plate-img, .plate-dust i, .case-intro .plate { animation: none; } .plate-dust { display: none; } }
+@media (prefers-reduced-motion: reduce) { .plate-zoom, .plate-pic, .plate-win i, .case-intro .plate { animation: none; } .plate-dust, .plate-wins { display: none; } }
 /* geschilderd portret uit Gemini, als het er is */
 .portrait image { image-rendering: auto; }
 
 /* geschilderde sfeerplaat: warm bij de ontknoping, donker als het misging */
 .plate-dawn .plate-img { filter: sepia(.25) saturate(1.1) brightness(1.08); }
 .ending .plate-night .plate-img { filter: brightness(.7) saturate(.8); }
-.plate .plate-img + .plate-dust i { background: rgba(255,240,210,.8); }
+.plate .plate-pic + .plate-dust i { background: rgba(255,240,210,.8); }
 
 /* geschilderd kasteel op de voorpagina */
 .scene .hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; opacity: 0; transition: opacity 1.2s ease; }
@@ -897,7 +906,7 @@ html { zoom: var(--z, 1); }
 
 /* minder beweging */
 html.calm *, html.calm *::before, html.calm *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
-html.calm canvas.snow, html.calm .plate-dust { display: none !important; }
+html.calm canvas.snow, html.calm .plate-dust, html.calm .plate-wins { display: none !important; }
 
 /* daglicht: perkament in plaats van de winternacht */
 html.light { --loch-2: #E8DDC6; --loch-3: #D9CAAC; --snow: #2B221B; --snow-dim: #5E5246; color-scheme: light; }

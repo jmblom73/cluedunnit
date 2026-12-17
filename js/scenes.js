@@ -12,6 +12,32 @@
   const PLACE = { hogmanay: 'wapenkamer', loch: 'botenhuis', doedelzak: 'kapel', haggis: 'pastorie', spook: 'tuin', toast: 'wijnkelder',
     dertien: 'klokkentoren', inkt: 'bibliotheek', smid: 'smidse', burns: 'herberg', blaffen: 'kennels', schaduw1: 'botenhuis', schaduw2: 'kapel', schaduw3: 'hal' };
 
+  // geschilderde platen die buiten spelen: alleen daar valt sneeuw (binnen niet)
+  const OUTDOOR = ['loch', 'doedelzak', 'spook', 'blaffen', 'schaduw1', 'schaduw2'];
+
+  // ramen op de binnenplaten, in procenten van het hele beeld (1280x720): links, boven, breed, hoog, vorm
+  // ('a' = spitsboog, 'r' = rond, anders recht). Achter deze ramen valt wel sneeuw.
+  const WINDOWS = {
+    hogmanay: [[62.6, 15, 12.8, 41, 'a']],
+    haggis: [[75.8, 12.5, 13.6, 45.5]],
+    toast: [[20, 0, 15, 32]],
+    dertien: [[11.4, 36, 5.4, 22, 'a'], [51.2, 22.5, 24, 43, 'r']],
+    inkt: [[83, 3, 9.2, 59, 'a']],
+    smid: [[55.6, 31, 5, 21], [77.2, 24, 8, 56], [95.3, 19.5, 4.7, 37]],
+    burns: [[55.6, 24.5, 7.8, 20.5], [78.8, 16.5, 15.6, 30.5]],
+    schaduw3: [[80.8, 12, 10.6, 53, 'a'], [63.6, 26, 5.4, 38, 'a'], [53.2, 37, 3, 26, 'a']]
+  };
+
+  function winSnow(id) {
+    const r = seeded(id.length * 31 + id.charCodeAt(0));
+    return (WINDOWS[id] || []).map(([x, y, w, h, f]) => {
+      let flakes = '';
+      const n = Math.max(5, Math.min(16, Math.round(w * h / 30)));
+      for (let i = 0; i < n; i++) flakes += `<i style="left:${(r() * 100).toFixed(0)}%;animation-delay:-${(r() * 6).toFixed(1)}s;animation-duration:${(3.5 + r() * 3).toFixed(1)}s;--s:${(1.5 + r() * 1.6).toFixed(1)}px"></i>`;
+      return `<span class="plate-win${f ? ' win-' + f : ''}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%">${flakes}</span>`;
+    }).join('');
+  }
+
   function seeded(n) { let s = n; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
 
   // getekende plaat: perkament, inkt, de plek groot in beeld en het kasteel in de verte
@@ -55,9 +81,13 @@
 
   // de plaat bovenaan het begin (when 'night') of het einde (when 'dawn') van een zaak
   function plate(c, when) {
-    const img = ASSETS.plates.includes(c.id)
-      ? `<img class="plate-img" src="media/zaak-${c.id}.webp" alt="" width="1280" height="720" onerror="this.remove()">` : '';
-    return `<figure class="plate plate-${when || 'night'}">${drawn(c, when)}${img}${dust()}</figure>`;
+    const painted = ASSETS.plates.includes(c.id);
+    // het beeld en de sneeuw achter de ramen bewegen samen mee
+    const img = painted
+      ? `<div class="plate-pic"><img class="plate-img" src="media/zaak-${c.id}.webp" alt="" width="1280" height="720" onerror="this.parentNode.remove()">${OUTDOOR.includes(c.id) ? '' : `<span class="plate-wins" aria-hidden="true">${winSnow(c.id)}</span>`}</div>` : '';
+    // de getekende terugval is altijd een buitenplaat
+    const snow = !painted || OUTDOOR.includes(c.id) ? dust() : '';
+    return `<figure class="plate plate-${when || 'night'}">${drawn(c, when)}${img}${snow}</figure>`;
   }
 
   // geschilderd kasteel op de voorpagina (media/hero.webp), met de getekende scène als terugval
@@ -90,5 +120,5 @@
     return `<div class="ending-pic"><img class="ending-img" src="media/slot-${suspectId}.webp" alt="" width="1280" height="720">${ev}</div>`;
   }
 
-  root.CD_SCENES = { plate, ending, ASSETS };
+  root.CD_SCENES = { plate, ending, ASSETS, OUTDOOR, WINDOWS };
 })(typeof window !== 'undefined' ? window : globalThis);
