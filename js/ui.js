@@ -775,14 +775,16 @@
   function initChrome() {
     const tabs = [['#tabNotes', '#notes'], ['#tabLog', '#log']];
     tabs.forEach(([t, panel]) => $(t).addEventListener('click', () => tabs.forEach(([t2, p2]) => { const on = t2 === t; $(t2).setAttribute('aria-selected', on); $(p2).hidden = !on; })));
-    $('#menuBtn').addEventListener('click', async () => {
+    const toMenu = async () => {
       const v = await modal(`<h2>Terug naar het menu?</h2><p>${online() ? 'Je stopt dan met het online spel. Is jij de host, dan stopt het voor iedereen.' : 'Het huidige spel stopt dan.'}</p><div class="modal-actions"><button class="btn" data-v="no">Verder spelen</button><button class="btn primary" data-v="yes" autofocus>Naar het menu</button></div>`, { cancel: 'no' });
       if (v !== 'yes') return;
       if (window.CD_NET && S.net) window.CD_NET.leave(); S.net = null; document.body.classList.remove('net-game');
       S.mode = null; S.busy = false; document.body.classList.remove('story-mode'); $('#tabNotes').textContent = 'Notitieboek';
       $('#game').hidden = true; $('#setup').hidden = false; S.boardSnow && S.boardSnow.stop(); S.heroSnow.resize(); S.heroSnow.start();
       if (window.CD_STORY) window.CD_STORY.renderCaseList();
-    });
+    };
+    $('#menuBtn').addEventListener('click', toMenu);
+    $('#backBtn').addEventListener('click', toMenu);
     $('#settingsBtn').addEventListener('click', openSettings);
     $('#gearBtn').addEventListener('click', openSettings);
     $('#howtoBtn').addEventListener('click', () => window.CD_HOWTO.open());
