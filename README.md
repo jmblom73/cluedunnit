@@ -20,7 +20,12 @@ Open `index.html` in je browser (dubbelklikken is genoeg). Er is geen internet n
 - Liever meteen proberen? Kies **Oefenpotje met uitleg**: inspecteur Grant speelt met je mee en legt bij elke stap uit wat je moet doen (tegen 2 makkelijke computerspelers, zonder extra regels). Je kunt de uitleg altijd stoppen.
 - Extra regels: **de nacht** (20:00 tot 06:00, een half uur per ronde; om 06:00 ontsnapt de dader), **de klokkentoren** (elk uur krijgt wie het minst weet een gerucht), **mist** (op het landgoed 2 stappen minder), **geheime gangen** (Bibliotheek–Klokkentoren en Wijnkelder–Kapelruïne) en **het rijtuig** (Kennels–Smidse).
 - Verhaalmodus: los als inspecteur Elspeth Grant elf losse zaken op, van makkelijk tot moeilijk, en de lange zaak *De lange schaduw van Dunmorrach* in drie hoofdstukken. Elk hoofdstuk gaat open als het vorige is opgelost. Alles samen duurt zo'n vier tot vijf uur. Sommige plekken zitten op slot tot je de juiste aanwijzing hebt. Vind aanwijzingen, verhoor verdachten en verdien tot drie sterren per zaak.
-- **Instellingen** (op het startscherm en via het tandwiel in het spel): snelheid van de computerspelers, geluid, achtergrondmuziek aan/uit, lettergrootte, Nacht/Daglicht/Zoals mijn apparaat, Minder beweging, tv-stand, hulp in het notitieboek, bevestigen bij beschuldigen, je statistieken en voortgang wissen.
+- **Zaak van de dag**: elke dag één nacht met voor iedereen dezelfde kaarten en dezelfde dader. Alleen je eerste poging telt; deel je score met **Deel je score** en houd je reeks dagen bij.
+- **De ontknoping**: aan het eind breek je het lakzegel van de envelop, de drie kaarten komen eruit en je leest *Zo is het gegaan*: wanneer, waarom en hoe het gebeurde.
+- **Terugblik** na elk potje: wie welke kaarten had, de hele nacht op een rij, en het moment waarop je het had kunnen weten.
+- **Prijzenkast** met 19 medailles (brons, zilver en goud), van je eerste nacht tot het hele casusboek.
+- **Een levende kaart**: pionnen lopen stap voor stap en laten voetstappen in de sneeuw achter, de nacht wordt donkerder tot middernacht, tegen zessen kleurt de dageraad de kaart en gaan de ramen één voor één uit. De computerspelers praten in tekstballonnen boven hun pion.
+- **Instellingen** (op het startscherm en via het tandwiel in het spel): snelheid van de computerspelers, geluid, achtergrondmuziek aan/uit, lettergrootte, Nacht/Daglicht/Zoals mijn apparaat, Minder beweging, tv-stand, hulp in het notitieboek, bevestigen bij beschuldigen, je statistieken en voortgang wissen, trillen op de telefoon (Android) aan of uit.
 
 ## Online spelen, ieder op een eigen apparaat
 
@@ -50,11 +55,14 @@ Op een klein scherm kun je de kaart met de knoppen + en − in- en uitzoomen en 
 | `js/engine.js` | De spelregels (zonder schermcode) |
 | `js/ai.js` | De computerspelers |
 | `js/board.js`, `js/mapart.js`, `js/art.js` | De getekende kaart (perkament, inkt en aquarel), portretten en voorwerpen |
-| `assets/STIJL.md`, `assets/PROMPTS.md` | Stijlgids en kant-en-klare Gemini-prompts voor alle geschilderde beelden (portretten, sfeerplaten, kamers, wapens, achtergrond, kaartrug, wapenschild en slotbeelden) |
+| `assets/STIJL.md`, `assets/PROMPTS.md` | Stijlgids en kant-en-klare Gemini-prompts voor alle geschilderde beelden (portretten, sfeerplaten, kamers, wapens, achtergrond, kaartrug, wapenschild, slotbeelden, en nieuw: medailles en de zaak van de dag) |
 | `js/net.js`, `js/vendor/peerjs.min.js` | Online spelen: speelcode, wachtkamer, zetten via de host, opnieuw verbinden |
 | `js/tv.js` | Tv-stand: groter beeld, spelen met de pijltjes, OK en Terug (vanzelf aan op een smart-tv, of via Instellingen, of met `?tv=1`) |
 | `js/ui.js`, `js/sound.js`, `js/fx.js` | Schermen, knoppen, geluid, sneeuw, vuurwerk en klokslag |
 | `media/muziek.mp3` | Achtergrondmuziek *The Stone Hall at Dusk* (begint na de eerste klik, speelt steeds opnieuw) |
+| `js/finale.js` | De ontknoping: envelop met lakzegel, *Zo is het gegaan* en de terugblik |
+| `js/medals.js` | Medailles en de prijzenkast |
+| `js/daily.js` | De zaak van de dag |
 | `js/howto.js` | De uitleg "Zo speel je" |
 | `js/tutorial.js` | Oefenpotje met uitleg: inspecteur Grant begeleidt je eerste beurten |
 | `js/cases.js`, `js/cases-extra.js`, `js/story.js` | De zaken van de verhaalmodus (1-6 en 7-14) en hoe die werkt |

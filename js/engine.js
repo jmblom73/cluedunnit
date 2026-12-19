@@ -57,7 +57,7 @@
     }
 
     on(fn) { this.listeners.push(fn); }
-    emit(type, data) { const e = Object.assign({ type }, data || {}); this.log.push(e); this.listeners.forEach(fn => fn(e)); }
+    emit(type, data) { const e = Object.assign({ type, at: this.time, round: this.round }, data || {}); this.log.push(e); this.listeners.forEach(fn => fn(e)); }
 
     get current() { return this.players[this.turn]; }
     posOf(p) { return this.pos[p.suspect]; }

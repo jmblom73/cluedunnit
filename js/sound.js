@@ -77,7 +77,37 @@
   function resumeWind() { if (wantWind) startWind(); }
   function stopWind() { if (wind) { try { wind.s.stop(); wind.lfo.stop(); } catch (e) {} wind = null; } }
 
+  // papiergeritsel: een kaart wordt omgedraaid of uit de envelop geschoven
+  function paper() {
+    const c = ac(); if (!c || !on) return;
+    const t0 = c.currentTime; const s = c.createBufferSource(); s.buffer = noiseBuffer(c, 0.35);
+    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 0.8;
+    f.frequency.setValueAtTime(2600, t0); f.frequency.exponentialRampToValueAtTime(5200, t0 + 0.25);
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.32);
+    s.connect(f).connect(g).connect(out(c)); s.start(t0);
+  }
+  // pen kras: een korte, hoge streep
+  function scratch() {
+    const c = ac(); if (!c || !on) return;
+    const t0 = c.currentTime; const s = c.createBufferSource(); s.buffer = noiseBuffer(c, 0.2);
+    const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 3800;
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.06, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.18);
+    s.connect(f).connect(g).connect(out(c)); s.start(t0);
+  }
+  // het lakzegel breekt: een droge knak
+  function crack() {
+    const c = ac(); if (!c || !on) return;
+    [0, 0.06].forEach((d, i) => {
+      const t0 = c.currentTime + d; const s = c.createBufferSource(); s.buffer = noiseBuffer(c, 0.08);
+      const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = i ? 900 : 1500; f.Q.value = 2;
+      const g = c.createGain(); g.gain.setValueAtTime(0.5, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.07);
+      s.connect(f).connect(g).connect(out(c)); s.start(t0);
+    });
+  }
+
   root.CD_SOUND = {
+    paper, scratch, crack,
+    medal() { chord([523, 659, 784, 1046], 1.2, 'sine'); },
     bell, dice, startWind, stopWind() { wantWind = false; stopWind(); },
     reveal() { chord([294, 370, 440], 0.9); },
     fail() { chord([220, 207, 196], 1.2, 'sawtooth'); },

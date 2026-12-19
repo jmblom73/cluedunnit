@@ -95,5 +95,15 @@
     setTimeout(() => b.remove(), reduce() ? 900 : 1700);
   }
 
-  root.CD_FX = { Snow, fireworks, clockStrike, reduce, lightning, banner };
+  // korte tik op telefoons (Android; iPhone ondersteunt dit niet). Uit te zetten in Instellingen.
+  let buzzOn = true;
+  const BUZZ = { dice: [18], show: [30, 40, 30], turn: [12], win: [60, 40, 60, 40, 140], lose: [220], wrong: [120, 60, 120], seal: [25, 30, 50], medal: [20, 30, 20, 30, 60] };
+  function buzz(kind) {
+    if (!buzzOn || !root.navigator || typeof root.navigator.vibrate !== 'function') return;
+    try { root.navigator.vibrate(BUZZ[kind] || kind); } catch (e) {}
+  }
+
+  root.CD_FX = { Snow, fireworks, clockStrike, reduce, lightning, banner, buzz,
+    get buzzOn() { return buzzOn; }, set buzzOn(v) { buzzOn = !!v; },
+    canBuzz: () => !!(root.navigator && typeof root.navigator.vibrate === 'function') };
 })(typeof window !== 'undefined' ? window : globalThis);

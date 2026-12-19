@@ -274,6 +274,20 @@ Dawn on New Year's morning 1887 in the snowy courtyard of a Scottish baronial ca
 **Prompt:**
 Dawn on New Year's morning 1887 in the snowy courtyard of a Scottish baronial castle beside a frozen loch. Miss Isla Baird, a young woman of about 25 with dark hair in a braid, a heather-purple wool coat, holding a wooden bellows camera, stands caught at last, looking back over the shoulder with a startled, guilty expression. Two Victorian police constables with lanterns wait at the castle gate, the first pink and gold light of sunrise breaks over the snowy mountains. The person stands on the left third, the lower right corner stays calm and empty, wide 16:9 composition. Painted in the style of a 19th-century Scottish oil painting, Victorian era 1887, rich visible brushstrokes, slightly aged varnish, family-friendly, no gore, no text, no lettering, no watermark, no frame.
 
+## Deel 9 – Medailles en de zaak van de dag (4 stuks, nieuw in sw v36)
+
+Het spel werkt al zonder deze beelden: de medailles en het kaartje van de zaak van de dag zijn nu in code getekend. Met deze beelden worden ze mooier. Zet ze in `assets/raw/` en zeg het, dan bouw ik ze in. Het symbool op elke medaille (sleutel, maan, vos …) blijft in code getekend, daarom moet het midden van de medaille leeg zijn.
+
+### 1-3. Medaille brons, zilver en goud
+**Bestanden:** `assets/raw/medaille-brons.png`, `assets/raw/medaille-zilver.png`, `assets/raw/medaille-goud.png` (vierkant, 512 x 512)
+**Prompt (vervang BRONZE door SILVER of GOLD, en de lintkleur door respectievelijk moss green, loch blue, tartan red):**
+A single round Victorian medal made of polished BRONZE, hanging from a short moss green tartan ribbon at the top, the medal has a raised decorative rim with a thistle pattern and a completely plain, smooth, empty flat centre disc with no engraving, seen straight from the front, centred in the frame. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no people, no text, no lettering, no numbers, no watermark, family-friendly.
+
+### 4. Zaak van de dag
+**Bestand:** `assets/raw/dagzaak.png` (breed, 1280 x 720)
+**Prompt:**
+A still life on an old oak desk in a Scottish castle study on a winter morning in 1887: a folded Victorian newspaper whose columns are only soft blurry unreadable grey lines, a brass magnifying glass lying on it, an open brass pocket watch, a burning candle and a sealed letter with a red wax seal. Pale blue morning light from a frosted window on the left, warm candlelight on the right, the left half of the image stays calm and darker so text can be placed over it, wide 16:9 composition. Painted in the style of a 19th-century Scottish oil painting, Victorian era 1887, rich visible brushstrokes, slightly aged varnish, family-friendly, no gore, no text, no lettering, no readable words, no watermark, no frame.
+
 ## Status
 - [x] 7 portretten (ingebouwd als media/portret-<naam>.webp)
 - [x] 14 sfeerplaten (ingebouwd als media/zaak-<id>.webp)
@@ -284,3 +298,4 @@ Dawn on New Year's morning 1887 in the snowy courtyard of a Scottish baronial ca
 - [x] 2 achtergronden (media/achtergrond-nacht.webp, achtergrond-dag.webp)
 - [x] Kaartrug, envelop, wapenschild (media/kaartrug.webp, envelop.webp, wapenschild.webp)
 - [x] 6 slotbeelden (media/slot-<id>.webp)
+- [ ] 3 medailles en de zaak van de dag (deel 9)
