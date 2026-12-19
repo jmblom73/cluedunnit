@@ -65,13 +65,23 @@
       scene: () => `<div class="ht-night"><span class="ht-clock"><i class="h"></i><i class="m"></i></span><span class="ht-times"><b>20:00</b><span>→</span><b>06:00</b></span><span class="ht-sun"></span></div>`
     },
     {
+      title: 'De ontknoping',
+      text: 'Is de zaak voorbij? Dan breek je het lakzegel en komen de drie kaarten uit de envelop. Daarna lees je <b>Zo is het gegaan</b>: wanneer, waarom en hoe het gebeurde. Onder <b>Terugblik</b> zie je wie welke kaarten had, de hele nacht op een rij, en het moment waarop je het al had kunnen weten.',
+      scene: () => `<div class="ht-finale"><img class="ht-env-img" src="media/envelop.webp" alt="" width="180" height="128"><span class="ht-tipchip">Zo is het gegaan</span><span class="ht-tipchip">Terugblik</span></div>`
+    },
+    {
+      title: 'Zaak van de dag en medailles',
+      text: 'Op de voorpagina staat elke dag een <b>zaak van de dag</b>: iedereen krijgt dezelfde kaarten en dezelfde dader. Alleen je eerste poging telt, en met <b>Deel je score</b> stuur je je tijd naar familie of vrienden. Voor van alles verdien je <b>medailles</b> in brons, zilver en goud. Die bekijk je in de <b>Prijzenkast</b>.',
+      scene: () => `<div class="ht-medals">${['brons', 'goud', 'zilver'].map((t, k) => `<img src="media/medaille-${t}.webp" alt="" width="72" height="96" style="animation-delay:${k * 0.15}s">`).join('')}</div>`
+    },
+    {
       title: 'De verhaalmodus',
       text: 'Kies bovenaan Verhaalmodus en speel als inspecteur Elspeth Grant. Er zijn 14 zaken, van makkelijk tot moeilijk, en een lange zaak in drie hoofdstukken. Zoek aanwijzingen, verhoor verdachten en open afgesloten plekken. Hoe sneller je het oplost, hoe meer sterren je krijgt.',
       scene: () => `<div class="ht-story">${face('isla')}${face('rory')}<span class="ht-stars">★★★</span></div>`
     },
     {
       title: 'Handig om te weten',
-      text: 'Bij Instellingen (het tandwiel) kies je de lettergrootte, Nacht of Daglicht, Minder beweging, de snelheid van de computer en het geluid. Daar zie je ook je statistieken. Op een telefoon zoom je in met + en −. Op een tv speel je met de pijltjes en OK. Wil je online spelen, ieder op een eigen telefoon? Kies bij Hoeveel mensen spelen er? de knop Online: één persoon maakt een spel en deelt de code van vier tekens. Wil je het een keer samen met mij proberen? Kies Oefenpotje met uitleg.',
+      text: 'Bij Instellingen (het tandwiel) kies je de lettergrootte, Nacht of Daglicht, Minder beweging, de snelheid van de computer en het geluid. Daar zie je ook je statistieken en zet je het trillen van je telefoon aan of uit. Op een telefoon zoom je in met + en −. Op een tv speel je met de pijltjes en OK. Wil je online spelen, ieder op een eigen telefoon? Kies bij Hoeveel mensen spelen er? de knop Online: één persoon maakt een spel en deelt de code van vier tekens. Wil je het een keer samen met mij proberen? Kies Oefenpotje met uitleg.',
       scene: () => `<div class="ht-tips"><span class="ht-gear">⚙</span><span class="ht-tipchip">Aa</span><span class="ht-tipchip">☾ ☀</span><span class="ht-tipchip">＋ −</span></div>`
     }
   ];
