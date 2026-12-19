@@ -2,9 +2,9 @@
 
 Een detectivespel voor het hele gezin. Kasteel Dunmorrach, oudejaarsnacht 1887: wie heeft Sir Alasdair van het leven beroofd, waarmee en waar?
 
-![Het startscherm](media/intro.gif)
+![Het startscherm met de zaak van de dag](media/intro.gif)
 
-![Een paar beurten tegen de computer](media/spel.gif)
+![Een paar beurten tegen de computer, en de envelop aan het eind](media/spel.gif)
 
 ![De verhaalmodus](media/verhaal.gif)
 
