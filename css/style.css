@@ -220,7 +220,7 @@ dialog.blackout::backdrop { background: #0E151A; }
 #board .token.npc .token-body { opacity: .55; }
 #board .token.active .token-ring { stroke: var(--gold); stroke-width: 4; }
 #board .token.out { opacity: .4; }
-#board .night { fill: #0B1217; opacity: .42; }
+#board .night { fill: #0B1217; opacity: calc(.42 * var(--nightk, 1)); transition: opacity 2.5s ease; }
 #board .fog { opacity: 0; transition: opacity 2s ease; fill: #DDE5EA; pointer-events: none; }
 #board .fog.on { opacity: .2; animation: drift 18s ease-in-out infinite alternate; }
 @keyframes drift { to { transform: translateX(40px); } }
@@ -826,7 +826,7 @@ dialog.howto-dlg { width: min(640px, 96vw); padding: 0; overflow: hidden; }
 #board .room-name.long { font-size: 16.5px; }
 #board .room-weapon { color: var(--ink); filter: drop-shadow(0 0 2px #F3E9D2) drop-shadow(0 0 2px #F3E9D2); }
 #board .token-ring { stroke: var(--ink); }
-#board .night { fill: #120C07; opacity: .34; }
+#board .night { fill: #120C07; opacity: calc(.34 * var(--nightk, 1)); }
 body.story-mode #board .night { opacity: .2; }
 @media (prefers-reduced-motion: reduce) { .map .mfire, .map .mcandle .fl1, .map .pendulum, .map .glow { animation: none; } }
 
@@ -919,7 +919,7 @@ html.light .board-wrap { background: transparent; }
 @media (max-width: 980px) { html.light .board-wrap { background: #F2EADB; border-bottom-color: #CDBE9F; } }
 html.light .seg-opt input:checked + span { background: #2B221B; color: #F2EADB; border-color: #2B221B; }
 html.light .plate { box-shadow: 0 10px 26px rgba(60,40,20,.3), inset 0 0 0 1px rgba(150,110,40,.5); }
-html.light #board .night { opacity: .12; }
+html.light #board .night { opacity: calc(.12 * var(--nightk, 1)); }
 html.light .wordmark { filter: drop-shadow(0 2px 0 rgba(0,0,0,.55)) drop-shadow(0 6px 18px rgba(0,0,0,.6)); }
 /* daglicht: losse onderdelen */
 html.light .seg input:checked + span, html.light .toast { background: #2B221B; color: #F2EADB; border-color: #2B221B; }
@@ -1107,3 +1107,151 @@ dialog.about-dlg { width: min(560px, 96vw); }
 .about-dlg a { color: inherit; }
 html.light .home-foot { color: #5B4B3A; }
 html.light .link-btn { color: #7A5418; }
+
+/* ---------- levende kaart: voetstappen, ramen, dageraad (sw v36) ---------- */
+#board .dawn { opacity: calc(var(--dawn, 0) * .9); mix-blend-mode: overlay; transition: opacity 3s ease; }
+html.light #board .dawn { opacity: calc(var(--dawn, 0) * .5); }
+#board .wl-glow { fill: url(#candle); opacity: .9; transition: opacity 2s ease; }
+#board .wl-pane { fill: #F1C26A; stroke: #3B2A1E; stroke-width: .8; animation: flicker 5s ease-in-out infinite; transition: fill 2s ease, opacity 2s ease; }
+#board .wl.off .wl-glow { opacity: 0; }
+#board .wl.off .wl-pane { fill: #4A3A2C; animation: none; opacity: .7; }
+#board .print { fill: color-mix(in srgb, var(--pc, #3B2A1E) 55%, #2A1D14); opacity: 0; animation: printfade 16s ease-out forwards; }
+@keyframes printfade { 0% { opacity: 0; } 4% { opacity: .7; } 45% { opacity: .5; } 100% { opacity: 0; } }
+#board .token.walking > * { animation: hop .28s ease-in-out infinite alternate; }
+@keyframes hop { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+html.calm #board .print, html.calm #board .token.walking > * { animation: none; }
+@media (prefers-reduced-motion: reduce) { #board .token.walking > * { animation: none; } }
+
+/* ---------- kaarten: uitdelen en wegstrepen met inkt (sw v36) ---------- */
+.hand .vcard.deal { animation: deal .55s cubic-bezier(.2,.9,.3,1.2) both; animation-delay: calc(var(--i, 0) * 110ms + 200ms); }
+@keyframes deal { from { opacity: 0; transform: translate(-30px, -90px) rotate(-14deg) scale(.7); } to { opacity: 1; transform: none; } }
+#notes .nb tr.ink-new .cname { position: relative; display: inline-block; text-decoration-color: transparent !important; }
+#notes .nb tr.ink-new .cname::after { content: ''; position: absolute; left: -3px; right: -4px; top: 55%; height: 2px; border-radius: 2px; background: #B23A48;
+  transform: scaleX(0) rotate(-1.5deg); transform-origin: left center; animation: inkline .55s ease-out forwards; animation-delay: var(--ink-d, 0ms); }
+#notes .nb tr.ink-new .cname::before { content: ''; position: absolute; right: -9px; top: 35%; width: 7px; height: 7px; border-radius: 50% 40% 55% 45%; background: #B23A48;
+  transform: scale(0); animation: inkblot .35s ease-out forwards; animation-delay: calc(var(--ink-d, 0ms) + 480ms); }
+@keyframes inkline { to { transform: scaleX(1) rotate(-1.5deg); } }
+@keyframes inkblot { 60% { transform: scale(1.4); } to { transform: scale(1); opacity: .85; } }
+#notes .nb tr.ink-new th { animation: inkrow 1.1s ease-out; animation-delay: var(--ink-d, 0ms); }
+@keyframes inkrow { 0% { background: rgba(217,164,65,.35); } 100% { background: transparent; } }
+html.calm .hand .vcard.deal, html.calm #notes .nb tr.ink-new .cname::after, html.calm #notes .nb tr.ink-new .cname::before { animation: none; }
+
+/* ---------- tekstballonnen op de kaart (sw v36) ---------- */
+.bsay { position: absolute; z-index: 8; transform: translate(-50%, -100%); max-width: 230px; width: max-content; background: #F4EBD5; color: #2A1D14;
+  font-family: var(--display); font-style: italic; font-size: .98rem; line-height: 1.25; padding: 7px 12px 8px; border-radius: 14px; border: 2px solid var(--pc, #3B2A1E);
+  box-shadow: 0 6px 16px rgba(0,0,0,.45); pointer-events: none; animation: bsaypop .35s cubic-bezier(.3,1.6,.5,1) both; transition: opacity .45s; text-align: center; }
+.bsay::after { content: ''; position: absolute; top: 100%; left: 50%; margin-left: -7px; border: 7px solid transparent; border-top-color: var(--pc, #3B2A1E); }
+.bsay.gone { opacity: 0; }
+@keyframes bsaypop { from { transform: translate(-50%, -100%) scale(.2); opacity: 0; } to { transform: translate(-50%, -100%) scale(1); opacity: 1; } }
+html.calm .bsay { animation: none; }
+
+/* ---------- de ontknoping: envelop met lakzegel (sw v36) ---------- */
+.finale { text-align: center; }
+.fin-kicker { font-family: var(--display); font-size: 1.45rem; margin: 4px 0 8px; }
+.env { position: relative; width: min(340px, 78vw); aspect-ratio: 440 / 313; margin: 150px auto 26px; perspective: 900px; transition: transform .45s ease, opacity .45s ease; }
+.env-back { position: absolute; inset: 0; background: #B9A275; border-radius: 6px; box-shadow: inset 0 14px 30px rgba(0,0,0,.4); }
+.env-front, .env-flap i { position: absolute; inset: 0; background: #EFE3C8 url(../media/envelop.webp) center / 100% 100% no-repeat; }
+.env-front { z-index: 3; clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%); filter: drop-shadow(0 8px 12px rgba(0,0,0,.35)); }
+.env-flap { position: absolute; inset: 0; z-index: 4; transform-origin: 50% 0; transform-style: preserve-3d; transition: transform .75s cubic-bezier(.55,0,.3,1), z-index 0s .38s; }
+.env-flap i { clip-path: polygon(0 0, 100% 0, 50% 54%); backface-visibility: hidden; }
+.env-flap .eb { background: #D9C69E; transform: rotateX(180deg); clip-path: polygon(0 100%, 100% 100%, 50% 46%); box-shadow: inset 0 -20px 30px rgba(0,0,0,.15); }
+.env.open .env-flap { transform: rotateX(180deg); z-index: 1; }
+.env-cards { position: absolute; inset: 0; z-index: 2; }
+.env-card { position: absolute; left: calc(50% - 40px); top: 18%; width: 80px; height: 112px; transition: transform .8s cubic-bezier(.2,.8,.3,1.15); transition-delay: calc(var(--i) * 140ms); }
+.env-card .card-back { width: 100%; height: 100%; box-shadow: 0 4px 10px rgba(0,0,0,.4); }
+.env.out .env-card { transform: translate(calc((var(--i) - 1) * 96px), -165px) rotate(calc((var(--i) - 1) * 9deg)); }
+.env.away { transform: translateY(30px) scale(.92); opacity: 0; }
+.env-seal-fallback { display: none; }
+html:not(.has-envelope) .env-seal-fallback { display: block; position: absolute; left: 50%; top: 48%; width: 64px; height: 64px; margin: -32px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #C9505E, #7E1F2B); z-index: 5; transition: opacity .3s; }
+html:not(.has-envelope) .env.open .env-seal-fallback { opacity: 0; }
+.fin-cards { justify-content: center; margin: 14px 0 6px; }
+.fin-line { font-family: var(--display); font-size: 1.3rem; animation: rise .6s .6s ease-out both; }
+.recon { text-align: left; max-width: 560px; margin: 14px auto 8px; padding: 14px 18px; background: #EFE3C8; color: #2A1D14; border-radius: 6px; border-left: 4px solid #B23A48;
+  box-shadow: 0 6px 16px rgba(0,0,0,.3); font-size: 1.02rem; line-height: 1.45; }
+dialog .recon h3 { font-family: var(--display); font-size: 1.3rem; margin: 0 0 6px; color: #8A2A36 !important; text-align: left; }
+.recon p { margin: 0 0 .45em; }
+.recon p:first-of-type::first-letter { font-family: var(--display); font-size: 2.4em; float: left; line-height: .85; margin: 4px 6px 0 0; color: #B23A48; }
+
+/* ---------- terugblik ---------- */
+dialog.lookback-dlg { max-width: 760px; }
+.lb-verdict { font-size: 1.1rem; background: #F6EED9; border-radius: 8px; padding: 10px 14px; border-left: 4px solid var(--gold); color: #2A1D14; }
+.lb-hands { display: grid; gap: 6px; }
+.lb-hand { display: grid; grid-template-columns: 38px 150px 1fr; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; background: rgba(30,42,51,.05); border-left: 4px solid var(--pc, #3B2A1E); }
+.lb-face svg, .lb-face img { width: 34px; height: 34px; border-radius: 50%; display: block; object-fit: cover; }
+.lb-name { font-weight: 700; } .lb-name small { font-weight: 400; color: #6E7C85; }
+.lb-cards { display: flex; flex-wrap: wrap; gap: 4px; }
+.lb-chip { display: inline-block; font-size: .82rem; padding: 1px 8px; border-radius: 999px; background: #E3E8EA; color: #1E2A33; white-space: nowrap; vertical-align: 1px; }
+.lb-chip.lb-s { background: #F1D9DD; } .lb-chip.lb-w { background: #E0E6EE; } .lb-chip.lb-r { background: #E5EEDD; }
+.lb-env { border-left-color: #B23A48; background: rgba(178,58,72,.08); }
+.lb-envicon { width: 34px; height: 24px; background: url(../media/envelop.webp) center / contain no-repeat; }
+.lb-time { list-style: none; padding: 0; margin: 0; max-height: 46vh; overflow: auto; border-radius: 8px; background: rgba(30,42,51,.04); }
+.lb-time li { display: grid; grid-template-columns: 52px 1fr; gap: 8px; padding: 7px 10px; border-bottom: 1px solid rgba(30,42,51,.08); line-height: 1.5; }
+.lb-time time { font-family: var(--display); color: #6E7C85; }
+.lb-time li.rumor { color: #6A5A7A; } .lb-time li.accuse { background: rgba(178,58,72,.06); }
+.lb-time li.aha { background: #FFF2CC; box-shadow: inset 4px 0 0 var(--gold); }
+.aha-tag { display: inline-block; margin-left: 6px; font-style: normal; font-weight: 700; font-size: .8rem; color: #8A5A00; background: #F5D88A; border-radius: 999px; padding: 0 8px; }
+.lb-time .ok { color: #3F7A44; } .lb-time .bad { color: #B23A48; }
+
+/* ---------- zaak van de dag (sw v36) ---------- */
+.daily-card { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 14px; max-width: 760px; margin: 6px auto 16px; padding: 12px 16px;
+  background: linear-gradient(135deg, rgba(217,164,65,.16), rgba(30,42,51,.55)); border: 1px solid rgba(217,164,65,.55); border-radius: 12px; box-shadow: 0 8px 22px rgba(0,0,0,.35); position: relative; z-index: 2; }
+.daily-card:empty { display: none; }
+.daily-face svg, .daily-face img { width: 64px; height: 64px; border-radius: 50%; display: block; object-fit: cover; box-shadow: 0 0 0 3px var(--gold); }
+.daily-kicker { font-size: .78rem; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); font-weight: 700; }
+.daily-text h2 { font-family: var(--display); font-size: 1.45rem; margin: 0 0 2px; font-weight: 400; }
+.daily-text p { margin: 0; color: var(--snow-dim); }
+.daily-text p b { color: var(--snow); }
+.daily-streak { display: inline-block; margin-left: 6px; background: #B23A48; color: #fff; border-radius: 999px; padding: 0 9px; font-size: .85rem; font-weight: 700; }
+.daily-btns { display: flex; flex-direction: column; gap: 6px; }
+body:has(input[name=mode][value=story]:checked) .daily-card { display: none; }
+@media (max-width: 640px) { .daily-card { grid-template-columns: 48px 1fr; } .daily-face svg, .daily-face img { width: 48px; height: 48px; } .daily-btns { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; } }
+html.light .daily-card { background: linear-gradient(135deg, rgba(217,164,65,.22), rgba(255,255,255,.7)); }
+html.light .daily-text p b { color: #1E2A33; }
+.daily-end { margin: 10px auto; max-width: 560px; padding: 10px 14px; border: 1px dashed var(--gold); border-radius: 10px; }
+.daily-end p { margin: 4px 0 8px; }
+.daily-share { white-space: pre-wrap; background: #F6EED9; padding: 10px; border-radius: 8px; color: #2A1D14; }
+
+/* ---------- medailles en prijzenkast (sw v36) ---------- */
+.medal-svg { width: 56px; height: 70px; display: block; }
+.medal-svg .ribbon { fill: #B23A48; }
+.medal-svg .rim { fill: #8C6A2E; }
+.medal-svg .disc { fill: #D9A441; }
+.medal-svg .icon { fill: #5A3E12; stroke: #5A3E12; }
+.medal-svg.tier-zilver .rim { fill: #7D8A92; } .medal-svg.tier-zilver .disc { fill: #C9D2D8; } .medal-svg.tier-zilver .icon { fill: #3C4850; stroke: #3C4850; } .medal-svg.tier-zilver .ribbon { fill: #33576F; }
+.medal-svg.tier-brons .rim { fill: #7A4A25; } .medal-svg.tier-brons .disc { fill: #C68A52; } .medal-svg.tier-brons .icon { fill: #4A2A10; stroke: #4A2A10; } .medal-svg.tier-brons .ribbon { fill: #5E8C61; }
+.medal-svg.off { filter: grayscale(1); opacity: .35; }
+.medal-case { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 10px 0; }
+.medal-item { display: grid; justify-items: center; text-align: center; gap: 2px; padding: 10px 8px; border-radius: 10px; background: rgba(30,42,51,.05); }
+.medal-item.on { background: linear-gradient(180deg, #FFF6DD, #F3E6C2); box-shadow: 0 3px 8px rgba(0,0,0,.12); }
+.medal-item b { font-family: var(--display); font-weight: 400; font-size: 1.08rem; }
+.medal-item small { color: #6E7C85; font-size: .8rem; line-height: 1.25; }
+.medal-item time { font-size: .75rem; color: #8A5A00; }
+.medal-item.on .medal-svg { animation: shine 3s ease-in-out infinite; }
+@keyframes shine { 0%, 100% { filter: none; } 50% { filter: brightness(1.15) drop-shadow(0 0 6px rgba(217,164,65,.7)); } }
+.medal-pop { position: fixed; left: 50%; top: 18px; z-index: 1000; display: flex; align-items: center; gap: 12px; padding: 10px 18px 10px 12px; border-radius: 14px;
+  background: #F4EBD5; color: #2A1D14; border: 2px solid var(--gold); box-shadow: 0 12px 30px rgba(0,0,0,.5); transform: translate(-50%, -140%); transition: transform .5s cubic-bezier(.3,1.4,.5,1); max-width: min(92vw, 460px); }
+.medal-pop.show { transform: translate(-50%, 0); }
+.medal-pop span { display: grid; }
+.medal-pop small { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: #8A5A00; font-weight: 700; }
+.medal-pop b { font-family: var(--display); font-size: 1.3rem; font-weight: 400; }
+.medal-pop i { font-size: .88rem; color: #5A4A3A; }
+.medal-pop .medal-svg { animation: medalspin 1s ease-out; }
+@keyframes medalspin { from { transform: rotateY(360deg) scale(.4); } to { transform: none; } }
+html.calm .medal-pop .medal-svg, html.calm .medal-item.on .medal-svg { animation: none; }
+.medal-pop[popover] { margin: 0; inset: 18px auto auto 50%; overflow: visible; }
+.medal-pop[popover]::backdrop { display: none; }
+
+/* ---------- geschilderde medailles en de zaak van de dag (sw v37) ---------- */
+.medal-img { position: relative; display: block; width: 60px; height: 80px; flex: none; }
+.medal-img img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+.medal-img .medal-ico { position: absolute; left: 31%; top: 50.5%; width: 38%; height: auto; fill: rgba(70,45,12,.78); stroke: rgba(70,45,12,.78); mix-blend-mode: multiply; }
+.medal-img.tier-zilver .medal-ico { fill: rgba(40,52,60,.75); stroke: rgba(40,52,60,.75); }
+.medal-img.off { filter: grayscale(1); opacity: .35; }
+.medal-item .medal-img { width: 72px; height: 96px; }
+.medal-item.on .medal-img { animation: shine 3s ease-in-out infinite; }
+.medal-pop .medal-img { animation: medalspin 1s ease-out; }
+html.calm .medal-item.on .medal-img, html.calm .medal-pop .medal-img { animation: none; }
+html.has-daily .daily-card { background: linear-gradient(90deg, rgba(14,21,26,.94) 0%, rgba(14,21,26,.82) 55%, rgba(14,21,26,.25) 100%), url(../media/dagzaak.webp) right center / cover; }
+html.light.has-daily .daily-card { background: linear-gradient(90deg, rgba(14,21,26,.94) 0%, rgba(14,21,26,.82) 55%, rgba(14,21,26,.25) 100%), url(../media/dagzaak.webp) right center / cover; color: #E6ECEF; }
+html.light.has-daily .daily-text p b { color: #E6ECEF; }
+html.light.has-daily .daily-text p { color: #AEBBC3; }

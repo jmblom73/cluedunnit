@@ -12,6 +12,13 @@
     return e;
   }
 
+  // ramen met kaarslicht: [x, y, minuut waarop het licht uitgaat (na middernacht + 24 uur)]
+  const LIGHTS = [[59, 59, 1745], [600, 59, 1790], [1139, 59, 1700], [59, 253, 1770], [1139, 253, 1725],
+    [129, 776, 1690], [200, 770, 1760], [453, 776, 1715], [504, 780, 1780], [757, 776, 1735], [1061, 776, 1705]];
+  // hoe donker de nacht is, per tijdstip (minuten vanaf 00:00 van de feestdag)
+  const NIGHT = [[1200, 1], [1440, 1.35], [1620, 1.25], [1740, .7], [1800, .35]];
+  const lerp = (tab, t) => { if (t <= tab[0][0]) return tab[0][1]; for (let i = 1; i < tab.length; i++) if (t <= tab[i][0]) { const [a, va] = tab[i - 1], [b, vb] = tab[i]; return va + (vb - va) * (t - a) / (b - a); } return tab[tab.length - 1][1]; };
+
   // vaste 'willekeurige' getallen zodat de kaart altijd hetzelfde is
   function seeded(n) { let s = n; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
 
@@ -33,6 +40,7 @@
         <filter id="wc" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="3" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G" result="d"/><feGaussianBlur in="d" stdDeviation="2.5"/></filter>
         <filter id="rough" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/></filter>
         <radialGradient id="candle"><stop offset="0" stop-color="#D9A441" stop-opacity=".28"/><stop offset="1" stop-color="#D9A441" stop-opacity="0"/></radialGradient>
+        <linearGradient id="dawnG" x1="1" y1="0" x2="0" y2=".35"><stop offset="0" stop-color="#F6B27A" stop-opacity=".85"/><stop offset=".45" stop-color="#E9A0A0" stop-opacity=".35"/><stop offset="1" stop-color="#9FB8D0" stop-opacity="0"/></linearGradient>
         <clipPath id="tokClip"><circle r="13.5"/></clipPath><mask id="lightMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="820"><rect width="1200" height="820" fill="#fff"/><g id="holes"></g></mask>`;
 
       // achtergrond: een getekende kaart op perkament
@@ -99,6 +107,8 @@
         const rt = el('title', {}, g); rt.textContent = q.name;
       });
 
+      // voetstappen in de sneeuw, onder de pionnen
+      this.printLayer = el('g', { class: 'prints', 'pointer-events': 'none' }, svg);
       this.tokenLayer = el('g', { class: 'tokens' }, svg);
       this.tokenEls = {};
       this.tokens().forEach(s => {
@@ -124,6 +134,14 @@
       this.fogLayer = el('g', { class: 'fog' }, svg);
       for (let i = 0; i < 7; i++) el('ellipse', { cx: 80 + i * 170, cy: 420 + (i % 2) * 70, rx: 220, ry: 70, filter: 'url(#blur30)' }, this.fogLayer);
       el('rect', { width: 1200, height: 820, class: 'night', mask: 'url(#lightMask)', 'pointer-events': 'none' }, svg);
+      // de dageraad kleurt de kaart vanuit het oosten, en de ramen gaan één voor één uit
+      el('rect', { width: 1200, height: 820, class: 'dawn', fill: 'url(#dawnG)', 'pointer-events': 'none' }, svg);
+      this.lightLayer = el('g', { class: 'win-lights', 'pointer-events': 'none' }, svg);
+      LIGHTS.forEach(([x, y, out], i) => {
+        const w = el('g', { class: 'wl', 'data-out': out, transform: `translate(${x} ${y})` }, this.lightLayer);
+        el('circle', { r: 14, class: 'wl-glow' }, w);
+        el('rect', { x: -2.6, y: -3.4, width: 5.2, height: 6.8, rx: 1.2, class: 'wl-pane', style: `animation-delay:${(i * 0.7) % 4}s` }, w);
+      });
       this.candles = el('g', { class: 'candles', 'pointer-events': 'none' }, svg);
       this.holes = svg.querySelector('#holes');
       this.update();
@@ -176,7 +194,26 @@
         el('path', { d: `M${A.x} ${A.y} Q${(A.x + B.x) / 2 - 40} ${(A.y + B.y) / 2 + 40} ${B.x} ${B.y}`, class: 'passage' }, this.passageLines);
       });
       this.fogLayer.classList.toggle('on', g.fog);
+      this.nightTime();
       this.light();
+    }
+
+    // de nacht verdiept tot middernacht en wordt licht tegen zessen
+    nightTime() {
+      const g = this.g; const t = typeof g.time === 'number' && g.opts && (g.opts.night || g.opts.clock) ? g.time : 1200;
+      this.svg.style.setProperty('--nightk', lerp(NIGHT, t).toFixed(3));
+      this.svg.style.setProperty('--dawn', Math.max(0, Math.min(1, (t - 1650) / 140)).toFixed(3));
+      this.lightLayer.querySelectorAll('.wl').forEach(w => w.classList.toggle('off', t >= +w.dataset.out));
+    }
+
+    // een paar voetstappen in de sneeuw, die langzaam weer dichtwaaien
+    footprint(x, y, angle, color) {
+      if (root.CD_FX && root.CD_FX.reduce()) return;
+      const f = el('g', { class: 'print', transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(angle * 180 / Math.PI + 90).toFixed(0)})`, style: `--pc:${color}` }, this.printLayer);
+      el('path', { d: 'M-4.2 6.5c-2 0-3-1.8-3-4.4s1.2-5.6 3-5.6 2.6 2.4 2.4 5.2-.6 4.8-2.4 4.8zM-4.4 9.2a1.9 1.5 0 1 0 .1 0z' }, f);
+      el('path', { d: 'M4.2 -.5c-2 0-3-1.8-3-4.4s1.2-5.6 3-5.6 2.6 2.4 2.4 5.2-.6 4.8-2.4 4.8zM4 2.2a1.9 1.5 0 1 0 .1 0z' }, f);
+      while (this.printLayer.childNodes.length > 80) this.printLayer.firstChild.remove();
+      setTimeout(() => f.remove(), 16000);
     }
 
     light() {
@@ -233,11 +270,20 @@
       }
       if (reduce || !route.length) { this.update(); done && done(); return; }
       t.dataset.anim = '1'; let i = 0;
+      const walking = how === 'walk' || how === 'travel';
+      if (walking) t.classList.add('walking');
+      const color = (D.SUSPECTS.find(x => x.id === sid) || (this.g.extraTokens || []).find(x => x.id === sid) || { color: '#3B2A1E' }).color;
+      let last = g.board.nodes[from] ? { x: g.board.nodes[from].x, y: g.board.nodes[from].y } : null;
       const step = () => {
-        if (i >= route.length) { delete t.dataset.anim; t.style.transition = ''; this.update(); const r = this.roomEls[to]; if (r) { r.classList.remove('arrive'); void r.getBBox(); r.classList.add('arrive'); } done && done(); return; }
+        if (i >= route.length) { t.classList.remove('walking'); delete t.dataset.anim; t.style.transition = ''; this.update(); const r = this.roomEls[to]; if (r) { r.classList.remove('arrive'); void r.getBBox(); r.classList.add('arrive'); } done && done(); return; }
         const n = g.board.nodes[route[i++]];
         const p = i === route.length ? this.tokenSpot(sid) : n;
-        const quick = how === 'walk' || how === 'travel';
+        const quick = walking;
+        if (walking && last) {
+          const ang = Math.atan2(p.y - last.y, p.x - last.x);
+          this.footprint((last.x + p.x) / 2, (last.y + p.y) / 2, ang, color);
+        }
+        last = { x: p.x, y: p.y };
         t.style.transition = quick ? `transform ${how === 'travel' ? .08 : .13}s linear` : 'transform .6s ease-in-out';
         t.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
         setTimeout(step, how === 'travel' ? 85 : how === 'walk' ? 140 : 650);

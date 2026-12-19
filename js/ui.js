@@ -7,7 +7,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   const S = { game: null, board: null, brains: {}, viewer: null, manual: {}, publicPasses: [], pendingRumors: {}, busy: false, lastSetup: null, speed: 0.6,
-    prefs: { font: 'normaal', theme: 'donker', calm: false, help: true, confirm: true } };
+    prefs: { font: 'normaal', theme: 'donker', calm: false, help: true, confirm: true, haptic: true } };
 
   // ---------- hulpfuncties voor kaarten ----------
   const suspectOf = id => D.SUSPECTS.find(s => s.id === id);
@@ -106,6 +106,7 @@
   // ---------- nieuw spel ----------
   function newGame(setup) {
     S.mode = 'classic'; document.body.classList.remove('story-mode');
+    S.daily = setup.daily || null; document.body.classList.toggle('daily-game', !!S.daily);
     if (S.heroSnow) S.heroSnow.stop();
     if (!S.boardSnow) S.boardSnow = new FX.Snow($('#boardSnow'), { density: 0.00008 });
     const g = new E.Game({ players: setup.players, options: setup.options, seed: setup.seed });
@@ -116,7 +117,7 @@
     g.players.forEach(p => { if (!p.human) S.brains[p.idx] = new AI.Brain(g, p.idx); else S.pendingRumors[p.idx] = []; });
     g.on(onEvent);
     $('#setup').hidden = true; $('#game').hidden = false;
-    $('#log').innerHTML = '';
+    $('#log').innerHTML = ''; $('#hand').dataset.key = ''; S.inkFresh = {}; S.nbSeen = {};
     S.board = new window.CD_Board($('#board'), g);
     requestAnimationFrame(() => { S.boardSnow.resize(); S.boardSnow.start(); });
     addLog(`20:00. Het feest is voorbij: Sir Alasdair is dood gevonden. ${g.players.length} spelers zoeken de dader.`);
@@ -145,6 +146,7 @@
         break;
       }
       case 'accuse':
+        if (!e.ok && !S.replaying) { const others = g.players.filter(q => !q.human && q.idx !== e.player); if (others.length) react(others[Math.floor(Math.random() * others.length)].suspect, 'wrong', 1200); }
         addLog(`${name(e.player)} beschuldigt ${E.cardName(e.s)}, met ${withW(e.w)}, in ${inR(e.r)}. ${e.ok ? 'Dat klopt!' : 'Dat klopt niet. ' + name(e.player) + ' is af.'}`, e.ok ? 'good' : 'bad');
         break;
       case 'clock': {
@@ -155,6 +157,7 @@
         if (e.hour === 0) {
           FX.clockStrike(0, 'Middernacht! Gelukkig nieuwjaar 1888');
           FX.fireworks(4); addLog('Middernacht. Boven het loch knalt het vuurwerk van Hogmanay.', 'clock');
+          g.players.filter(q => !q.human).slice(0, 3).forEach((q, i) => react(q.suspect, 'ny', 1400 + i * 900));
         } else FX.clockStrike(e.hour, `De klokkentoren slaat ${h} uur`);
         break;
       }
@@ -229,6 +232,7 @@
     S.board.focusOn(p.suspect);
     if (p.human) {
       if (!isMe(p.idx)) return; // online: een andere speler is aan de beurt, wij kijken mee
+      FX.buzz('turn');
       await passTo(p.idx);
       await showRumors(p.idx);
       renderAll();
@@ -316,9 +320,10 @@
         if (c.say) speak(p, c.say);
         renderAll(); break;
       case 'accuse':
+        if (c.say && !g.players[c.by].human) speak(p, c.say);
         renderAll();
         if (g.over) { gameOver(); break; }
-        SND.fail(); FX.lightning(); toast(`${p.name} beschuldigde verkeerd en is af`);
+        SND.fail(); FX.lightning(); FX.buzz('wrong'); toast(`${p.name} beschuldigde verkeerd en is af`);
         break;
       case 'end':
         S.board.clearReach();
@@ -387,6 +392,7 @@
   function animate(p, from, how) { return new Promise(res => S.board.animateMove(p.suspect, from, S.game.posOf(p), how, res)); }
 
   function showDice(r) {
+    FX.buzz('dice');
     const pip = (n, cls) => `<span class="die ${cls || ''}" aria-label="${n}">${'<i></i>'.repeat(n)}</span>`;
     const box = $('#dice');
     bigDice(r, pip);
@@ -476,13 +482,14 @@
     renderAll();
   }
   function showReveal(ref, card, say, passed) {
+    SND.paper(); FX.buzz('show');
     const line = say ? `<p class="quote">“${esc(say)}”</p>` : '';
     return modal(`<h2>${esc(ref.name)} laat je een kaart zien</h2>${passed ? `<p>${passed}</p>` : ''}${line}<div class="cards-row">${cardHTML(card, 'reveal')}</div><p class="hint">Je notitieboek is bijgewerkt.</p><button class="btn primary" data-v="ok" autofocus>Genoteerd</button>`);
   }
 
   function animateSummoned(before) {
     const g = S.game;
-    D.SUSPECTS.forEach(s => { if (before[s.id] !== g.pos[s.id]) S.board.animateMove(s.id, before[s.id], g.pos[s.id], 'summon'); });
+    D.SUSPECTS.forEach(s => { if (before[s.id] !== g.pos[s.id]) { S.board.animateMove(s.id, before[s.id], g.pos[s.id], 'summon'); if (Math.random() < 0.8) react(s.id, 'summoned', 900); } });
   }
 
   async function humanShow(refIdx, toIdx, matches) {
@@ -506,7 +513,7 @@
     const me = g.current;
     const ok = await run({ t: 'accuse', s: res.s, w: res.w, r: res.r, by: me.idx });
     if (ok) return gameOver();
-    SND.fail(); FX.lightning();
+    SND.fail(); FX.lightning(); FX.buzz('wrong');
     if (!g.over) {
       await modal(`<h2>Dat klopt niet</h2><p>De echte oplossing is anders. Je kunt niet meer winnen, maar je blijft kaarten laten zien aan de anderen.</p><button class="btn primary" data-v="ok" autofocus>Verder</button>`);
       await endTurn();
@@ -520,7 +527,7 @@
     S.busy = true; renderAll();
     const wait = async ms => { await sleep(ms / S.speed); if (S.mode !== 'classic' || S.game !== g) throw new Error('gestopt'); };
     const plan = b.planStart();
-    if (plan.type === 'accuse') { await wait(600); await run({ t: 'accuse', s: plan.cards[0], w: plan.cards[1], r: plan.cards[2], by: idx }); S.busy = false; if (g.over) return gameOver(); SND.fail(); FX.lightning(); toast(`${p.name} beschuldigde verkeerd en is af`); await wait(900); return endTurn(); }
+    if (plan.type === 'accuse') { const say = randLine(p.suspect, 'accuse'); speak(p, say); await wait(1600); await run({ t: 'accuse', s: plan.cards[0], w: plan.cards[1], r: plan.cards[2], by: idx, say }); S.busy = false; if (g.over) return gameOver(); SND.fail(); FX.lightning(); FX.buzz('wrong'); toast(`${p.name} beschuldigde verkeerd en is af`); await wait(900); return endTurn(); }
     if (plan.type === 'passage' || plan.type === 'carriage') {
       const from = g.posOf(p); await run({ t: plan.type, by: idx });
       await animate(p, from, plan.type);
@@ -548,7 +555,7 @@
       renderAll(); await wait(1100);
     }
     const sol = b.solved();
-    if (sol && !g.over) { await wait(500); await run({ t: 'accuse', s: sol[0], w: sol[1], r: sol[2], by: idx }); if (g.over) { S.busy = false; return gameOver(); } }
+    if (sol && !g.over) { await wait(300); const say = randLine(p.suspect, 'accuse'); speak(p, say); await wait(1400); await run({ t: 'accuse', s: sol[0], w: sol[1], r: sol[2], by: idx, say }); if (g.over) { S.busy = false; return gameOver(); } }
     S.busy = false;
     await endTurn();
   }
@@ -562,10 +569,34 @@
     box.innerHTML = `<div class="stage-inner" style="--pc:${s.color}"><div class="stage-who">${ART.portrait(s.id, s.color)}<span>${esc(p.name)} vermoedt</span></div>
       <div class="cards-row">${cards.map(c => cardHTML(c, 'reveal')).join('')}</div>${res}</div>`;
     box.classList.remove('show'); void box.offsetWidth; box.classList.add('show');
+    if (!S.replaying) setTimeout(() => SND.paper(), 250);
     clearTimeout(S.stageTimer); S.stageTimer = setTimeout(() => box.classList.remove('show'), 2600 / S.speed + 600);
   }
 
+  // tekstballon boven een pion op de kaart
+  const randLine = (sid, kind) => { const l = (suspectOf(sid).lines || {})[kind]; return l && l.length ? l[Math.floor(Math.random() * l.length)] : ''; };
+  function boardSay(sid, text, delay) {
+    if (!text || !S.board || S.replaying) return;
+    setTimeout(() => {
+      if (!S.board || S.mode !== 'classic') return;
+      const t = S.board.tokenEls[sid]; const wrap = document.querySelector('.board-wrap'); if (!t || !wrap || t.style.display === 'none') return;
+      const r = t.getBoundingClientRect(), w = wrap.getBoundingClientRect(); if (!r.width) return;
+      wrap.querySelectorAll(`.bsay[data-s="${sid}"]`).forEach(x => x.remove());
+      const b = document.createElement('div'); b.className = 'bsay'; b.dataset.s = sid; b.setAttribute('aria-hidden', 'true');
+      b.style.setProperty('--pc', suspectOf(sid).color); b.textContent = text;
+      const x = Math.max(w.left + 90, Math.min(w.right - 90, r.left + r.width / 2)) - w.left;
+      const y = Math.max(w.top + 60, r.top) - w.top;
+      b.style.left = x + 'px'; b.style.top = (y - 6) + 'px';
+      wrap.appendChild(b);
+      const stay = Math.max(1800, Math.min(4200, text.length * 70)) / Math.max(1, S.speed / 1.2);
+      setTimeout(() => b.classList.add('gone'), stay); setTimeout(() => b.remove(), stay + 500);
+    }, delay || 0);
+  }
+  // een computerspeler (of een verdachte die niet meespeelt) reageert
+  function react(sid, kind, delay) { const pl = S.game && S.game.players.find(q => q.suspect === sid); if (pl && pl.human) return; boardSay(sid, randLine(sid, kind), delay); }
+
   function speak(p, text) {
+    boardSay(p.suspect, text);
     const s = suspectOf(p.suspect);
     const el = document.createElement('div'); el.className = 'speech';
     el.innerHTML = `<b style="color:${s.color}">${esc(p.name)}</b> “${esc(text)}”`;
@@ -585,15 +616,31 @@
       const humanWon = online() ? wonHere : (g.winner === 'team' || g.players[g.winner].human);
       title = humanWon ? 'Zaak opgelost!' : 'Te laat…';
       text = `${winnerTxt} de zaak opgelost voor de zon opkwam.`;
-      if (humanWon) { SND.win(); await FX.fireworks(5); } else SND.fail();
-    } else if (g.endReason === 'dawn') { title = 'De zon komt op'; text = 'De sneeuw smelt van de weg, en de dader verdwijnt in de ochtendmist.'; SND.fail(); }
+      if (humanWon) { SND.win(); FX.buzz('win'); await FX.fireworks(5); } else { SND.fail(); FX.buzz('lose'); }
+    } else if (g.endReason === 'dawn') { title = 'De zon komt op'; text = 'De sneeuw smelt van de weg, en de dader verdwijnt in de ochtendmist.'; SND.fail(); FX.buzz('lose'); }
     else { title = 'De zaak blijft open'; text = g.endReason === 'humansOut' ? 'Elke beschuldiging was mis. Niemand aan tafel kan de zaak nu nog oplossen.' : 'Er is niemand meer over die de zaak kan oplossen.'; }
     const endImg = window.CD_SCENES ? window.CD_SCENES.ending(cardKey(sol.s), cardKey(sol.w)) : '';
-    if (online()) return netGameOver(g, endImg, title, text, sName, sol);
-    const res = await modal(`<div class="ending">${endImg}<h2>${esc(title)}</h2><p>${esc(text)}</p>
+    const F = window.CD_FINALE;
+    // eerst de envelop met het lakzegel, dan het verhaal
+    if (F) {
+      const opener = g.endReason === 'solved' ? (g.winner === 'team' ? 'Jullie hebben het geraden.' : (online() ? g.winner === S.net.me : g.players[g.winner].human && humans().length === 1) ? 'Je beschuldiging klopt.' : `${g.players[g.winner].name} heeft het geraden.`) + ' Wat zit er in de envelop?' : 'Wat zat er al die tijd in de envelop?';
+      await F.envelope(g, opener);
+      if (S.game !== g) return;
+    }
+    if (window.CD_DAILY) window.CD_DAILY.gameOver(g, wonHere);
+    if (window.CD_MEDALS) window.CD_MEDALS.check({ game: g, won: wonHere, team: myTeam() });
+    const recon = F ? F.reconstruct(g).html : `<div class="cards-row">${[sol.s, sol.w, sol.r].map(c => cardHTML(c, 'reveal')).join('')}</div>`;
+    const daily = window.CD_DAILY ? window.CD_DAILY.endHTML(g) : '';
+    if (online()) return netGameOver(g, endImg, title, text, sName, sol, recon);
+    let res;
+    for (;;) {
+      res = await modal(`<div class="ending">${endImg}<h2>${esc(title)}</h2><p>${esc(text)}</p>
       <p class="solution-line">${esc(sName)} deed het, met ${esc(withW(sol.w))}, in ${esc(inR(sol.r))}.</p>
-      <div class="cards-row">${[sol.s, sol.w, sol.r].map(c => cardHTML(c, 'reveal')).join('')}</div>
-      <div class="modal-actions"><button class="btn" data-v="menu">Andere spelers kiezen</button><button class="btn primary" data-v="again" autofocus>Nog een nacht</button></div></div>`, { cls: 'ending-dlg' });
+      ${recon}${daily}
+      <div class="modal-actions"><button class="btn" data-v="look">Terugblik</button><button class="btn" data-v="menu">${S.daily ? 'Naar het menu' : 'Andere spelers kiezen'}</button>${S.daily ? '' : '<button class="btn primary" data-v="again" autofocus>Nog een nacht</button>'}</div></div>`, { cls: 'ending-dlg', wire: body => window.CD_DAILY && window.CD_DAILY.wire(body, g) });
+      if (res !== 'look') break;
+      await F.lookback(g, myTeam());
+    }
     if (res === 'again') {
       // dezelfde mensen, nieuwe computerspelers en nieuwe oplossing
       const setup = S.lastSetup; const humansP = setup.players.filter(p => p.human); const ai = setup.players.filter(p => !p.human);
@@ -604,14 +651,20 @@
   }
 
   // online: alleen de host kan een nieuwe nacht beginnen; iedereen kan stoppen
-  async function netGameOver(g, endImg, title, text, sName, sol) {
+  async function netGameOver(g, endImg, title, text, sName, sol, recon) {
     const host = S.net.role === 'host';
-    const res = await modal(`<div class="ending">${endImg}<h2>${esc(title)}</h2><p>${esc(text)}</p>
+    let res;
+    for (;;) {
+      res = await modal(`<div class="ending">${endImg}<h2>${esc(title)}</h2><p>${esc(text)}</p>
       <p class="solution-line">${esc(sName)} deed het, met ${esc(withW(sol.w))}, in ${esc(inR(sol.r))}.</p>
-      <div class="cards-row">${[sol.s, sol.w, sol.r].map(c => cardHTML(c, 'reveal')).join('')}</div>
+      ${recon}
       ${host ? '' : '<p class="hint net-wait">Wil je nog een nacht? Dan begint de speler die het spel maakte een nieuwe.</p>'}
-      <div class="modal-actions"><button class="btn" data-v="menu">Stoppen</button>${host ? '<button class="btn primary" data-v="again" autofocus>Nog een nacht samen</button>' : ''}</div></div>`, { cls: 'ending-dlg' });
-    if (S.game !== g) return; // de host begon al een nieuwe nacht
+      <div class="modal-actions"><button class="btn" data-v="look">Terugblik</button><button class="btn" data-v="menu">Stoppen</button>${host ? '<button class="btn primary" data-v="again" autofocus>Nog een nacht samen</button>' : ''}</div></div>`, { cls: 'ending-dlg' });
+      if (S.game !== g) return; // de host begon al een nieuwe nacht
+      if (res !== 'look') break;
+      await window.CD_FINALE.lookback(g, myTeam());
+      if (S.game !== g) return;
+    }
     if (res === 'again' && host) window.CD_NET.again();
     else leaveToMenu();
   }
@@ -620,6 +673,14 @@
     S.net = null; S.mode = null; S.busy = false; document.body.classList.remove('story-mode', 'net-game');
     const dlg = $('#modal'); if (dlg.open) dlg.close();
     $('#game').hidden = true; $('#setup').hidden = false; S.boardSnow && S.boardSnow.stop(); S.heroSnow.resize(); S.heroSnow.start();
+  }
+
+  // wie kijkt er mee aan deze kant van het scherm (voor terugblik en medailles)
+  function myTeam() {
+    const g = S.game; if (online()) return [S.net.me];
+    if (isCoop()) return humans().map(p => p.idx);
+    if (humans().length === 1) return [humans()[0].idx];
+    return humans().map(p => p.idx);
   }
 
   // ---------- notitieboek ----------
@@ -649,6 +710,14 @@
     const g = S.game; const box = $('#notes');
     if (S.viewer == null && !isCoop()) { box.innerHTML = '<p class="hint">Het notitieboek is verborgen tot de volgende speler kijkt.</p>'; return; }
     const nb = notebookFor(S.viewer); const man = S.manual[nb.key] = S.manual[nb.key] || {};
+    // pas weggestreept? Dan trekt de pen er een streep door, met een inktvlekje
+    S.nbSeen = S.nbSeen || {}; S.inkFresh = S.inkFresh || {};
+    const seen = S.nbSeen[nb.key]; const now = Date.now(); let scratched = false;
+    const isOut = c => S.prefs.help ? nb.rows[c].cleared : Object.values(nb.rows[c].cells).includes('yes');
+    if (seen) E.ALL_CARDS.forEach(c => { if (isOut(c) && !seen.has(c)) { S.inkFresh[c] = now; scratched = true; } });
+    S.nbSeen[nb.key] = new Set(E.ALL_CARDS.filter(isOut));
+    if (scratched && !S.replaying) SND.scratch();
+    const ink = c => { const t = S.inkFresh[c]; return t && now - t < 1100 && !FX.reduce() ? ` ink-new" style="--ink-d:-${now - t}ms` : ''; };
     const head = g.players.map(p => { const s = suspectOf(p.suspect); const me = nb.team.includes(p.idx); return `<th scope="col" title="${esc(p.name)}" class="${me ? 'me' : ''}"><span class="dot" style="background:${s.color}"></span><span class="col-name">${me ? 'jij' : esc(s.short.replace(/^(Lady|Kapitein|Dominee|Mevrouw|Miss) /, '').slice(0, 3))}</span></th>`; }).join('');
     const group = (title, list) => `<tr class="grp"><th colspan="${g.players.length + 2}" scope="colgroup">${title}</th></tr>` + list.map(c => {
       const r = nb.rows[c]; const m = man[c] || {};
@@ -660,7 +729,7 @@
       const seen = Object.values(r.cells).includes('yes');
       const cleared = S.prefs.help ? r.cleared : seen; const hot = S.prefs.help && r.allNo;
       const status = cleared ? `<span class="why">${esc(r.note)}</span>` : (hot ? '<span class="why hot">niemand heeft hem!</span>' : '');
-      return `<tr class="${cleared ? 'cleared' : ''} ${hot ? 'hot' : ''}"><th scope="row"><span class="cname">${esc(E.cardName(c))}</span>${status}</th>${cells}</tr>`;
+      return `<tr class="${cleared ? 'cleared' : ''} ${hot ? 'hot' : ''}${cleared ? ink(c) : ''}"><th scope="row"><span class="cname">${esc(E.cardName(c))}</span>${status}</th>${cells}</tr>`;
     }).join('');
     const known = E.ALL_CARDS.filter(c => S.prefs.help ? nb.rows[c].cleared : Object.values(nb.rows[c].cells).includes('yes')).length;
     box.innerHTML = `<p class="nb-sum">${known} van 21 kaarten uitgesloten. Tik op een vakje voor je eigen aantekening (× of ?).</p>
@@ -700,7 +769,7 @@
   }
   function answerBubbles(e) {
     const step = 420 / Math.max(1, S.speed / 1.5); let t = 150;
-    e.passes.forEach(pi => { bubble(pi, 'Niets', 'no', t); t += step; });
+    e.passes.forEach(pi => { const q = S.game.players[pi]; bubble(pi, q.human ? 'Niets' : (Math.random() < 0.6 ? randLine(q.suspect, 'pass') : 'Niets'), 'no', t); t += step; });
     if (e.refuter != null) bubble(e.refuter, 'Ik heb er één', 'yes', t);
     else bubble(e.by, 'Niemand?', 'hot', t);
   }
@@ -768,7 +837,12 @@
     if (isCoop()) humans().forEach(p => cards.push(...p.hand));
     else if (S.viewer != null) cards = g.players[S.viewer].hand;
     $('#handLabel').textContent = isCoop() ? 'Jullie kaarten' : (humans().length > 1 && S.viewer != null && !online() ? `Kaarten van ${name(S.viewer)}` : 'Jouw kaarten');
-    box.innerHTML = cards.length ? cards.map(c => cardHTML(c)).join('') : '<p class="hint">Verborgen</p>';
+    const key = cards.join(',') || '-';
+    if (box.dataset.key === key) return; // niets veranderd: laat de kaarten (en hun animatie) staan
+    const deal = !!cards.length && !box.dataset.key.includes(cards[0]) && !FX.reduce();
+    box.dataset.key = key;
+    box.innerHTML = cards.length ? cards.map((c, i) => cardHTML(c, deal ? 'deal" style="--i:' + i : '')).join('') : '<p class="hint">Verborgen</p>';
+    if (deal) { SND.paper(); }
   }
 
   // tabbladen en geluid
@@ -819,6 +893,7 @@
     const light = P.theme === 'licht' || (P.theme === 'auto' && darkMq && !darkMq.matches);
     h.classList.toggle('light', light);
     h.classList.toggle('calm', !!P.calm);
+    FX.buzzOn = P.haptic !== false;
     const mc = document.querySelector('meta[name=theme-color]'); if (mc) mc.setAttribute('content', light ? '#F2EADB' : '#1E2A33');
     if (P.calm) { S.heroSnow && S.heroSnow.stop && S.heroSnow.stop(); S.boardSnow && S.boardSnow.stop && S.boardSnow.stop(); }
   }
@@ -846,13 +921,16 @@
       <div><dt>Vaakst de dader</dt><dd>${top ? esc(suspectOf(top[0]).short) + ` <small>(${top[1]}×)</small>` : '–'}</dd></div>
       <div><dt>Zaken opgelost</dt><dd>${ss.solved} van ${ss.total}</dd></div>
       <div><dt>Sterren</dt><dd>${ss.stars} van ${ss.total * 3}</dd></div>
-    </dl>`;
+      ${window.CD_MEDALS ? `<div><dt>Medailles</dt><dd>${window.CD_MEDALS.count().got} van ${window.CD_MEDALS.count().total}</dd></div>` : ''}
+    </dl>${window.CD_MEDALS ? '<button type="button" class="btn ghost" id="setMedals">Bekijk de prijzenkast</button> ' : ''}`;
   }
   async function resetProgress() {
-    const v = await modal(`<h2>Voortgang wissen?</h2><p>Alle sterren, opgeloste zaken en statistieken worden gewist. Je instellingen blijven bewaard. Dit kun je niet ongedaan maken.</p>
+    const v = await modal(`<h2>Voortgang wissen?</h2><p>Alle sterren, opgeloste zaken, medailles, zaken van de dag en statistieken worden gewist. Je instellingen blijven bewaard. Dit kun je niet ongedaan maken.</p>
       <div class="modal-actions"><button class="btn" data-v="no" autofocus>Nee, bewaren</button><button class="btn danger" data-v="yes">Ja, alles wissen</button></div>`, { cancel: 'no', cls: 'paper-dlg' });
     if (v !== 'yes') return false;
     try { Object.keys(localStorage).filter(k => k.startsWith('cd-stars-') || k === STATS_KEY).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    if (window.CD_MEDALS) window.CD_MEDALS.reset();
+    if (window.CD_DAILY) window.CD_DAILY.reset();
     if (window.CD_STORY) window.CD_STORY.renderCaseList();
     toast('Voortgang gewist');
     return true;
@@ -875,6 +953,7 @@
         <p class="set-label">Kleuren</p>
         <div class="seg" role="radiogroup" aria-label="Kleuren">${[['donker', 'Nacht (donker)'], ['licht', 'Daglicht (licht)'], ['auto', 'Zoals mijn apparaat']].map(([k, l]) => `<label class="seg-opt"><input type="radio" name="theme" value="${k}" ${S.prefs.theme === k ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
         <label class="check"><input type="checkbox" id="setCalm" ${S.prefs.calm ? 'checked' : ''}> Minder beweging: geen sneeuw, zoom en vuurwerk</label>
+        <label class="check"><input type="checkbox" id="setHaptic" ${S.prefs.haptic !== false ? 'checked' : ''}> Trillen bij dobbelen, kaarten en winst <small>(op telefoons met Android)</small></label>
         <label class="check"><input type="checkbox" id="setTv" ${window.CD_TV && window.CD_TV.on() ? 'checked' : ''}> Tv-stand: groter beeld, spelen met de pijltjes en OK</label>
       </fieldset>
       <fieldset class="set-group"><legend>Spel</legend>
@@ -899,8 +978,10 @@
       body.querySelectorAll('input[name=font]').forEach(r => r.addEventListener('change', () => { S.prefs.font = r.value; saveSettings(); }));
       body.querySelectorAll('input[name=theme]').forEach(r => r.addEventListener('change', () => { S.prefs.theme = r.value; saveSettings(); }));
       body.querySelector('#setCalm').addEventListener('change', e => { S.prefs.calm = e.target.checked; saveSettings(); if (!S.prefs.calm) { const sn = $('#game').hidden ? S.heroSnow : S.boardSnow; sn && sn.start && sn.start(); } });
+      body.querySelector('#setHaptic').addEventListener('change', e => { S.prefs.haptic = e.target.checked; saveSettings(); if (e.target.checked) FX.buzz('show'); });
       body.querySelector('#setHelp').addEventListener('change', e => { S.prefs.help = e.target.checked; saveSettings(); if (S.game && S.mode !== 'story') renderNotes(); });
       body.querySelector('#setConfirm').addEventListener('change', e => { S.prefs.confirm = e.target.checked; saveSettings(); });
+      const sm = body.querySelector('#setMedals'); if (sm) sm.addEventListener('click', () => { const dlg = body.closest('dialog'); if (dlg) dlg.close('ok'); window.CD_MEDALS.open(); });
       body.querySelector('#setReset').addEventListener('click', async () => { const dlg = body.closest('dialog'); if (dlg) dlg.close('ok'); await resetProgress(); });
       sync();
     } }).then(v => { if (v === 'howto') window.CD_HOWTO.open(); else if (v === 'about') openAbout(); });

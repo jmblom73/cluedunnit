@@ -200,7 +200,7 @@
     const motiveOk = res.m === sol.motive;
     const inTime = T.time <= c.goodTime;
     const stars = core ? 1 + (motiveOk ? 1 : 0) + (motiveOk && inTime ? 1 : 0) : 0;
-    if (core) { store.set(c.id, stars); SND.win(); await FX.fireworks(4); } else SND.fail();
+    if (core) { store.set(c.id, stars); SND.win(); FX.buzz('win'); if (window.CD_MEDALS) window.CD_MEDALS.check({ story: c.id, stars }); await FX.fireworks(4); } else { SND.fail(); FX.buzz('lose'); }
     const next = nextChapter(c);
     const solCards = ['s:' + sol.s, 'w:' + sol.w, 'r:' + sol.r];
     const notes = [];

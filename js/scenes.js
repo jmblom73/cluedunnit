@@ -6,7 +6,7 @@
   // Zet hier een naam bij zodra het beeld in media/ staat (zie assets/PROMPTS.md).
   // portraits: 'euphemia', 'rory', 'ebenezer', 'agnes', 'callum', 'isla', 'grant' -> media/portret-<id>.webp
   // plates: zaak-id, bijv. 'hogmanay' -> media/zaak-hogmanay.webp
-  const ASSETS = { portraits: ['euphemia', 'rory', 'ebenezer', 'agnes', 'callum', 'isla', 'grant'], hero: true, bg: true, cardback: true, envelope: true, crest: true, endings: ['euphemia', 'rory', 'ebenezer', 'agnes', 'callum', 'isla'], rooms: ['klokkentoren', 'bibliotheek', 'hal', 'wapenkamer', 'wijnkelder', 'kapel', 'tuin', 'kennels', 'botenhuis', 'smidse', 'herberg', 'pastorie'], tiles: ['kasteel', 'landgoed', 'dorp'], weapons: ['claymore', 'haggis', 'deerhound', 'sgian', 'curling', 'karaf'], plates: ['hogmanay', 'loch', 'doedelzak', 'haggis', 'spook', 'toast', 'dertien', 'inkt', 'smid', 'burns', 'blaffen', 'schaduw1', 'schaduw2', 'schaduw3'] };
+  const ASSETS = { medals: true, daily: true, portraits: ['euphemia', 'rory', 'ebenezer', 'agnes', 'callum', 'isla', 'grant'], hero: true, bg: true, cardback: true, envelope: true, crest: true, endings: ['euphemia', 'rory', 'ebenezer', 'agnes', 'callum', 'isla'], rooms: ['klokkentoren', 'bibliotheek', 'hal', 'wapenkamer', 'wijnkelder', 'kapel', 'tuin', 'kennels', 'botenhuis', 'smidse', 'herberg', 'pastorie'], tiles: ['kasteel', 'landgoed', 'dorp'], weapons: ['claymore', 'haggis', 'deerhound', 'sgian', 'curling', 'karaf'], plates: ['hogmanay', 'loch', 'doedelzak', 'haggis', 'spook', 'toast', 'dertien', 'inkt', 'smid', 'burns', 'blaffen', 'schaduw1', 'schaduw2', 'schaduw3'] };
 
   // welke plek hoort bij de plaat (de plek van het begin, nooit de oplossing)
   const PLACE = { hogmanay: 'wapenkamer', loch: 'botenhuis', doedelzak: 'kapel', haggis: 'pastorie', spook: 'tuin', toast: 'wijnkelder',
@@ -107,6 +107,7 @@
     if (ASSETS.bg) H.add('bg-paint');
     if (ASSETS.cardback) H.add('has-cardback');
     if (ASSETS.envelope) H.add('has-envelope');
+    if (ASSETS.daily) H.add('has-daily');
     if (ASSETS.crest) {
       const t = document.getElementById('title');
       if (t && !document.querySelector('.crest')) { const im = document.createElement('img'); im.className = 'crest'; im.src = 'media/wapenschild.webp'; im.alt = ''; im.width = 160; im.height = 160; t.after(im); }
