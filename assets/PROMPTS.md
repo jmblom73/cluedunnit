@@ -276,7 +276,14 @@ Dawn on New Year's morning 1887 in the snowy courtyard of a Scottish baronial ca
 
 ## Deel 9 – Medailles en de zaak van de dag (4 stuks, nieuw in sw v36)
 
-Het spel werkt al zonder deze beelden: de medailles en het kaartje van de zaak van de dag zijn nu in code getekend. Met deze beelden worden ze mooier. Zet ze in `assets/raw/` en zeg het, dan bouw ik ze in. Het symbool op elke medaille (sleutel, maan, vos …) blijft in code getekend, daarom moet het midden van de medaille leeg zijn.
+Het spel werkt al zonder deze beelden: de medailles en het kaartje van de zaak van de dag zijn nu in code getekend. Met deze beelden worden ze mooier. Vink af wat klaar is:
+
+- [ ] 1. Medaille brons
+- [ ] 2. Medaille zilver
+- [ ] 3. Medaille goud
+- [ ] 4. Zaak van de dag
+
+Zet ze in `assets/raw/` en zeg het, dan bouw ik ze in. Het symbool op elke medaille (sleutel, maan, vos …) blijft in code getekend, daarom moet het midden van de medaille leeg zijn.
 
 ### 1-3. Medaille brons, zilver en goud
 **Bestanden:** `assets/raw/medaille-brons.png`, `assets/raw/medaille-zilver.png`, `assets/raw/medaille-goud.png` (vierkant, 512 x 512)
@@ -298,4 +305,7 @@ A still life on an old oak desk in a Scottish castle study on a winter morning i
 - [x] 2 achtergronden (media/achtergrond-nacht.webp, achtergrond-dag.webp)
 - [x] Kaartrug, envelop, wapenschild (media/kaartrug.webp, envelop.webp, wapenschild.webp)
 - [x] 6 slotbeelden (media/slot-<id>.webp)
-- [ ] 3 medailles en de zaak van de dag (deel 9)
+- [ ] Medaille brons (assets/raw/medaille-brons.png)
+- [ ] Medaille zilver (assets/raw/medaille-zilver.png)
+- [ ] Medaille goud (assets/raw/medaille-goud.png)
+- [ ] Zaak van de dag (assets/raw/dagzaak.png)
