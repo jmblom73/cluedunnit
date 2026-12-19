@@ -14,7 +14,7 @@
     suggest: { target: '#actions [data-act=suggest]', text: 'Je staat in een kamer. Doe een vermoeden: kies wie het deed en waarmee. De kamer is die waar je nu staat.', wait: true },
     result: { target: '#notes', text: 'Kijk in je notitieboek: wat je net te zien kreeg, is weggestreept. Kreeg je niets te zien? Dan heeft niemand die kaarten, en zitten ze misschien in de envelop.', next: 'log' },
     log: { target: '#tabLog', text: 'Onder <b>Verslag</b> lees je wat de anderen vragen en wie er een kaart liet zien. Daar kun je ook veel van leren.', next: 'accuse' },
-    accuse: { target: '#actions [data-act=accuse]', text: 'Zo speel je verder. Blijft er per rij nog één kaart over? Druk dan op <b>Beschuldigen</b>. Goed, dan win je. Fout, dan kun je niet meer winnen. Succes!', next: 'done', last: true }
+    accuse: { target: '#actions [data-act=accuse]', text: 'Zo speel je verder. Blijft er per rij nog één kaart over? Druk dan op <b>Beschuldigen</b>. Goed, dan win je. Fout, dan kun je niet meer winnen. Na afloop zie je bij <b>Terugblik</b> wanneer je het al had kunnen weten. Succes!', next: 'done', last: true }
   };
 
   function coach() {

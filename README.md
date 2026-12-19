@@ -2,9 +2,9 @@
 
 Een detectivespel voor het hele gezin. Kasteel Dunmorrach, oudejaarsnacht 1887: wie heeft Sir Alasdair van het leven beroofd, waarmee en waar?
 
-![Het startscherm](media/intro.gif)
+![Het startscherm met de zaak van de dag](media/intro.gif)
 
-![Een paar beurten tegen de computer](media/spel.gif)
+![Een paar beurten tegen de computer, en de envelop aan het eind](media/spel.gif)
 
 ![De verhaalmodus](media/verhaal.gif)
 
@@ -16,7 +16,7 @@ Open `index.html` in je browser (dubbelklikken is genoeg). Er is geen internet n
 - **Online**, ieder op een eigen telefoon, tablet of computer: 2 tot 6 mensen plus computerspelers, tegen elkaar of samen. Zie hieronder.
 - Computerspelers op drie niveaus: Makkelijk, Normaal en Sluw.
 - Extra regels (los aan of uit te zetten): de nacht, de klokkentoren met geruchten, mist, geheime gangen en het rijtuig.
-- Nieuw? Klik op het startscherm op **Zo speel je** voor de regels in negen korte stappen (envelop, rondlopen, vermoeden, antwoorden, wegstrepen, beschuldigen, de nacht, de verhaalmodus en handige tips).
+- Nieuw? Klik op het startscherm op **Zo speel je** voor de regels in elf korte stappen (envelop, rondlopen, vermoeden, antwoorden, wegstrepen, beschuldigen, de nacht, de ontknoping, zaak van de dag en medailles, de verhaalmodus en handige tips).
 - Liever meteen proberen? Kies **Oefenpotje met uitleg**: inspecteur Grant speelt met je mee en legt bij elke stap uit wat je moet doen (tegen 2 makkelijke computerspelers, zonder extra regels). Je kunt de uitleg altijd stoppen.
 - Extra regels: **de nacht** (20:00 tot 06:00, een half uur per ronde; om 06:00 ontsnapt de dader), **de klokkentoren** (elk uur krijgt wie het minst weet een gerucht), **mist** (op het landgoed 2 stappen minder), **geheime gangen** (Bibliotheek–Klokkentoren en Wijnkelder–Kapelruïne) en **het rijtuig** (Kennels–Smidse).
 - Verhaalmodus: los als inspecteur Elspeth Grant elf losse zaken op, van makkelijk tot moeilijk, en de lange zaak *De lange schaduw van Dunmorrach* in drie hoofdstukken. Elk hoofdstuk gaat open als het vorige is opgelost. Alles samen duurt zo'n vier tot vijf uur. Sommige plekken zitten op slot tot je de juiste aanwijzing hebt. Vind aanwijzingen, verhoor verdachten en verdien tot drie sterren per zaak.

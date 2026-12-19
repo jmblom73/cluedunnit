@@ -1255,3 +1255,13 @@ html.has-daily .daily-card { background: linear-gradient(90deg, rgba(14,21,26,.9
 html.light.has-daily .daily-card { background: linear-gradient(90deg, rgba(14,21,26,.94) 0%, rgba(14,21,26,.82) 55%, rgba(14,21,26,.25) 100%), url(../media/dagzaak.webp) right center / cover; color: #E6ECEF; }
 html.light.has-daily .daily-text p b { color: #E6ECEF; }
 html.light.has-daily .daily-text p { color: #AEBBC3; }
+
+/* ---------- Zo speel je: ontknoping en medailles (sw v38) ---------- */
+.ht-finale { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ht-finale .ht-tipchip { font-family: var(--display); }
+.ht-medals { display: flex; gap: 14px; justify-content: center; align-items: flex-end; }
+.ht-medals img { width: 72px; height: 96px; filter: drop-shadow(0 4px 6px rgba(0,0,0,.4)); animation: htmedal .6s cubic-bezier(.3,1.5,.5,1) both; }
+.ht-medals img:nth-child(2) { width: 84px; height: 112px; }
+@keyframes htmedal { from { transform: translateY(20px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+html.calm .ht-medals img { animation: none; }
+.ht-env-img { width: 170px; height: auto; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); animation: htmedal .6s ease-out both; }
