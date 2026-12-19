@@ -57,6 +57,8 @@
   const stars = id => { try { return +(localStorage.getItem('cd-stars-' + id) || 0); } catch (e) { return 0; } };
 
   function medalSVG(m, on) {
+    const A = window.CD_SCENES && window.CD_SCENES.ASSETS;
+    if (A && A.medals) return `<span class="medal-img tier-${m.tier} ${on ? 'on' : 'off'}" aria-hidden="true"><img src="media/medaille-${m.tier}.webp" alt="" width="360" height="480"><svg class="medal-ico" viewBox="0 0 40 40">${IC[m.icon] || IC.star}</svg></span>`;
     return `<svg class="medal-svg tier-${m.tier} ${on ? 'on' : 'off'}" viewBox="0 0 64 80" aria-hidden="true">
       <path class="ribbon" d="M18 0h12l6 26H24zM34 0h12l-6 26H28z"/>
       <circle class="rim" cx="32" cy="48" r="26"/><circle class="disc" cx="32" cy="48" r="21"/>

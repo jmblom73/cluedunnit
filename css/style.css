@@ -1240,3 +1240,18 @@ html.light .daily-text p b { color: #1E2A33; }
 html.calm .medal-pop .medal-svg, html.calm .medal-item.on .medal-svg { animation: none; }
 .medal-pop[popover] { margin: 0; inset: 18px auto auto 50%; overflow: visible; }
 .medal-pop[popover]::backdrop { display: none; }
+
+/* ---------- geschilderde medailles en de zaak van de dag (sw v37) ---------- */
+.medal-img { position: relative; display: block; width: 60px; height: 80px; flex: none; }
+.medal-img img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 3px 4px rgba(0,0,0,.35)); }
+.medal-img .medal-ico { position: absolute; left: 31%; top: 50.5%; width: 38%; height: auto; fill: rgba(70,45,12,.78); stroke: rgba(70,45,12,.78); mix-blend-mode: multiply; }
+.medal-img.tier-zilver .medal-ico { fill: rgba(40,52,60,.75); stroke: rgba(40,52,60,.75); }
+.medal-img.off { filter: grayscale(1); opacity: .35; }
+.medal-item .medal-img { width: 72px; height: 96px; }
+.medal-item.on .medal-img { animation: shine 3s ease-in-out infinite; }
+.medal-pop .medal-img { animation: medalspin 1s ease-out; }
+html.calm .medal-item.on .medal-img, html.calm .medal-pop .medal-img { animation: none; }
+html.has-daily .daily-card { background: linear-gradient(90deg, rgba(14,21,26,.94) 0%, rgba(14,21,26,.82) 55%, rgba(14,21,26,.25) 100%), url(../media/dagzaak.webp) right center / cover; }
+html.light.has-daily .daily-card { background: linear-gradient(90deg, rgba(14,21,26,.94) 0%, rgba(14,21,26,.82) 55%, rgba(14,21,26,.25) 100%), url(../media/dagzaak.webp) right center / cover; color: #E6ECEF; }
+html.light.has-daily .daily-text p b { color: #E6ECEF; }
+html.light.has-daily .daily-text p { color: #AEBBC3; }
