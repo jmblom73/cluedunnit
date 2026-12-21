@@ -1340,3 +1340,7 @@ body.culprit-game #notes .sp-tag.lost { background: #6F9A6A; color: #fff; }
 body.culprit-game #notes .sp-secret { background: rgba(178,58,72,.12); border-color: #C58E95; }
 body.culprit-game #notes .lies i { background: #CDBB97; }
 body.culprit-game #notes .lies i.on { background: linear-gradient(180deg, #F2C14E 0 30%, #B23A48 30%); }
+/* geschilderde beelden voor het daderspel en de verrassingen (sw v40) */
+.ev-card img { width: 150px; height: 150px; mix-blend-mode: multiply; margin: 2px 0 4px; }
+.secret .secret-pic { width: calc(100% + 52px); max-width: none; height: auto; margin: -24px -26px 0; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px 10px 0 0; mask-image: linear-gradient(#000 70%, transparent); -webkit-mask-image: linear-gradient(#000 70%, transparent); }
+.secret .secret-pic + .portrait { margin-top: -70px; position: relative; }

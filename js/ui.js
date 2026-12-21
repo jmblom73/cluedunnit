@@ -143,7 +143,9 @@
   function showSecret() {
     const g = S.game; const me = g.players[g.culpritIdx]; const sol = g.solution; const s = suspectOf(me.suspect);
     SND.reveal();
-    return modal(`<div class="secret">${ART.portrait(s.id, s.color)}<h2>Jij deed het.</h2>
+    const A = window.CD_SCENES && window.CD_SCENES.ASSETS;
+    const head = A && A.culprit ? `<img class="secret-pic" src="media/geheim.webp" alt="" width="1280" height="720">` : '';
+    return modal(`<div class="secret">${head}${ART.portrait(s.id, s.color)}<h2>Jij deed het.</h2>
       <p>Niemand zag het. Jij, ${esc(s.name)}, deed het met ${esc(withW(sol.w))}, in ${esc(inR(sol.r))}. Deze drie kaarten zitten in de envelop, en jij bent de enige die het weet.</p>
       <div class="cards-row">${[sol.s, sol.w, sol.r].map(c => cardHTML(c)).join('')}</div>
       <ul class="culprit-goals"><li><b>Vlucht</b>: sta na middernacht in het Botenhuis, daar ligt een roeiboot klaar.</li><li><b>Houd vol</b> tot de zon opkomt om 06:00.</li><li><b>Laat ze falen</b>: zit elke speurder ernaast, dan ben je vrij.</li></ul>
@@ -313,7 +315,9 @@
     const wrap = document.querySelector('.board-wrap'); if (!wrap) return;
     wrap.querySelectorAll('.ev-card').forEach(x => x.remove());
     const el = document.createElement('div'); el.className = 'ev-card'; el.setAttribute('role', 'status');
-    el.innerHTML = `<small>Verrassing van het uur</small><svg viewBox="0 0 40 40" aria-hidden="true">${EV_ICON[e.id] || ''}</svg><b>${esc(e.title)}</b><span>${esc(e.text)}</span>`;
+    const A = window.CD_SCENES && window.CD_SCENES.ASSETS;
+    const pic = A && A.events && A.events.includes(e.id) ? `<img src="media/verrassing-${e.id}.webp" alt="" width="320" height="320">` : `<svg viewBox="0 0 40 40" aria-hidden="true">${EV_ICON[e.id] || ''}</svg>`;
+    el.innerHTML = `<small>Verrassing van het uur</small>${pic}<b>${esc(e.title)}</b><span>${esc(e.text)}</span>`;
     wrap.appendChild(el);
     SND.paper(); if (e.id === 'vuurwerk') FX.fireworks(2); if (e.id === 'storm' || e.id === 'stroom') FX.lightning();
     const stay = 5200 / Math.max(1, S.speed / 1.2);
@@ -788,7 +792,9 @@
       if (humanWon) { SND.win(); FX.buzz('win'); await FX.fireworks(5); } else { SND.fail(); FX.buzz('lose'); }
     } else if (g.endReason === 'dawn') { title = 'De zon komt op'; text = 'De sneeuw smelt van de weg, en de dader verdwijnt in de ochtendmist.'; SND.fail(); FX.buzz('lose'); }
     else { title = 'De zaak blijft open'; text = g.endReason === 'humansOut' ? 'Elke beschuldiging was mis. Niemand aan tafel kan de zaak nu nog oplossen.' : 'Er is niemand meer over die de zaak kan oplossen.'; }
-    const endImg = window.CD_SCENES ? window.CD_SCENES.ending(cardKey(sol.s), cardKey(sol.w)) : '';
+    let endImg = window.CD_SCENES ? window.CD_SCENES.ending(cardKey(sol.s), cardKey(sol.w)) : '';
+    // daderspel gewonnen: de roeiboot of de koets in plaats van de arrestatie
+    if (S.culprit && wonHere && window.CD_SCENES && window.CD_SCENES.ASSETS.culprit) endImg = `<div class="ending-pic"><img class="ending-img" src="media/${g.endReason === 'escaped' ? 'ontsnapt' : 'vrij'}.webp" alt="" width="1280" height="720"></div>`;
     const F = window.CD_FINALE;
     // eerst de envelop met het lakzegel, dan het verhaal
     if (F) {
