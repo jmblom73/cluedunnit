@@ -288,6 +288,64 @@ A single round Victorian medal made of polished BRONZE, hanging from a short mos
 **Prompt:**
 A still life on an old oak desk in a Scottish castle study on a winter morning in 1887: a folded Victorian newspaper whose columns are only soft blurry unreadable grey lines, a brass magnifying glass lying on it, an open brass pocket watch, a burning candle and a sealed letter with a red wax seal. Pale blue morning light from a frosted window on the left, warm candlelight on the right, the left half of the image stays calm and darker so text can be placed over it, wide 16:9 composition. Painted in the style of a 19th-century Scottish oil painting, Victorian era 1887, rich visible brushstrokes, slightly aged varnish, family-friendly, no gore, no text, no lettering, no readable words, no watermark, no frame.
 
+## Deel 10 – Speel de dader en de verrassingen van het uur (10 stuks, nieuw in sw v39)
+
+Het spel werkt al zonder deze beelden. Met deze beelden wordt het mooier. Zet ze in `assets/raw/` en zeg het, dan bouw ik ze in. Ook hier: geen gezicht van een dader, want elke verdachte kan de dader zijn.
+
+### 1. Ontsnapt met de roeiboot (eindscherm als je wint door te vluchten)
+**Bestand:** `assets/raw/ontsnapt.png` · Formaat breed **16:9**. Doel 1280 × 720.
+**Prompt:**
+Night on a frozen Scottish loch in 1887, a single small wooden rowing boat slipping away through a dark channel of open water between the ice, a cloaked and hooded figure seen only from behind at the oars, face never visible, a lantern at the bow. Behind, on the shore, the lit windows of a baronial castle and a tiny wooden boathouse with two figures with lanterns arriving too late. Moonlight, falling snow, a faint green aurora in the sky. The boat sits on the right third, the left half stays calm and dark for text, wide 16:9 composition. Painted in the style of a 19th-century Scottish oil painting, Victorian era 1887, rich visible brushstrokes, slightly aged varnish, family-friendly, no gore, no text, no lettering, no watermark, no frame.
+
+### 2. Vrij bij dageraad (eindscherm als je volhoudt of als alle speurders falen)
+**Bestand:** `assets/raw/vrij.png` · Formaat breed **16:9**. Doel 1280 × 720.
+**Prompt:**
+Sunrise on New Year's morning 1887 on a snowy Highland road winding away from a Scottish baronial castle by a loch. A black Victorian coach with two horses drives away towards the pink and gold mountains, seen from behind, a gloved hand raising a glass of whisky at the coach window, no face visible. The castle stays small in the background, the lower left corner stays calm and empty, wide 16:9 composition. Painted in the style of a 19th-century Scottish oil painting, Victorian era 1887, rich visible brushstrokes, slightly aged varnish, family-friendly, no gore, no text, no lettering, no watermark, no frame.
+
+### 3. Jouw geheim (venster bij het begin van Speel de dader)
+**Bestand:** `assets/raw/geheim.png` · Formaat breed **16:9**. Doel 1280 × 720.
+**Prompt:**
+A close-up still life by candlelight in a dark Scottish castle corridor in 1887: a gloved hand slipping a sealed cream envelope with a red stag wax seal into the inside pocket of a dark coat, a single candle flame, deep shadows, a tartan sleeve edge. Only the hand and the envelope are visible, no face, no person in view. The right half stays dark and calm for text, wide 16:9 composition. Painted in the style of a 19th-century Scottish oil painting, Victorian era 1887, rich visible brushstrokes, slightly aged varnish, family-friendly, no gore, no text, no lettering, no watermark, no frame.
+
+### 4-10. De zeven verrassingen van het uur
+Kleine plaatjes op het kaartje dat bij de klokslag over het bord komt, net als de wapens: Claude haalt het wit weg. **Formaat** vierkant **1:1**, doel 512 × 512.
+
+#### 1. Het spook van de laird
+**Bestand:** `assets/raw/verrassing-spook.png`
+**Prompt:**
+A translucent pale-blue ghostly figure of an old Scottish laird in a kilt and plaid, drifting through an open castle doorway, a cold wind blowing a candle flame sideways, gentle and a little eerie rather than scary. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes, centred, filling about 75 percent of a square picture, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no text, no lettering, no numbers, no watermark, family-friendly.
+
+#### 2. Alle kaarsen waaien uit
+**Bestand:** `assets/raw/verrassing-stroom.png`
+**Prompt:**
+A Victorian brass candlestick with three candles that have just been blown out, thin curls of grey smoke rising, a few drops of wax, dark blue-grey watercolour around it to suggest sudden darkness. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes, centred, filling about 75 percent of a square picture, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no text, no lettering, no numbers, no watermark, family-friendly.
+
+#### 3. Sneeuwstorm
+**Bestand:** `assets/raw/verrassing-storm.png`
+**Prompt:**
+A small Victorian horse-drawn carriage stuck in deep snow on a country road, a horse with its head down, heavy slanting snowfall and swirling wind. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes, centred, filling about 75 percent of a square picture, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no text, no lettering, no numbers, no watermark, family-friendly.
+
+#### 4. Vuurwerk boven het loch
+**Bestand:** `assets/raw/verrassing-vuurwerk.png`
+**Prompt:**
+Bursts of Victorian fireworks in gold, red and green above a small silhouetted Scottish castle on a frozen loch, reflections on the ice. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes, centred, filling about 75 percent of a square picture, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no text, no lettering, no numbers, no watermark, family-friendly.
+
+#### 5. De doedelzak roept
+**Bestand:** `assets/raw/verrassing-doedelzak.png`
+**Prompt:**
+A set of Scottish bagpipes with a tartan bag and three drones, ribbons fluttering, a few musical notes drawn as small ink swirls (not readable notation). Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes, centred, filling about 75 percent of a square picture, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no text, no lettering, no numbers, no watermark, family-friendly.
+
+#### 6. De klok loopt achter
+**Bestand:** `assets/raw/verrassing-klok.png`
+**Prompt:**
+An old church tower clock face with Roman-style tick marks but no numbers, its hands being turned back, a small curved arrow drawn in ink showing the hands going backwards. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes, centred, filling about 75 percent of a square picture, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no text, no lettering, no numbers, no watermark, family-friendly.
+
+#### 7. Lantaarns op het landgoed
+**Bestand:** `assets/raw/verrassing-lantaarn.png`
+**Prompt:**
+A row of three glowing Victorian iron lanterns on posts along a snowy garden path, warm yellow light pushing back a soft grey mist. Hand-drawn ink and watercolour illustration in the style of a Victorian estate map from 1887, fine sepia-brown ink linework, soft transparent watercolour washes, centred, filling about 75 percent of a square picture, on a plain flat pure white background with no paper texture, no shadow on the background, no border, no frame, no text, no lettering, no numbers, no watermark, family-friendly.
+
+
 ## Status
 - [x] 7 portretten (ingebouwd als media/portret-<naam>.webp)
 - [x] 14 sfeerplaten (ingebouwd als media/zaak-<id>.webp)
@@ -302,3 +360,13 @@ A still life on an old oak desk in a Scottish castle study on a winter morning i
 - [x] Medaille zilver (ingebouwd als media/medaille-zilver.webp)
 - [x] Medaille goud (ingebouwd als media/medaille-goud.webp)
 - [x] Zaak van de dag (ingebouwd als media/dagzaak.webp)
+- [ ] Ontsnapt met de roeiboot (assets/raw/ontsnapt.png)
+- [ ] Vrij bij dageraad (assets/raw/vrij.png)
+- [ ] Jouw geheim (assets/raw/geheim.png)
+- [ ] Verrassing: Het spook van de laird (assets/raw/verrassing-spook.png)
+- [ ] Verrassing: Alle kaarsen waaien uit (assets/raw/verrassing-stroom.png)
+- [ ] Verrassing: Sneeuwstorm (assets/raw/verrassing-storm.png)
+- [ ] Verrassing: Vuurwerk boven het loch (assets/raw/verrassing-vuurwerk.png)
+- [ ] Verrassing: De doedelzak roept (assets/raw/verrassing-doedelzak.png)
+- [ ] Verrassing: De klok loopt achter (assets/raw/verrassing-klok.png)
+- [ ] Verrassing: Lantaarns op het landgoed (assets/raw/verrassing-lantaarn.png)
