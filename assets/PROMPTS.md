@@ -292,6 +292,11 @@ A still life on an old oak desk in a Scottish castle study on a winter morning i
 
 Het spel werkt al zonder deze beelden. Met deze beelden wordt het mooier. Zet ze in `assets/raw/` en zeg het, dan bouw ik ze in. Ook hier: geen gezicht van een dader, want elke verdachte kan de dader zijn.
 
+**Welke Gemini-stijl?** Kies in Gemini eerst de gedeelde stijl, plak dan de prompt:
+- Beelden 1 tot 3 (ontsnapt, vrij, geheim): stijl **Schotse Studeerkamer Olieverf**, net als de zaak van de dag.
+- Beelden 4 tot 10 (de zeven verrassingen): stijl **Victoriaanse Inkt & Aquarel**, net als de wapens en kamers.
+De stijlzin aan het eind van elke prompt mag blijven staan, die zegt hetzelfde.
+
 ### 1. Ontsnapt met de roeiboot (eindscherm als je wint door te vluchten)
 **Bestand:** `assets/raw/ontsnapt.png` · Formaat breed **16:9**. Doel 1280 × 720.
 **Prompt:**
