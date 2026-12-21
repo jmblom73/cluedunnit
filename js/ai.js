@@ -10,14 +10,34 @@
       this.g = game; this.idx = idx; this.me = game.players[idx];
       this.level = this.me.level; this.style = D.SUSPECTS.find(s => s.id === this.me.suspect).style;
       this.n = game.players.length;
+      this.sizes = game.players.map(p => p.hand.length);
+      // Daderspel: één speler is de dader en mag liegen. Wie een tegenspraak vindt, weet wie dat is.
+      this.liar = null; this.exposed = false; this.onExpose = null;
+      this.reset();
+      this.me.brainKnown = () => this.knownCount();
+    }
+
+    reset() {
       this.k = {};          // k[card][owner] = 1 | 0, owner = spelerindex of 'E' (envelop)
       this.cons = [];       // { p, cards } – speler p heeft minstens één van deze kaarten
-      this.sizes = game.players.map(p => p.hand.length);
       E.ALL_CARDS.forEach(c => { this.k[c] = {}; });
-      this.me.hand.forEach(c => this.setYes(c, idx));
-      E.ALL_CARDS.forEach(c => { if (!this.me.hand.includes(c)) this.k[c][idx] = 0; });
-      this.me.brainKnown = () => this.knownCount();
+      this.me.hand.forEach(c => this.setYes(c, this.idx));
+      E.ALL_CARDS.forEach(c => { if (!this.me.hand.includes(c)) this.k[c][this.idx] = 0; });
+      if (this.exposed) this.setYes('s:' + this.g.players[this.liar].suspect, 'E');
       this.deduce();
+    }
+
+    // kan deze speurder een leugen doorzien? (makkelijke computerspelers letten niet zo op)
+    get wary() { return this.g.culpritIdx >= 0 && this.idx !== this.g.culpritIdx && this.level !== 'makkelijk'; }
+    clash(c, o) { const yes = this.owners().find(x => this.k[c][x] === 1); return this.k[c][o] === 0 || (yes != null && yes !== o); }
+    expose(why) {
+      if (this.exposed || this.replaying) return;
+      this.exposed = true; this.liar = this.g.culpritIdx; this.exposedWhy = why;
+      // alles opnieuw doordenken, maar nu zonder wat de leugenaar zei of naliet
+      this.replaying = true; this.reset();
+      this.g.log.forEach(e => this.observe(e));
+      this.replaying = false; this.deduce();
+      if (this.onExpose) this.onExpose(this, why);
     }
 
     owners() { return [...Array(this.n).keys(), 'E']; }
@@ -26,14 +46,24 @@
 
     observe(e) {
       if (e.type === 'suggestResult') {
-        if (e.by === this.idx && e.card) this.setYes(e.card, e.refuter);
+        if (e.by === this.idx && e.card) {
+          if (this.wary && this.clash(e.card, e.refuter)) return this.expose({ kind: 'show', card: e.card, p: e.refuter });
+          this.setYes(e.card, e.refuter);
+        }
         if (this.level !== 'makkelijk') {
-          e.passes.forEach(p => { if (p !== this.idx) e.cards.forEach(c => this.setNo(c, p)); });
+          const passes = this.exposed ? e.passes.filter(p => p !== this.liar) : e.passes;
+          if (this.wary) for (const p of passes) for (const c of e.cards) if (p !== this.idx && this.k[c][p] === 1) return this.expose({ kind: 'pass', card: c, p });
+          passes.forEach(p => { if (p !== this.idx) e.cards.forEach(c => this.setNo(c, p)); });
           if (e.refuter != null && e.by !== this.idx && e.refuter !== this.idx && this.level === 'sluw') this.cons.push({ p: e.refuter, cards: e.cards.slice() });
         }
         this.deduce();
       } else if (e.type === 'rumor' && e.to === this.idx) {
+        if (this.wary && this.clash(e.card, e.holder)) return this.expose({ kind: 'rumor', card: e.card, p: e.holder });
         this.setYes(e.card, e.holder); this.deduce();
+      } else if (e.type === 'whisper' && e.to === this.idx) {
+        if (this.exposed) return; // die leugenaar geloven we niet meer
+        if (this.wary && this.clash(e.card, e.holder)) return this.expose({ kind: 'whisper', card: e.card, p: e.holder });
+        if (!this.me.hand.includes(e.card)) { this.setYes(e.card, e.holder); this.deduce(); }
       } else if (e.type === 'accuse' && !e.ok && this.level === 'sluw') {
         this.failed = this.failed || []; this.failed.push([e.s, e.w, e.r]);
       }

@@ -42,7 +42,7 @@ for (let i = 0; i < N; i++) {
   const lv = ['makkelijk', 'normaal', 'sluw'];
   const n = 2 + (i % 5);
   const levels = Array.from({ length: n }, (_, j) => lv[(i + j) % 3]);
-  const r = playOne(1000 + i, levels, { night: i % 2 === 0 });
+  const r = playOne(1000 + i, levels, { night: i % 2 === 0, events: i % 3 === 0 });
   const key = r.winner ? r.winner.level : r.reason;
   stats[key] = (stats[key] || 0) + 1;
   stats.rounds = (stats.rounds || 0) + r.rounds;

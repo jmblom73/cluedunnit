@@ -65,6 +65,11 @@
       scene: () => `<div class="ht-night"><span class="ht-clock"><i class="h"></i><i class="m"></i></span><span class="ht-times"><b>20:00</b><span>→</span><b>06:00</b></span><span class="ht-sun"></span></div>`
     },
     {
+      title: 'Verrassingen van het uur',
+      text: 'Met deze extra regel gebeurt er bij elke klokslag iets onverwachts, tot de klok weer slaat. Vuurwerk boven het loch (twee ogen meer), een sneeuwstorm (geen rijtuig, één oog minder), alle kaarsen waaien uit (geen geheime gangen), de doedelzak roept iedereen naar de Grote Hal, het spook van de laird geeft elke speurder een gerucht, of de koster zet de klok een halfuur terug.',
+      scene: () => `<div class="ht-finale"><span class="ht-tipchip">Vuurwerk boven het loch</span><span class="ht-tipchip">Sneeuwstorm</span><span class="ht-tipchip">De doedelzak roept</span></div>`
+    },
+    {
       title: 'De ontknoping',
       text: 'Is de zaak voorbij? Dan breek je het lakzegel en komen de drie kaarten uit de envelop. Daarna lees je <b>Zo is het gegaan</b>: wanneer, waarom en hoe het gebeurde. Onder <b>Terugblik</b> zie je wie welke kaarten had, de hele nacht op een rij, en het moment waarop je het al had kunnen weten.',
       scene: () => `<div class="ht-finale"><img class="ht-env-img" src="media/envelop.webp" alt="" width="180" height="128"><span class="ht-tipchip">Zo is het gegaan</span><span class="ht-tipchip">Terugblik</span></div>`
@@ -73,6 +78,11 @@
       title: 'Zaak van de dag en medailles',
       text: 'Op de voorpagina staat elke dag een <b>zaak van de dag</b>: iedereen krijgt dezelfde kaarten en dezelfde dader. Alleen je eerste poging telt, en met <b>Deel je score</b> stuur je je tijd naar familie of vrienden. Voor van alles verdien je <b>medailles</b> in brons, zilver en goud. Die bekijk je in de <b>Prijzenkast</b>.',
       scene: () => `<div class="ht-medals">${['brons', 'goud', 'zilver'].map((t, k) => `<img src="media/medaille-${t}.webp" alt="" width="72" height="96" style="animation-delay:${k * 0.15}s">`).join('')}</div>`
+    },
+    {
+      title: 'Speel de dader',
+      text: 'Kies bovenaan <b>Speel de dader</b>. Nu zit jouw naam in de envelop en weet jij als enige waarmee en waar. De computerspelers zoeken jou. Je wint als je na middernacht met de <b>roeiboot</b> uit het Botenhuis vlucht, als je volhoudt tot 06:00, of als elke speurder de verkeerde beschuldigt. Je mag <b>drie keer liegen</b>: een kaart verzwijgen, of een speurder een vals gerucht influisteren. Wordt een leugen ontdekt, dan weet die speurder dat jij het was. Onder <b>Speurders</b> zie je hoe dicht ze bij de waarheid zitten.',
+      scene: () => `<div class="ht-finale">${face('euphemia')}<span class="ht-tipchip">Jij deed het.</span><span class="ht-tipchip">Roeiboot vanaf 00:00</span></div>`
     },
     {
       title: 'De verhaalmodus',
