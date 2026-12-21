@@ -85,7 +85,19 @@
       <div class="mode-switch seg" role="radiogroup" aria-label="Soort spel">
         <label><input type="radio" name="mode" value="classic" checked><span>Klassiek spel</span></label>
         <label><input type="radio" name="mode" value="story"><span>Verhaalmodus</span></label>
+        <label><input type="radio" name="mode" value="culprit"><span>Speel de dader</span></label>
       </div>
+
+      <section class="culprit-setup" hidden aria-labelledby="culpritTitle">
+        <h2 id="culpritTitle" class="case-head">Jij deed het.</h2>
+        <p class="hint">Deze keer zit jouw naam in de envelop, en jij weet als enige waarmee en waar. De computerspelers zoeken de dader: jou. Kom ermee weg op een van drie manieren:</p>
+        <ul class="culprit-goals">
+          <li><b>Vlucht</b> met de roeiboot: sta na middernacht in het Botenhuis.</li>
+          <li><b>Houd vol</b> tot de zon opkomt om 06:00.</li>
+          <li><b>Laat ze falen</b>: zit elke speurder er met een beschuldiging naast, dan ben je vrij.</li>
+        </ul>
+        <p class="hint">Je mag drie keer liegen: een kaart verzwijgen, of een speurder een vals gerucht influisteren. Maar let op: wie je op een tegenspraak betrapt, weet meteen dat jij het was.</p>
+      </section>
 
       <section class="story-setup" hidden aria-labelledby="caseTitle">
         <h2 id="caseTitle" class="case-head">Het casusboek van inspecteur Grant</h2>
@@ -93,7 +105,7 @@
         <div id="caseList" class="case-list"></div>
       </section>
 
-      <fieldset class="classic-only">
+      <fieldset class="classic-only not-culprit">
         <legend>Hoeveel mensen spelen er?</legend>
         <div class="seg" role="radiogroup">
           <label><input type="radio" name="humans" value="1" checked><span>Alleen</span></label>
@@ -134,6 +146,7 @@
         <label class="check"><input type="checkbox" name="fog" checked><span><b>Mist</b> over het landgoed</span></label>
         <label class="check"><input type="checkbox" name="passages" checked><span><b>Geheime gangen</b> achter wandtapijten</span></label>
         <label class="check"><input type="checkbox" name="carriage" checked><span><b>Het rijtuig</b> tussen Kennels en Smidse</span></label>
+        <label class="check"><input type="checkbox" name="events" checked><span><b>Verrassingen van het uur</b>: elke klokslag gebeurt er iets onverwachts</span></label>
       </fieldset>
 
       <button type="submit" class="btn primary big classic-only" id="startBtn">Begin de nacht</button>
@@ -163,6 +176,7 @@
       <div class="clock-row">
         <span id="clockLabel" class="clock">20:00</span><span id="dawnLabel" class="dawn">zon op om 06:00</span>
         <span id="fogLabel" class="fog-chip" hidden>Mist op het landgoed</span>
+        <span id="evLabel" class="fog-chip ev-chip" hidden></span>
         <button class="icon-btn" id="settingsBtn" title="Snelheid en geluid">Instellingen</button>
         <button class="icon-btn" id="menuBtn">Menu</button>
       </div>

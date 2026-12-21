@@ -25,6 +25,11 @@
     star: '<path d="M20 5l4.5 9.5 10.5 1.3-7.7 7.2 2 10.4L20 28.3l-9.3 5.1 2-10.4-7.7-7.2 10.5-1.3z"/>',
     stars: '<path d="M11 8l2.6 5.4 5.9.8-4.3 4 1 5.9L11 21.3l-5.2 2.8 1-5.9-4.3-4 5.9-.8zM29 8l2.6 5.4 5.9.8-4.3 4 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4 5.9-.8zM20 20l2.6 5.4 5.9.8-4.3 4 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4 5.9-.8z"/>',
     tower: '<path d="M13 33V14l7-8 7 8v19z"/><rect x="18" y="16" width="4" height="6" fill="#000" opacity=".35"/>',
+    boat: '<path d="M5 24h30l-5 8H10z"/><path d="M20 6v16M20 7l9 12h-9" stroke-width="2.4" fill="none"/>',
+    mask: '<path d="M6 14c5-3 23-3 28 0-1 9-6 14-14 14S7 23 6 14z"/><ellipse cx="14" cy="18" rx="3" ry="2" fill="#1E2A33"/><ellipse cx="26" cy="18" rx="3" ry="2" fill="#1E2A33"/>',
+    tongue: '<path d="M8 14c4 4 20 4 24 0-1 10-6 18-12 18S9 24 8 14z"/><path d="M20 18v8" stroke="#1E2A33" stroke-width="2" fill="none"/>',
+    scales: '<path d="M20 6v26M10 32h20M8 12h24" stroke-width="2.6" fill="none"/><path d="M8 12l-4 9h8zM32 12l-4 9h8z"/>',
+    gift: '<rect x="8" y="16" width="24" height="16"/><rect x="6" y="11" width="28" height="6"/><path d="M20 11v21" stroke="#1E2A33" stroke-width="2.5" fill="none"/><path d="M20 11c-3-6-10-6-8-1M20 11c3-6 10-6 8-1" stroke-width="2.4" fill="none"/>',
     trophy: '<path d="M12 7h16v6a8 8 0 0 1-16 0zM17 24h6v4h4v4H13v-4h4z"/><path d="M12 9H7c0 5 3 7 6 7M28 9h5c0 5-3 7-6 7" fill="none" stroke-width="2.5"/>'
   };
 
@@ -45,6 +50,11 @@
     { id: 'dagzaak-3', icon: 'cal', tier: 'zilver', name: 'Drie dagen op rij', how: 'Los drie dagen achter elkaar de zaak van de dag op.' },
     { id: 'alle-zes', icon: 'six', tier: 'goud', name: 'Iedereen een keer', how: 'Win een keer met elk van de zes verdachten.' },
     { id: 'tien-zeges', icon: 'trophy', tier: 'zilver', name: 'Tien keer raak', how: 'Win tien klassieke nachten.' },
+    { id: 'dader', icon: 'mask', tier: 'brons', name: 'Niemand zag het', how: 'Speel de dader en kom ermee weg.' },
+    { id: 'roeiboot', icon: 'boat', tier: 'zilver', name: 'Over het donkere loch', how: 'Ontsnap als dader met de roeiboot.' },
+    { id: 'gladde-tong', icon: 'tongue', tier: 'goud', name: 'Gladde tong', how: 'Laat als dader een speurder de verkeerde beschuldigen.' },
+    { id: 'eerlijk', icon: 'scales', tier: 'goud', name: 'Eerlijk duurt het langst', how: 'Kom als dader weg zonder één keer te liegen.' },
+    { id: 'verrassing', icon: 'gift', tier: 'brons', name: 'Wat nu weer?', how: 'Speel een nacht uit met verrassingen van het uur.' },
     { id: 'verhaal', icon: 'book', tier: 'brons', name: 'Inspecteur in opleiding', how: 'Los een zaak uit de verhaalmodus op.' },
     { id: 'drie-sterren', icon: 'star', tier: 'zilver', name: 'Drie sterren', how: 'Haal drie sterren voor een zaak.' },
     { id: 'schaduw', icon: 'tower', tier: 'goud', name: 'De lange schaduw', how: 'Los alle drie hoofdstukken van de lange zaak op.' },
@@ -101,7 +111,16 @@
       if (g.log.some(e => e.type === 'move' && e.how === 'passage' && team.includes(e.player))) award('geheime-gang');
       if (g.log.some(e => e.type === 'move' && e.how === 'carriage' && team.includes(e.player))) award('rijtuig');
       if (window.CD_UIX && window.CD_UIX.S.net) award('online');
-      if (ctx.won) {
+      if (g.opts.events && g.log.some(e => e.type === 'event')) award('verrassing');
+      if (g.culpritIdx >= 0) {
+        // Speel de dader: andere medailles, de klassieke tellen hier niet
+        if (ctx.won) {
+          award('dader');
+          if (g.endReason === 'escaped') award('roeiboot');
+          if (!g.lies.length) award('eerlijk');
+        }
+        if (g.lies.length && g.log.some(e => e.type === 'accuse' && !e.ok)) award('gladde-tong');
+      } else if (ctx.won) {
         const ai = g.players.filter(p => !p.human);
         const acc = g.log.find(e => e.type === 'accuse' && e.ok);
         const at = acc ? acc.at : g.time;

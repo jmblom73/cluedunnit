@@ -34,7 +34,7 @@
       `Om ${time} ${r.scene}.`,
       `${short} zag een kans en glipte ongezien naar binnen. Het motief? ${pick(s.motives)}`,
       pick(w.how),
-      pick(CLOSERS)(short)
+      pick(g.culpritIdx >= 0 && g.winner === g.culpritIdx ? [CLOSERS[0], CLOSERS[4]] : CLOSERS)(short)
     ];
     return { time, text: parts, html: `<div class="recon"><h3>Zo is het gegaan</h3>${parts.map(p => `<p>${esc(p)}</p>`).join('')}</div>` };
   }
@@ -106,6 +106,9 @@
       return t;
     }
     if (e.type === 'rumor') return `Een gerucht voor <b>${nm(e.to)}</b>: ${chip(e.card)} heeft er niets mee te maken.`;
+    if (e.type === 'whisper') return `Jij fluistert <b>${nm(e.to)}</b> in: ${nm(e.holder)} heeft ${chip(e.card)}. <i>(gelogen)</i>`;
+    if (e.type === 'event') return `<b>${esc(e.title)}.</b> ${esc(e.text)}`;
+    if (e.type === 'escape') return `<b>${nm(e.player)}</b> roeit weg over het loch.`;
     if (e.type === 'accuse') return `<b>${nm(e.player)}</b> beschuldigt ${chip(e.s)} ${chip(e.w)} ${chip(e.r)}: ${e.ok ? '<b class="ok">goed!</b>' : '<b class="bad">fout</b>'}`;
     return '';
   }
@@ -113,12 +116,15 @@
   function lookback(g, team) {
     const UI = U(); const tl = t => g.timeLabel(t);
     const me = team && team.length ? team[0] : null;
-    const aha = ahaMoment(g, me);
+    const aha = g.culpritIdx >= 0 ? null : ahaMoment(g, me);
     const myAcc = g.log.find(e => e.type === 'accuse' && team.includes(e.player));
     const win = g.log.find(e => e.type === 'accuse' && e.ok);
     const meName = me != null && team.length > 1 ? 'jullie' : 'je';
     let verdict;
-    if (!aha) verdict = `Er waren nog niet genoeg aanwijzingen om het helemaal zeker te weten. Dan helpt het om vaker een vermoeden te doen, juist in kamers die je nog niet kunt uitsluiten.`;
+    if (g.culpritIdx >= 0) {
+      const n = g.lies.length;
+      verdict = n ? `Jij loog ${n === 1 ? 'één keer' : n + ' keer'}. Hieronder zie je wat er die nacht gebeurde.` : 'Jij loog geen enkele keer. Hieronder zie je wat er die nacht gebeurde.';
+    } else if (!aha) verdict = `Er waren nog niet genoeg aanwijzingen om het helemaal zeker te weten. Dan helpt het om vaker een vermoeden te doen, juist in kamers die je nog niet kunt uitsluiten.`;
     else {
       const when = aha.i < 0 ? 'meteen bij het begin' : `om ${tl(aha.at)} (ronde ${aha.round})`;
       verdict = `Met slim combineren hadden ${meName} het ${when} al zeker kunnen weten.`;
@@ -127,7 +133,7 @@
     }
     const rows = g.players.map(p => { const s = sus(p.suspect); return `<div class="lb-hand" style="--pc:${s.color}"><span class="lb-face">${ART.portrait(s.id, s.color)}</span><span class="lb-name">${esc(p.name)}${team.includes(p.idx) ? ' <small>(jij)</small>' : ''}</span><span class="lb-cards">${p.hand.map(chip).join('')}</span></div>`; }).join('')
       + `<div class="lb-hand lb-env"><span class="lb-face lb-envicon" aria-hidden="true"></span><span class="lb-name">Envelop</span><span class="lb-cards">${[g.solution.s, g.solution.w, g.solution.r].map(chip).join('')}</span></div>`;
-    const events = g.log.map((e, i) => ({ e, i })).filter(({ e }) => ['suggestResult', 'rumor', 'accuse'].includes(e.type));
+    const events = g.log.map((e, i) => ({ e, i })).filter(({ e }) => ['suggestResult', 'rumor', 'accuse', 'whisper', 'event', 'escape'].includes(e.type));
     const items = events.map(({ e, i }) => `<li class="${aha && aha.i === i ? 'aha' : ''} ${e.type}"><time>${tl(e.at)}</time><span>${describe(g, e)}${aha && aha.i === i ? '<em class="aha-tag">Hier had je het kunnen weten</em>' : ''}</span></li>`).join('');
     const html = `<h2>Terugblik</h2>
       <p class="lb-verdict">${verdict}</p>

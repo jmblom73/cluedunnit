@@ -15,15 +15,16 @@ Open `index.html` in je browser (dubbelklikken is genoeg). Er is geen internet n
 - Alleen tegen 1 tot 5 computerspelers, of met z'n tweeën op één apparaat (tegen elkaar of samen) plus 0 tot 4 computerspelers.
 - **Online**, ieder op een eigen telefoon, tablet of computer: 2 tot 6 mensen plus computerspelers, tegen elkaar of samen. Zie hieronder.
 - Computerspelers op drie niveaus: Makkelijk, Normaal en Sluw.
-- Extra regels (los aan of uit te zetten): de nacht, de klokkentoren met geruchten, mist, geheime gangen en het rijtuig.
-- Nieuw? Klik op het startscherm op **Zo speel je** voor de regels in elf korte stappen (envelop, rondlopen, vermoeden, antwoorden, wegstrepen, beschuldigen, de nacht, de ontknoping, zaak van de dag en medailles, de verhaalmodus en handige tips).
+- **Speel de dader** (nieuw): jouw naam zit in de envelop, en 2 tot 5 computerspelers zoeken jou. Je wint als je na middernacht met de roeiboot uit het Botenhuis vlucht, als je volhoudt tot 06:00, of als elke speurder de verkeerde beschuldigt. Je mag drie keer liegen: een kaart verzwijgen als iemand iets vermoedt, of een speurder een vals gerucht influisteren. Maar wie je op een tegenspraak betrapt, weet meteen dat jij het was. Onder **Speurders** zie je per computerspeler hoe dicht die bij de waarheid zit.
+- Extra regels (los aan of uit te zetten): de nacht, de klokkentoren met geruchten, mist, geheime gangen, het rijtuig en de verrassingen van het uur.
+- Nieuw? Klik op het startscherm op **Zo speel je** voor de regels in dertien korte stappen (envelop, rondlopen, vermoeden, antwoorden, wegstrepen, beschuldigen, de nacht, verrassingen van het uur, de ontknoping, zaak van de dag en medailles, speel de dader, de verhaalmodus en handige tips).
 - Liever meteen proberen? Kies **Oefenpotje met uitleg**: inspecteur Grant speelt met je mee en legt bij elke stap uit wat je moet doen (tegen 2 makkelijke computerspelers, zonder extra regels). Je kunt de uitleg altijd stoppen.
-- Extra regels: **de nacht** (20:00 tot 06:00, een half uur per ronde; om 06:00 ontsnapt de dader), **de klokkentoren** (elk uur krijgt wie het minst weet een gerucht), **mist** (op het landgoed 2 stappen minder), **geheime gangen** (Bibliotheek–Klokkentoren en Wijnkelder–Kapelruïne) en **het rijtuig** (Kennels–Smidse).
+- Extra regels: **de nacht** (20:00 tot 06:00, een half uur per ronde; om 06:00 ontsnapt de dader), **de klokkentoren** (elk uur krijgt wie het minst weet een gerucht), **mist** (op het landgoed 2 stappen minder), **geheime gangen** (Bibliotheek–Klokkentoren en Wijnkelder–Kapelruïne), **het rijtuig** (Kennels–Smidse) en **verrassingen van het uur** (nieuw: bij elke klokslag gebeurt er iets, tot de klok weer slaat: vuurwerk boven het loch, een sneeuwstorm, alle kaarsen waaien uit, de doedelzak roept iedereen naar de Grote Hal, het spook van de laird geeft elke speurder een gerucht, de koster zet de klok een halfuur terug, of de lantaarns verdrijven de mist).
 - Verhaalmodus: los als inspecteur Elspeth Grant elf losse zaken op, van makkelijk tot moeilijk, en de lange zaak *De lange schaduw van Dunmorrach* in drie hoofdstukken. Elk hoofdstuk gaat open als het vorige is opgelost. Alles samen duurt zo'n vier tot vijf uur. Sommige plekken zitten op slot tot je de juiste aanwijzing hebt. Vind aanwijzingen, verhoor verdachten en verdien tot drie sterren per zaak.
 - **Zaak van de dag**: elke dag één nacht met voor iedereen dezelfde kaarten en dezelfde dader. Alleen je eerste poging telt; deel je score met **Deel je score** en houd je reeks dagen bij.
 - **De ontknoping**: aan het eind breek je het lakzegel van de envelop, de drie kaarten komen eruit en je leest *Zo is het gegaan*: wanneer, waarom en hoe het gebeurde.
 - **Terugblik** na elk potje: wie welke kaarten had, de hele nacht op een rij, en het moment waarop je het had kunnen weten.
-- **Prijzenkast** met 19 medailles (brons, zilver en goud), van je eerste nacht tot het hele casusboek.
+- **Prijzenkast** met 24 medailles (brons, zilver en goud), van je eerste nacht tot het hele casusboek.
 - **Een levende kaart**: pionnen lopen stap voor stap en laten voetstappen in de sneeuw achter, de nacht wordt donkerder tot middernacht, tegen zessen kleurt de dageraad de kaart en gaan de ramen één voor één uit. De computerspelers praten in tekstballonnen boven hun pion.
 - **Instellingen** (op het startscherm en via het tandwiel in het spel): snelheid van de computerspelers, geluid, achtergrondmuziek aan/uit, lettergrootte, Nacht/Daglicht/Zoals mijn apparaat, Minder beweging, tv-stand, hulp in het notitieboek, bevestigen bij beschuldigen, je statistieken en voortgang wissen, trillen op de telefoon (Android) aan of uit.
 
@@ -69,6 +70,7 @@ Op een klein scherm kun je de kaart met de knoppen + en − in- en uitzoomen en 
 | `sw.js`, `manifest.webmanifest` | Offline spelen en installeren als app |
 | `test/sim.js` | Speelt 400 potjes met computerspelers: `node test/sim.js` |
 | `test/cases.js` | Controleert of elke zaak klopt: `node test/cases.js` |
+| `test/dader.js` | Speelt 600 potjes "Speel de dader" (eerlijk en met leugens) en controleert dat de speurders alleen echte leugens doorzien: `node test/dader.js` |
 
 
 ## Een nieuwe zaak toevoegen

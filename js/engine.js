@@ -25,6 +25,19 @@
   const START_MIN = 20 * 60;   // 20:00
   const END_MIN = 30 * 60;     // 06:00 de volgende ochtend
   const ROUND_MIN = 30;
+  const ESCAPE_MIN = 24 * 60;  // Daderspel: vanaf middernacht ligt de roeiboot klaar
+  const ESCAPE_ROOM = 'botenhuis';
+
+  // Verrassingen van het uur (extra regel). Elk effect duurt tot de klok weer slaat.
+  const EVENTS = [
+    { id: 'spook', title: 'Het spook van de laird', text: 'Een koude bries door de gangen. Iedereen hoort een fluistering: elke speurder krijgt een gerucht.' },
+    { id: 'stroom', title: 'Alle kaarsen waaien uit', text: 'Het is aardedonker. Tot de klok weer slaat vindt niemand de geheime gangen terug.', needs: 'passages' },
+    { id: 'storm', title: 'Sneeuwstorm', text: 'De paarden willen niet meer. Het rijtuig rijdt niet tot de klok weer slaat, en iedereen gooit één minder.', needs: 'carriage' },
+    { id: 'vuurwerk', title: 'Vuurwerk boven het loch', text: 'Iedereen rent naar buiten om te kijken. Tot de klok weer slaat gooit iedereen twee ogen meer.' },
+    { id: 'doedelzak', title: 'De doedelzak roept', text: 'De doedelzakspeler speelt in de Grote Hal. Wie onderweg is, loopt erheen.' },
+    { id: 'klok', title: 'De klok loopt achter', text: 'De koster zette de torenklok een half uur terug. Er is een halfuur extra tot de dageraad.' },
+    { id: 'lantaarn', title: 'Lantaarns op het landgoed', text: 'De tuinman steekt de lantaarns aan. De mist trekt meteen op.', needs: 'fog' }
+  ];
 
   class Game {
     constructor(opts) {
@@ -32,7 +45,7 @@
       // aparte toevalsreeks voor de computerspelers: bij online spelen kiest alleen de host voor hen,
       // en dan moet de reeks van het spel zelf op elk apparaat gelijk blijven
       this.aiRnd = opts.seed != null ? mulberry(opts.seed ^ 0x5BD1E995) : Math.random;
-      this.opts = Object.assign({ clock: true, fog: true, passages: true, carriage: true, night: true, coop: false }, opts.options || {});
+      this.opts = Object.assign({ clock: true, fog: true, passages: true, carriage: true, night: true, coop: false, events: false, culprit: null, lies: 3 }, opts.options || {});
       this.board = D.buildBoard();
       this.listeners = [];
       this.log = [];
@@ -48,7 +61,12 @@
       this.weaponPos = {}; D.WEAPONS.forEach(w => { this.weaponPos[w.id] = w.start; });
       // oplossing
       const pick = arr => arr[Math.floor(this.rnd() * arr.length)];
-      this.solution = { s: pick(CATS.s), w: pick(CATS.w), r: pick(CATS.r) };
+      // Daderspel: één mens speelt de dader en weet dus wat er in de envelop zit
+      this.solution = { s: this.opts.culprit ? 's:' + this.opts.culprit : pick(CATS.s), w: pick(CATS.w), r: pick(CATS.r) };
+      this.culpritIdx = this.opts.culprit ? this.players.findIndex(p => p.suspect === this.opts.culprit) : -1;
+      this.liesLeft = this.opts.culprit ? this.opts.lies : 0;
+      this.lies = [];   // geheim logboek van de dader (alleen voor het eindscherm)
+      this.ev = null;   // de verrassing van dit uur
       const rest = shuffle(ALL_CARDS.filter(c => c !== this.solution.s && c !== this.solution.w && c !== this.solution.r), this.rnd);
       rest.forEach((c, i) => this.players[i % this.players.length].hand.push(c));
       this.round = 1; this.time = START_MIN; this.fog = false;
@@ -75,10 +93,13 @@
     // --- bewegen ---
     rollValue() {
       const d1 = 1 + Math.floor(this.rnd() * 6), d2 = 1 + Math.floor(this.rnd() * 6);
-      let total = d1 + d2, fogged = false;
+      let total = d1 + d2, fogged = false, bonus = 0;
       const here = this.board.nodes[this.posOf(this.current)];
       if (this.fog && here.area === 'landgoed' && here.id !== 'tuin') { total = Math.max(1, total - 2); fogged = true; }
-      return { d1, d2, total, fogged };
+      if (this.evOn('vuurwerk')) bonus = 2;
+      if (this.evOn('storm')) bonus = -1;
+      total = Math.max(1, total + bonus);
+      return { d1, d2, total, fogged, bonus };
     }
 
     roll() {
@@ -137,7 +158,7 @@
     }
 
     passageFrom(p) {
-      if (!this.opts.passages) return null;
+      if (!this.opts.passages || this.evOn('stroom')) return null;
       const here = this.posOf(p);
       for (const pair of D.PASSAGES) {
         if (pair.includes(here) && p.passages[pair.join('-')]) return pair[0] === here ? pair[1] : pair[0];
@@ -145,7 +166,7 @@
       return null;
     }
     carriageFrom(p) {
-      if (!this.opts.carriage) return null;
+      if (!this.opts.carriage || this.evOn('storm')) return null;
       const here = this.posOf(p); const [a, b] = D.CARRIAGE;
       return here === a ? b : here === b ? a : null;
     }
@@ -173,18 +194,59 @@
       this.weaponPos[wId] = room;
       this.ts.suggested = true; this.ts.phase = 'suggested';
       const cards = [suspectCard, weaponCard, roomCard];
-      const passes = []; let refuter = null, matches = [];
-      for (let k = 1; k < this.players.length; k++) {
-        const q = this.players[(this.turn + k) % this.players.length];
-        const m = q.hand.filter(c => cards.includes(c));
-        if (m.length) { refuter = q.idx; matches = m; break; }
-        passes.push(q.idx);
-      }
-      const pd = { by: p.idx, cards, passes, refuter, matches };
+      const pd = { by: p.idx, cards, passes: [], refuter: null, matches: [] };
+      this.findRefuter(pd, 1);
       this.pending = pd;
       this.emit('suggest', { player: p.idx, suspect: suspectCard, weapon: weaponCard, room: roomCard });
-      if (refuter == null) this.finishSuggestion(null);
+      if (pd.refuter == null) this.finishSuggestion(null);
       return pd;
+    }
+
+    findRefuter(pd, fromK) {
+      pd.refuter = null; pd.matches = [];
+      for (let k = fromK; k < this.players.length; k++) {
+        const q = this.players[(pd.by + k) % this.players.length];
+        const m = q.hand.filter(c => pd.cards.includes(c));
+        if (m.length) { pd.refuter = q.idx; pd.matches = m; pd.k = k; return; }
+        pd.passes.push(q.idx);
+      }
+    }
+
+    // --- Daderspel: liegen ---
+    isCulprit(idx) { return this.culpritIdx >= 0 && idx === this.culpritIdx; }
+    // De dader zegt 'ik heb niets', terwijl hij wel een kaart heeft. Dan zoekt het vermoeden verder.
+    deny() {
+      const pd = this.pending;
+      if (!pd || !this.isCulprit(pd.refuter)) throw new Error('Alleen de dader kan liegen.');
+      if (this.liesLeft <= 0) throw new Error('Je hebt geen leugens meer.');
+      this.liesLeft--;
+      this.lies.push({ kind: 'deny', at: this.time, round: this.round, to: pd.by, cards: pd.matches.slice() });
+      pd.passes.push(pd.refuter); pd.lied = pd.refuter;
+      this.findRefuter(pd, pd.k + 1);
+      if (pd.refuter == null) this.finishSuggestion(null);
+      return pd;
+    }
+    // De dader fluistert een speurder een vals gerucht in: 'die kaart heeft die speler'.
+    whisper(to, card, holder) {
+      const p = this.current;
+      if (!this.isCulprit(p.idx) || this.over) throw new Error('Alleen de dader kan fluisteren.');
+      if (this.liesLeft <= 0) throw new Error('Je hebt geen leugens meer.');
+      if (this.ts.whispered) throw new Error('Eén keer fluisteren per beurt.');
+      if (to === p.idx || holder === to || this.players[to].out || !this.players[holder]) throw new Error('Dat kan niet.');
+      this.liesLeft--; this.ts.whispered = true;
+      const truth = this.players[holder].hand.includes(card);
+      this.lies.push({ kind: 'whisper', at: this.time, round: this.round, to, card, holder, truth });
+      this.emit('whisper', { from: p.idx, to, card, holder });
+    }
+    canEscape() {
+      const p = this.current;
+      return this.isCulprit(p.idx) && !this.over && this.posOf(p) === ESCAPE_ROOM && this.time >= ESCAPE_MIN && (this.ts.phase === 'start' || this.ts.enteredRoom);
+    }
+    escape() {
+      if (!this.canEscape()) throw new Error('De boot ligt hier niet klaar.');
+      this.over = true; this.winner = this.culpritIdx; this.endReason = 'escaped';
+      this.emit('escape', { player: this.culpritIdx });
+      this.emit('gameOver', { winner: this.winner, reason: this.endReason, solution: this.solution });
     }
 
     show(card) {
@@ -216,7 +278,10 @@
       } else {
         if (this.opts.coop && p.human) this.players.forEach(q => { if (q.human) q.out = true; }); else p.out = true;
         const active = this.players.filter(q => !q.out);
-        if (!this.players.some(q => q.human && !q.out) && this.players.some(q => q.human)) {
+        if (this.culpritIdx >= 0) {
+          // Daderspel: als alle speurders af zijn, is de dader vrij
+          if (!active.some(q => q.idx !== this.culpritIdx)) { this.over = true; this.winner = this.culpritIdx; this.endReason = 'detectivesOut'; }
+        } else if (!this.players.some(q => q.human && !q.out) && this.players.some(q => q.human)) {
           // alle mensen zijn af: computerspelers spelen niet alleen verder
           this.over = true; this.endReason = 'humansOut';
         } else if (active.length === 0) { this.over = true; this.endReason = 'allOut'; }
@@ -250,15 +315,35 @@
       const hourStruck = Math.floor(this.time / 60) !== Math.floor(before / 60);
       if (this.opts.night && this.time >= END_MIN) {
         this.over = true; this.endReason = 'dawn';
-        this.emit('gameOver', { winner: null, reason: 'dawn', solution: this.solution });
+        if (this.culpritIdx >= 0) this.winner = this.culpritIdx;
+        this.emit('gameOver', { winner: this.winner, reason: 'dawn', solution: this.solution });
         return;
       }
       if (hourStruck) {
         this.emit('clock', { time: this.time, hour: Math.floor(this.time / 60) % 24 });
         if (this.opts.fog) { const was = this.fog; this.fog = this.rnd() < 0.45; if (was !== this.fog) this.emit('fog', { on: this.fog }); }
         if (this.opts.clock) this.giveRumor();
+        if (this.opts.events) this.drawEvent();
+        else this.ev = null;
       }
     }
+
+    // --- verrassingen van het uur ---
+    drawEvent() {
+      const pool = EVENTS.filter(e => (!e.needs || this.opts[e.needs]) && (!this.ev || e.id !== this.ev.id)
+        && !(e.id === 'klok' && (!this.opts.night || this.clockBack)) && !(e.id === 'lantaarn' && !this.fog));
+      const ev = pool[Math.floor(this.rnd() * pool.length)];
+      this.ev = ev;
+      const moved = [];
+      if (ev.id === 'spook') this.players.filter(q => !q.out && !this.isCulprit(q.idx)).forEach(q => this.giveRumorTo(q));
+      if (ev.id === 'doedelzak') {
+        D.SUSPECTS.forEach(s => { const n = this.board.nodes[this.pos[s.id]]; if (n && n.type !== 'room') { moved.push({ s: s.id, from: this.pos[s.id] }); this.pos[s.id] = 'hal'; } });
+      }
+      if (ev.id === 'klok') { this.time -= ROUND_MIN; this.clockBack = true; }
+      if (ev.id === 'lantaarn' && this.fog) { this.fog = false; this.emit('fog', { on: false }); }
+      this.emit('event', { id: ev.id, title: ev.title, text: ev.text, moved });
+    }
+    evOn(id) { return !!(this.ev && this.ev.id === id); }
 
     knownCount(p) {
       if (p.brainKnown) return p.brainKnown();
@@ -266,11 +351,13 @@
     }
 
     giveRumor() {
-      const active = this.players.filter(q => !q.out);
+      const active = this.players.filter(q => !q.out && !this.isCulprit(q.idx));
       if (!active.length) return;
       let min = Infinity; let pool = [];
       active.forEach(q => { const k = this.knownCount(q); if (k < min) { min = k; pool = [q]; } else if (k === min) pool.push(q); });
-      const q = pool[Math.floor(this.rnd() * pool.length)];
+      this.giveRumorTo(pool[Math.floor(this.rnd() * pool.length)]);
+    }
+    giveRumorTo(q) {
       const known = new Set([...q.hand, ...Object.keys(q.seen), ...q.rumors]);
       const options = this.players.filter(o => o !== q).flatMap(o => o.hand).filter(c => !known.has(c));
       if (!options.length) return;
@@ -281,6 +368,6 @@
     }
   }
 
-  const api = { Game, ALL_CARDS, CATS, cardName, shuffle, mulberry };
+  const api = { Game, ALL_CARDS, CATS, cardName, shuffle, mulberry, EVENTS, ESCAPE_MIN, ESCAPE_ROOM };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CD_ENGINE = api;
 })(typeof window !== 'undefined' ? window : globalThis);
